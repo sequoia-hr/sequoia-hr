@@ -9,15 +9,33 @@
   <meta name="application-name" content="سكويا اتش ار" />
   <meta property="og:site_name" content="سكويا اتش ار" />
   <meta property="og:title" content="سكويا اتش ار | SEQUOIA HR" />
-  <meta name="theme-color" content="#153e2e" />
+  <meta name="theme-color" content="#184231" />
   <title>سكويا اتش ار | SEQUOIA HR</title>
+  <!-- Google Fonts Cairo for Crisp Arabic UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
-    body { background-color: #f4f6f5; color: #1e293b; margin: 0; padding: 0; line-height: 1.5; }
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #e6ebe8;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-color: #f6f8f7;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      line-height: 1.55;
+    }
     h1, h2, h3, h4, p { margin: 0; }
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; background-color: transparent; }
     table { border-collapse: collapse; width: 100%; }
+
     /* Layout & Display */
     .hidden { display: none !important; }
     .block { display: block; }
@@ -41,7 +59,9 @@
     .inset-0 { inset: 0; }
     .bottom-5 { bottom: 1.25rem; }
     .left-5 { left: 1.25rem; }
+    .z-40 { z-index: 40; }
     .z-50 { z-index: 50; }
+
     /* Sizing */
     .w-full { width: 100%; }
     .w-36 { width: 9rem; }
@@ -58,11 +78,12 @@
     .max-w-md { max-width: 28rem; }
     .max-w-2xl { max-width: 42rem; }
     .max-w-4xl { max-width: 56rem; }
-    .max-w-7xl { max-width: 80rem; }
+    .max-w-7xl { max-width: 82rem; }
     .max-h-\[92vh\] { max-height: 92vh; }
     .overflow-x-auto { overflow-x: auto; }
     .overflow-y-auto { overflow-y: auto; }
     .overflow-hidden { overflow: hidden; }
+
     /* Grid & Spacing */
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -121,42 +142,44 @@
     .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
     .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
     .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.25rem; }
-    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-color: #e2e8f0; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-color: #eef2f0; }
+
     /* Typography */
     .text-right { text-align: right; }
     .text-center { text-align: center; }
     .text-\[10px\] { font-size: 10px; }
     .text-\[11px\] { font-size: 11px; }
-    .text-xs { font-size: 0.75rem; line-height: 1rem; }
-    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-xs { font-size: 0.78rem; line-height: 1.15rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.3rem; }
     .text-base { font-size: 1rem; line-height: 1.5rem; }
     .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-2xl { font-size: 1.55rem; line-height: 2rem; }
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
     .font-extrabold { font-weight: 800; }
     .font-black { font-weight: 900; }
     .font-mono { font-family: monospace; }
     .leading-tight { line-height: 1.25; }
-    .leading-relaxed { line-height: 1.625; }
+    .leading-relaxed { line-height: 1.65; }
     .whitespace-nowrap { white-space: nowrap; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    /* Colors & Borders */
+
+    /* Colors & Premium Sequoia Palette */
     .bg-white { background-color: #ffffff; }
-    .bg-slate-50 { background-color: #f8fafc; }
-    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-50 { background-color: #f8faf9; }
+    .bg-slate-100 { background-color: #f1f5f3; }
     .bg-slate-800 { background-color: #1e293b; }
     .bg-slate-900 { background-color: #0f172a; }
-    .bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.72); }
-    .bg-\[\#153e2e\] { background-color: #153e2e; }
-    .bg-\[\#1d4d3a\] { background-color: #1d4d3a; }
-    .bg-\[\#f3faf7\] { background-color: #f3faf7; }
-    .bg-\[\#e6f4ee\] { background-color: #e6f4ee; }
-    .bg-\[\#f9fbfa\] { background-color: #f9fbfa; }
+    .bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.65); }
+    .bg-\[\#153e2e\] { background-color: #184231; }
+    .bg-\[\#1d4d3a\] { background-color: #1e523d; }
+    .bg-\[\#f3faf7\] { background-color: #f2f9f5; }
+    .bg-\[\#e6f4ee\] { background-color: #e4f3ec; }
+    .bg-\[\#f9fbfa\] { background-color: #fafcfb; }
     .bg-\[\#fffbeb\] { background-color: #fffbeb; }
     .bg-emerald-50 { background-color: #ecfdf5; }
     .bg-emerald-100 { background-color: #d1fae5; }
-    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-600 { background-color: #15803d; }
     .bg-amber-50 { background-color: #fffbeb; }
     .bg-amber-100 { background-color: #fef3c7; }
     .bg-amber-600 { background-color: #d97706; }
@@ -173,10 +196,10 @@
     .text-slate-700 { color: #334155; }
     .text-slate-800 { color: #1e293b; }
     .text-slate-900 { color: #0f172a; }
-    .text-\[\#153e2e\] { color: #153e2e; }
-    .text-\[\#1d4d3a\] { color: #1d4d3a; }
-    .text-\[\#27634b\] { color: #27634b; }
-    .text-emerald-200\/70, .text-emerald-200\/80 { color: #a7f3d0; }
+    .text-\[\#153e2e\] { color: #184231; }
+    .text-\[\#1d4d3a\] { color: #1e523d; }
+    .text-\[\#27634b\] { color: #26634a; }
+    .text-emerald-200\/70, .text-emerald-200\/80 { color: #b7e4cf; }
     .text-emerald-300 { color: #6ee7b7; }
     .text-emerald-400 { color: #34d399; }
     .text-emerald-700 { color: #047857; }
@@ -199,11 +222,11 @@
     .border-t { border-top-width: 1px; }
     .border-t-4 { border-top-width: 4px; }
     .border-t-8 { border-top-width: 8px; }
-    .border-slate-100 { border-color: #f1f5f9; }
-    .border-slate-200 { border-color: #e2e8f0; }
-    .border-slate-300 { border-color: #cbd5e1; }
-    .border-\[\#27634b\] { border-color: #27634b; }
-    .border-\[\#d5ebe1\] { border-color: #d5ebe1; }
+    .border-slate-100 { border-color: #f1f5f3; }
+    .border-slate-200 { border-color: #e4e9e7; }
+    .border-slate-300 { border-color: #cbd5d1; }
+    .border-\[\#27634b\] { border-color: #26634a; }
+    .border-\[\#d5ebe1\] { border-color: #d3e9df; }
     .border-\[\#fde68a\] { border-color: #fde68a; }
     .border-emerald-200 { border-color: #a7f3d0; }
     .border-emerald-400 { border-color: #34d399; }
@@ -214,19 +237,20 @@
     .border-rose-200 { border-color: #fecdd3; }
     .border-rose-300 { border-color: #fda4af; }
     .border-rose-500 { border-color: #f43f5e; }
-    .border-white\/10 { border-color: rgba(255,255,255,0.12); }
+    .border-white\/10 { border-color: rgba(255,255,255,0.1); }
     .rounded { border-radius: 0.25rem; }
     .rounded-lg { border-radius: 0.5rem; }
     .rounded-xl { border-radius: 0.75rem; }
     .rounded-2xl { border-radius: 1rem; }
     .rounded-3xl { border-radius: 1.5rem; }
     .rounded-full { border-radius: 9999px; }
-    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
-    .shadow { box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
-    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .shadow-sm { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04); }
+    .shadow { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .shadow-lg { box-shadow: 0 10px 20px -4px rgba(15, 23, 42, 0.1); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22); }
     .pointer-events-none { pointer-events: none; }
+
     /* Responsive Desktop Breakpoints */
     @media (min-width: 640px) {
       .sm\:inline-block { display: inline-block; }
@@ -244,22 +268,74 @@
     @media (min-width: 1024px) {
       .lg\:hidden { display: none !important; }
       .lg\:flex-row { flex-direction: row; }
-      .lg\:w-64 { width: 16rem; }
+      .lg\:w-64 { width: 16.5rem; }
       .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .lg\:col-span-2 { grid-column: span 2 / span 2; }
     }
+
+    /* Premium Sidebar & Soft Card Polish (Matching Sequoia Foundries UI) */
+    .side-nav-btn {
+      transition: all 0.18s ease;
+    }
     .side-nav-btn.active {
-      background-color: #27634b;
+      background-color: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      font-weight: 800;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     }
     .soft-card {
       background: #ffffff;
-      border: 1px solid #e5e9e7;
+      border: 1px solid #e7ece9;
       border-radius: 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.025);
     }
+    input, select {
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1e523d;
+      box-shadow: 0 0 0 3px rgba(30, 82, 61, 0.12);
+    }
+
+    /* Crisp Sequoia Section Transition Loader Overlay (Exact Screenshot Style) */
+    #section-loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(246, 248, 247, 0.72);
+      backdrop-filter: blur(2px);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    #section-loader-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .loader-card {
+      background: #ffffff;
+      border: 1px solid #e6ece9;
+      border-radius: 20px;
+      padding: 24px 36px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.10);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    @keyframes sequoiaPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .sequoia-logo-pulse {
+      animation: sequoiaPulse 1s ease-in-out infinite;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
@@ -275,16 +351,30 @@
     <span id="toast-msg">تم الحفظ بنجاح</span>
   </div>
 
+  <!-- CRISP SECTION SWITCH LOADER (EXACT SEQUOIA PORTAL STYLE - FAST 180ms) -->
+  <div id="section-loader-overlay" class="no-print">
+    <div class="loader-card">
+      <svg class="sequoia-logo-pulse" width="54" height="58" viewBox="0 0 100 108" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="50,6 66,22 50,38 34,22" fill="#0d9f43"/>
+        <polygon points="50,43 74,19 85,30 50,65 15,30 26,19" fill="#0d9f43"/>
+        <polygon points="50,70 88,32 99,43 50,92 1,43 12,32" fill="#0d9f43"/>
+        <text x="50" y="105" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="13" letter-spacing="1.5" fill="#0d9f43">SEQUOIA</text>
+      </svg>
+      <div id="section-loader-text" class="text-sm font-extrabold text-slate-800">جارٍ فتح القسم...</div>
+    </div>
+  </div>
+
   <!-- MANDATORY LOGIN GATE (BLOCKS ENTIRE APP UNTIL VALID CREDENTIALS ARE ENTERED) -->
   <div id="login-gate" class="fixed inset-0 bg-[#153e2e] z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-t-8 border-[#27634b] space-y-5">
       <div class="flex flex-col items-center text-center space-y-2 border-b border-slate-100 pb-4">
-        <div class="bg-[#f3faf7] p-3 rounded-2xl border border-[#d5ebe1] shadow-sm">
-          <svg width="46" height="52" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="50,4 66,20 50,36 34,20" fill="#1d4d3a"/>
-            <polygon points="50,42 74,18 84,28 50,62 16,28 26,18" fill="#1d4d3a"/>
-            <polygon points="50,68 88,30 98,40 50,88 2,40 12,30" fill="#1d4d3a"/>
-            <text x="50" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#153e2e">SEQUOIA</text>
+        <div class="bg-white p-3 rounded-2xl border border-[#d5ebe1] shadow-sm">
+          <svg width="56" height="62" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+            <!-- المعين الكامل 50,4 -> 92,46 -> 50,88 -> 8,46 مع الفواصل البيضاء ليطابق الشعار الأصلي -->
+            <polygon points="50,4 68,22 50,40 32,22" fill="#00b000"/>
+            <polygon points="50,46 71,25 80,34 50,64 20,34 29,25" fill="#00b000"/>
+            <polygon points="50,70 83,37 92,46 50,88 8,46 17,37" fill="#00b000"/>
+            <text x="50" y="106" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="16.5" letter-spacing="0.5" fill="#1e293b">SEQUOIA</text>
           </svg>
         </div>
         <h1 class="text-lg font-black text-slate-900">سكويا اتش ار (SEQUOIA HR)</h1>
@@ -430,16 +520,16 @@
       <div class="p-5 flex items-center justify-between border-b border-white/10">
         <div class="flex items-center gap-3">
           <div class="bg-white p-1.5 rounded-xl shadow-sm shrink-0">
-            <svg width="30" height="34" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="50,4 66,20 50,36 34,20" fill="#1d4d3a"/>
-              <polygon points="50,42 74,18 84,28 50,62 16,28 26,18" fill="#1d4d3a"/>
-              <polygon points="50,68 88,30 98,40 50,88 2,40 12,30" fill="#1d4d3a"/>
-              <text x="50" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#153e2e">SEQUOIA</text>
+            <svg width="34" height="38" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="50,4 68,22 50,40 32,22" fill="#00b000"/>
+              <polygon points="50,46 71,25 80,34 50,64 20,34 29,25" fill="#00b000"/>
+              <polygon points="50,70 83,37 92,46 50,88 8,46 17,37" fill="#00b000"/>
+              <text x="50" y="106" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="16.5" letter-spacing="0.5" fill="#1e293b">SEQUOIA</text>
             </svg>
           </div>
           <div>
             <div class="font-black text-base leading-tight tracking-tight">سكويا اتش ار</div>
-            <div class="text-[11px] text-emerald-200/80 font-semibold mt-0.5">SEQUOIA HR • شئون العاملين</div>
+            <div class="text-[11px] text-emerald-200/80 font-semibold mt-0.5">نظام إدارة الموارد البشرية</div>
           </div>
         </div>
         <button onclick="toggleMobileSidebar()" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-xs font-bold">☰</button>
@@ -450,31 +540,24 @@
         <div class="px-3 py-1.5 text-[11px] font-bold text-emerald-200/60">مساحة العمل</div>
         <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="side-nav-btn active w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span>الرئيسية</span>
-          <span class="opacity-80">📊</span>
         </button>
         <button onclick="switchTab('employees')" id="tab-btn-employees" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span id="nav-emp-label">سجل الموظفين والهيكل</span>
-          <span class="opacity-80">👥</span>
         </button>
         <button onclick="switchTab('attendance')" id="tab-btn-attendance" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span>البصمة والرواتب (25-24)</span>
-          <span class="opacity-80">⏱️</span>
         </button>
         <button onclick="switchTab('loans')" id="tab-btn-loans" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span>السلف (العهدة والدائمة)</span>
-          <span class="opacity-80">💰</span>
         </button>
         <button onclick="switchTab('leaves')" id="tab-btn-leaves" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span>طلبات الإجازات والنماذج</span>
-          <span class="opacity-80">🗓️</span>
         </button>
         <button onclick="switchTab('custody')" id="tab-btn-custody" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span>العُهد وإخلاء الطرف</span>
-          <span class="opacity-80">🧰</span>
         </button>
         <button onclick="switchTab('users')" id="tab-btn-users" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
           <span>المستخدمون والصلاحيات</span>
-          <span class="opacity-80">🔐</span>
         </button>
       </div>
     </div>
@@ -503,7 +586,7 @@
 
       <div id="topbar-today-date" class="text-xs font-extrabold text-slate-600 tracking-wide">14/12/2026</div>
 
-      <button onclick="refreshAllViews(); showToast('تم تحديث البيانات واللوحة');" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
+      <button onclick="triggerQuickTransition('جارٍ تحديث البيانات...', () => { refreshAllViews(); showToast('تم تحديث البيانات واللوحة'); });" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
         <span>↻</span> تحديث
       </button>
     </header>
@@ -519,13 +602,13 @@
           <h1 class="text-2xl font-black text-slate-900">لوحة الموارد البشرية</h1>
           <p class="text-xs font-semibold text-slate-500 mt-0.5">شركة سكويا للإستثمار الصناعي • العمل (السبت - الأربعاء) • الدورة المالية (من 25 إلى 24)</p>
         </div>
-        <button onclick="openOrgStructureModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#27634b] text-[#153e2e] text-xs font-extrabold shadow-2xs transition">
+        <button onclick="openOrgStructureModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#27634b] text-[#153e2e] text-xs font-extrabold shadow-sm transition">
           ✏️ تعديل الإدارات والأقسام
         </button>
       </div>
 
       <!-- Pinned Management Note Banner (Editable) -->
-      <div class="bg-[#fffbeb] border border-[#fde68a] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+      <div class="bg-[#fffbeb] border border-[#fde68a] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div class="space-y-1 flex-1 min-w-[240px]">
           <div class="flex items-center gap-1.5 text-xs font-black text-slate-900">
             <span>📌</span>
@@ -1003,14 +1086,63 @@
   <!-- HIDDEN OFFICIAL PRINT CONTAINER -->
   <div id="print-area" class="hidden p-8 bg-white text-slate-900"></div>
 
-  <!-- STANDALONE CLOUD-READY BRIDGE (INSTANT ZERO-DELAY LOAD) -->
-  <script>
+  <!-- FIREBASE CLOUD SYNC MODULE (AUTOMATIC REAL-TIME SYNC) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     window.cloudSync = { enabled: false, saveStateToCloud: null };
+
+    (async () => {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sequoia-hr-app';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sequoia_hr_state', 'master_v1');
+
+        window.cloudSync.enabled = true;
+        window.cloudSync.saveStateToCloud = async (payload) => {
+          if (!auth.currentUser) return;
+          try {
+            await setDoc(stateDocRef, { ...payload, updatedAt: Date.now() }, { merge: true });
+          } catch (err) {
+            console.error("Cloud sync save error:", err);
+          }
+        };
+
+        const badge = document.getElementById('cloud-status-badge');
+        if (badge) badge.innerText = '☁️ متصل ومزامن سحابياً';
+
+        onSnapshot(stateDocRef, (snap) => {
+          if (snap.exists() && window.applyRemoteCloudData) {
+            window.applyRemoteCloudData(snap.data());
+          }
+        }, (err) => {
+          console.error("Cloud listener error:", err);
+        });
+      } catch (e) {
+        console.warn("Running in local/offline mode:", e);
+      }
+    })();
   </script>
 
   <!-- MAIN APPLICATION LOGIC -->
   <script>
-    // Safe Storage Helper (prevents errors in iOS Quick Look or restricted browsers)
+    // Safe Storage Helper
     const memStore = {};
     function safeGet(k) {
       try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
@@ -1120,7 +1252,20 @@
       window._toastTimer = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 3200);
+      }, 3000);
+    }
+
+    // Crisp Fast Transition Loader (180ms - never blocks or lags)
+    function triggerQuickTransition(labelText, callback) {
+      const overlay = document.getElementById('section-loader-overlay');
+      const textEl = document.getElementById('section-loader-text');
+      if (textEl && labelText) textEl.innerText = labelText;
+      if (overlay) overlay.classList.add('visible');
+      clearTimeout(window._loaderTimer);
+      window._loaderTimer = setTimeout(() => {
+        if (callback) callback();
+        if (overlay) overlay.classList.remove('visible');
+      }, 170);
     }
 
     // 2. NAVIGATION & PERMISSIONS
@@ -1134,20 +1279,28 @@
       users: 'إدارة حسابات المستخدمين والصلاحيات'
     };
 
-    function switchTab(tabKey) {
-      const allTabs = ['dashboard', 'employees', 'attendance', 'loans', 'leaves', 'custody', 'users'];
-      allTabs.forEach(t => {
-        const sec = document.getElementById('sec-' + t);
-        const btn = document.getElementById('tab-btn-' + t);
-        if (sec) sec.classList.add('hidden');
-        if (btn) btn.classList.remove('active');
-      });
-      const activeSec = document.getElementById('sec-' + tabKey);
-      const activeBtn = document.getElementById('tab-btn-' + tabKey);
-      if (activeSec) activeSec.classList.remove('hidden');
-      if (activeBtn) activeBtn.classList.add('active');
-      const topTitle = document.getElementById('topbar-section-title');
-      if (topTitle && TAB_TITLES[tabKey]) topTitle.innerText = TAB_TITLES[tabKey];
+    function switchTab(tabKey, withLoader = true) {
+      const executeSwitch = () => {
+        const allTabs = ['dashboard', 'employees', 'attendance', 'loans', 'leaves', 'custody', 'users'];
+        allTabs.forEach(t => {
+          const sec = document.getElementById('sec-' + t);
+          const btn = document.getElementById('tab-btn-' + t);
+          if (sec) sec.classList.add('hidden');
+          if (btn) btn.classList.remove('active');
+        });
+        const activeSec = document.getElementById('sec-' + tabKey);
+        const activeBtn = document.getElementById('tab-btn-' + tabKey);
+        if (activeSec) activeSec.classList.remove('hidden');
+        if (activeBtn) activeBtn.classList.add('active');
+        const topTitle = document.getElementById('topbar-section-title');
+        if (topTitle && TAB_TITLES[tabKey]) topTitle.innerText = TAB_TITLES[tabKey];
+      };
+
+      if (withLoader) {
+        triggerQuickTransition('جارٍ فتح القسم...', executeSwitch);
+      } else {
+        executeSwitch();
+      }
     }
 
     function toggleMobileSidebar() {
@@ -1197,7 +1350,6 @@
       document.getElementById('btn-import-csv').classList.toggle('hidden', !canEdit);
       document.querySelectorAll('.salary-col').forEach(el => el.classList.toggle('hidden', !p.salary));
 
-      // Switch to first allowed tab automatically
       const tabOrder = [
         ['dashboard', p.dashboard],
         ['employees', p.employees],
@@ -1208,7 +1360,7 @@
         ['users', p.users]
       ];
       const firstAllowed = tabOrder.find(([, allowed]) => Boolean(allowed));
-      if (firstAllowed) switchTab(firstAllowed[0]);
+      if (firstAllowed) switchTab(firstAllowed[0], false);
     }
 
     function showAppAfterLogin() {
@@ -1283,7 +1435,7 @@
       const cur = new Date(s);
       while (cur <= e) {
         totalDays++;
-        const d = cur.getDay(); // 4 = Thursday, 5 = Friday
+        const d = cur.getDay();
         if (d === 4 || d === 5) weekendDays++;
         else workDays++;
         cur.setDate(cur.getDate() + 1);
@@ -1295,8 +1447,8 @@
       const n = Math.max(0, Math.floor(Number(days) || 0));
       if (n === 0) return 0;
       if (n === 1) return 1.25;
-      if (n === 2) return 2.75; // 1.25 + 1.50
-      if (n === 3) return 4.75; // 1.25 + 1.50 + 2.00
+      if (n === 2) return 2.75;
+      if (n === 3) return 4.75;
       return 4.75 + (n - 3) * 1.50;
     }
 
@@ -2043,12 +2195,17 @@
       const pa = document.getElementById('print-area');
       pa.classList.remove('hidden');
       pa.innerHTML = `
-        <div style="border-bottom:3px solid #16a34a; padding-bottom:12px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="border-bottom:3px solid #00b000; padding-bottom:12px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <h1 style="font-size:20px; font-weight:800;">شركة سكويا للإستثمار الصناعي</h1>
             <p style="font-size:12px; color:#475569;">إدارة الموارد البشرية (HRIS)</p>
           </div>
-          <strong style="font-size:16px; color:#16a34a;">SEQUOIA</strong>
+          <svg width="48" height="54" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,4 68,22 50,40 32,22" fill="#00b000"/>
+            <polygon points="50,46 71,25 80,34 50,64 20,34 29,25" fill="#00b000"/>
+            <polygon points="50,70 83,37 92,46 50,88 8,46 17,37" fill="#00b000"/>
+            <text x="50" y="106" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="16.5" letter-spacing="0.5" fill="#1e293b">SEQUOIA</text>
+          </svg>
         </div>
         <h2 style="text-align:center; font-size:17px; font-weight:800; background:#f1f5f9; padding:10px; border-radius:8px; margin-bottom:20px;">${title}</h2>
         <table style="width:100%; border-collapse:collapse; font-size:14px;">${rowsHtml}</table>
@@ -2271,7 +2428,6 @@
       populateOrgDropdowns();
       refreshAllViews();
 
-      // Always require login on fresh open; restore only if active in current tab session
       let savedUid = null;
       try { savedUid = sessionStorage.getItem('sq_session_uid'); } catch (e) {}
       if (savedUid) {
