@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سكويا اتش ار" />
+  <meta name="application-name" content="سكويا اتش ار" />
+  <meta property="og:site_name" content="سكويا اتش ار" />
+  <meta property="og:title" content="سكويا اتش ار | SEQUOIA HR" />
+  <meta name="theme-color" content="#153e2e" />
+  <title>سكويا اتش ار | SEQUOIA HR</title>
+  <style>
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: #f4f6f5; color: #1e293b; margin: 0; padding: 0; line-height: 1.5; }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background-color: transparent; }
+    table { border-collapse: collapse; width: 100%; }
+    /* Layout & Display */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-row { flex-direction: row; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-around { justify-content: space-around; }
+    .justify-end { justify-content: flex-end; }
+    .fixed { position: fixed; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { inset: 0; }
+    .bottom-5 { bottom: 1.25rem; }
+    .left-5 { left: 1.25rem; }
+    .z-50 { z-index: 50; }
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-36 { width: 9rem; }
+    .h-36 { height: 9rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[200px\] { min-width: 200px; }
+    .min-w-\[220px\] { min-width: 220px; }
+    .min-w-\[240px\] { min-width: 240px; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .max-w-7xl { max-width: 80rem; }
+    .max-h-\[92vh\] { max-height: 92vh; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .overflow-hidden { overflow: hidden; }
+    /* Grid & Spacing */
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-7 { padding: 1.75rem; }
+    .p-8 { padding: 2rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pt-5 { padding-top: 1.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pb-4 { padding-bottom: 1rem; }
+    .pr-2 { padding-right: 0.5rem; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+    .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-right: 0.25rem; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-color: #e2e8f0; }
+    /* Typography */
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: monospace; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Colors & Borders */
+    .bg-white { background-color: #ffffff; }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.72); }
+    .bg-\[\#153e2e\] { background-color: #153e2e; }
+    .bg-\[\#1d4d3a\] { background-color: #1d4d3a; }
+    .bg-\[\#f3faf7\] { background-color: #f3faf7; }
+    .bg-\[\#e6f4ee\] { background-color: #e6f4ee; }
+    .bg-\[\#f9fbfa\] { background-color: #f9fbfa; }
+    .bg-\[\#fffbeb\] { background-color: #fffbeb; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-amber-600 { background-color: #d97706; }
+    .bg-blue-50 { background-color: #eff6ff; }
+    .bg-blue-100 { background-color: #dbeafe; }
+    .bg-blue-700 { background-color: #1d4ed8; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-100 { background-color: #ffe4e6; }
+    .bg-rose-950 { background-color: #4c0519; }
+    .text-white { color: #ffffff; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-\[\#153e2e\] { color: #153e2e; }
+    .text-\[\#1d4d3a\] { color: #1d4d3a; }
+    .text-\[\#27634b\] { color: #27634b; }
+    .text-emerald-200\/70, .text-emerald-200\/80 { color: #a7f3d0; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .text-emerald-900 { color: #064e3b; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+    .text-amber-900 { color: #78350f; }
+    .text-blue-800 { color: #1e40af; }
+    .text-blue-900 { color: #1e3a8a; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-rose-100 { color: #ffe4e6; }
+    .text-rose-400 { color: #fb7185; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-800 { color: #9f1239; }
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-t-4 { border-top-width: 4px; }
+    .border-t-8 { border-top-width: 8px; }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-\[\#27634b\] { border-color: #27634b; }
+    .border-\[\#d5ebe1\] { border-color: #d5ebe1; }
+    .border-\[\#fde68a\] { border-color: #fde68a; }
+    .border-emerald-200 { border-color: #a7f3d0; }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-600 { border-color: #d97706; }
+    .border-blue-200 { border-color: #bfdbfe; }
+    .border-rose-200 { border-color: #fecdd3; }
+    .border-rose-300 { border-color: #fda4af; }
+    .border-rose-500 { border-color: #f43f5e; }
+    .border-white\/10 { border-color: rgba(255,255,255,0.12); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
+    .shadow { box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .pointer-events-none { pointer-events: none; }
+    /* Responsive Desktop Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:inline-block { display: inline-block; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:w-60 { width: 15rem; }
+      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:flex-row { flex-direction: row; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:hidden { display: none !important; }
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:w-64 { width: 16rem; }
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+    }
+    .side-nav-btn.active {
+      background-color: #27634b;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .soft-card {
+      background: #ffffff;
+      border: 1px solid #e5e9e7;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      #print-area { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 bg-[#153e2e] text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-400 text-xs font-bold no-print">
+    <span id="toast-icon">✔️</span>
+    <span id="toast-msg">تم الحفظ بنجاح</span>
+  </div>
+
+  <!-- MANDATORY LOGIN GATE (BLOCKS ENTIRE APP UNTIL VALID CREDENTIALS ARE ENTERED) -->
+  <div id="login-gate" class="fixed inset-0 bg-[#153e2e] z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-t-8 border-[#27634b] space-y-5">
+      <div class="flex flex-col items-center text-center space-y-2 border-b border-slate-100 pb-4">
+        <div class="bg-[#f3faf7] p-3 rounded-2xl border border-[#d5ebe1] shadow-sm">
+          <svg width="46" height="52" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,4 66,20 50,36 34,20" fill="#1d4d3a"/>
+            <polygon points="50,42 74,18 84,28 50,62 16,28 26,18" fill="#1d4d3a"/>
+            <polygon points="50,68 88,30 98,40 50,88 2,40 12,30" fill="#1d4d3a"/>
+            <text x="50" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#153e2e">SEQUOIA</text>
+          </svg>
+        </div>
+        <h1 class="text-lg font-black text-slate-900">سكويا اتش ار (SEQUOIA HR)</h1>
+        <p class="text-xs font-bold text-slate-500">شركة سكويا للإستثمار الصناعي • نظام إدارة الموارد البشرية</p>
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold">
+          🔒 الدخول مصرح للمستخدمين المعتمدين فقط
+        </span>
+      </div>
+
+      <form onsubmit="event.preventDefault(); performUserLogin();" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">اسم المستخدم (Username)</label>
+          <input type="text" id="login-username" autocomplete="username" required placeholder="أدخل اسم المستخدم" class="w-full border border-slate-300 rounded-xl px-3.5 py-3 font-bold text-slate-900 focus:outline-none focus:border-[#27634b]" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">كلمة المرور (Password)</label>
+          <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-3 font-bold text-slate-900 focus:outline-none focus:border-[#27634b]" />
+        </div>
+        <div id="login-error-box" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-center"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#1d4d3a] hover:bg-[#153e2e] text-white font-black text-sm shadow-lg transition">
+          تسجيل الدخول للنظام 🔐
+        </button>
+      </form>
+
+      <div class="bg-[#f3faf7] border border-[#d5ebe1] rounded-2xl p-3 text-[11px] text-slate-600 space-y-1">
+        <div class="font-extrabold text-[#153e2e]">بيانات الدخول الافتراضية لمدير النظام (Admin):</div>
+        <div>• اسم المستخدم: <code class="bg-white px-1.5 py-0.5 rounded border font-bold text-[#1d4d3a]">admin</code> | كلمة المرور: <code class="bg-white px-1.5 py-0.5 rounded border font-bold text-[#1d4d3a]">123</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL WRAPPER (RIGHT SIDEBAR + CLEAN TOP BAR + MAIN WORKSPACE) -->
+  <div id="app-shell" class="hidden min-h-screen flex-col lg:flex-row">
+
+  <!-- ADD / EDIT EMPLOYEE MODAL -->
+  <div id="add-emp-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">اسم الموظف بالكامل *</label>
+          <input type="text" id="new-emp-name" placeholder="الاسم رباعي" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الإدارة التابعة *</label>
+          <select id="new-emp-dept" onchange="onModalDeptChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">القسم التابع *</label>
+          <select id="new-emp-sec" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">المسمى الوظيفي *</label>
+          <input type="text" id="new-emp-title" placeholder="مثال: فني تشغيل" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الراتب الأساسي الشهري (ج.م) *</label>
+          <input type="number" id="new-emp-salary" value="6500" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">تاريخ التعيين</label>
+          <input type="date" id="new-emp-hire" onchange="previewEmpLeaveTier()" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">تاريخ الميلاد (لتحديد سن الـ 50)</label>
+          <input type="date" id="new-emp-birth" onchange="previewEmpLeaveTier()" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">سنوات الخدمة التأمينية</label>
+          <input type="number" id="new-emp-ins-years" value="1" min="0" max="45" step="0.5" oninput="previewEmpLeaveTier()" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="flex items-center pt-5">
+          <label class="flex items-center gap-2 cursor-pointer bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl w-full">
+            <input type="checkbox" id="new-emp-5pct" onchange="previewEmpLeaveTier()" class="w-4 h-4 accent-emerald-600" />
+            <span class="font-bold text-emerald-900">نسبة 5% ذوي الاحتياجات (45 يوم)</span>
+          </label>
+        </div>
+        <div id="modal-leave-tier-box" class="sm:col-span-2 bg-slate-900 text-white p-3 rounded-xl text-xs font-bold flex items-center justify-between"></div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">موقف التأمين الاجتماعي</label>
+          <select id="new-emp-soc" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
+            <option value="مؤمن عليه">مؤمن عليه</option>
+            <option value="قيد التأمين">قيد التأمين</option>
+            <option value="غير مؤمن">غير مؤمن</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">موقف كتيب التأمين الصحي</label>
+          <select id="new-emp-health" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
+            <option value="تم التسليم للعامل">تم التسليم للعامل</option>
+            <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
+            <option value="قيد الاستخراج">قيد الاستخراج</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+        <button onclick="closeAddEmpModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">إلغاء</button>
+        <button onclick="saveNewEmployee()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1d4d3a] hover:bg-[#153e2e] text-white shadow">حفظ البيانات ✔️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORGANIZATIONAL STRUCTURE EDITOR MODAL -->
+  <div id="org-structure-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border-t-4 border-amber-600 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🏢 تعديل وإدارة الهيكل التنظيمي (الإدارات والأقسام)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">أي تعديل في اسم إدارة أو قسم ينعكس تلقائياً على جميع الموظفين والسجلات والسحابة</p>
+        </div>
+        <button onclick="closeOrgStructureModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center gap-2 text-xs">
+        <input type="text" id="new-org-dept-name" placeholder="اكتب اسم الإدارة الجديدة..." class="flex-1 min-w-[200px] px-3 py-2 font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-emerald-600" />
+        <input type="text" id="new-org-first-sec" placeholder="اسم أول قسم تابع لها..." class="flex-1 min-w-[200px] px-3 py-2 font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-emerald-600" />
+        <button onclick="addNewOrgDepartment()" class="px-4 py-2 rounded-xl font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">
+          ➕ إضافة إدارة جديدة
+        </button>
+      </div>
+
+      <div id="org-editor-list" class="space-y-3"></div>
+
+      <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+        <span id="org-editor-totals" class="text-xs font-extrabold text-slate-800"></span>
+        <button onclick="closeOrgStructureModal()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#153e2e] hover:bg-[#1d4d3a] text-white">إغلاق وحفظ ✔️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT DARK GREEN SIDEBAR (MATCHING SEQUOIA FACTORY PORTAL STYLE) -->
+  <aside id="right-sidebar" class="w-full lg:w-64 bg-[#153e2e] text-white flex flex-col justify-between shrink-0 no-print select-none shadow-xl">
+    <div>
+      <!-- Brand Header inside Sidebar -->
+      <div class="p-5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="bg-white p-1.5 rounded-xl shadow-sm shrink-0">
+            <svg width="30" height="34" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="50,4 66,20 50,36 34,20" fill="#1d4d3a"/>
+              <polygon points="50,42 74,18 84,28 50,62 16,28 26,18" fill="#1d4d3a"/>
+              <polygon points="50,68 88,30 98,40 50,88 2,40 12,30" fill="#1d4d3a"/>
+              <text x="50" y="109" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#153e2e">SEQUOIA</text>
+            </svg>
+          </div>
+          <div>
+            <div class="font-black text-base leading-tight tracking-tight">سكويا اتش ار</div>
+            <div class="text-[11px] text-emerald-200/80 font-semibold mt-0.5">SEQUOIA HR • شئون العاملين</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-xs font-bold">☰</button>
+      </div>
+
+      <!-- Workspace Menu -->
+      <div id="sidebar-nav-wrapper" class="p-3.5 space-y-1.5">
+        <div class="px-3 py-1.5 text-[11px] font-bold text-emerald-200/60">مساحة العمل</div>
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="side-nav-btn active w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span>الرئيسية</span>
+          <span class="opacity-80">📊</span>
+        </button>
+        <button onclick="switchTab('employees')" id="tab-btn-employees" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span id="nav-emp-label">سجل الموظفين والهيكل</span>
+          <span class="opacity-80">👥</span>
+        </button>
+        <button onclick="switchTab('attendance')" id="tab-btn-attendance" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span>البصمة والرواتب (25-24)</span>
+          <span class="opacity-80">⏱️</span>
+        </button>
+        <button onclick="switchTab('loans')" id="tab-btn-loans" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span>السلف (العهدة والدائمة)</span>
+          <span class="opacity-80">💰</span>
+        </button>
+        <button onclick="switchTab('leaves')" id="tab-btn-leaves" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span>طلبات الإجازات والنماذج</span>
+          <span class="opacity-80">🗓️</span>
+        </button>
+        <button onclick="switchTab('custody')" id="tab-btn-custody" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span>العُهد وإخلاء الطرف</span>
+          <span class="opacity-80">🧰</span>
+        </button>
+        <button onclick="switchTab('users')" id="tab-btn-users" class="side-nav-btn w-full text-right px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-white/10 transition flex items-center justify-between">
+          <span>المستخدمون والصلاحيات</span>
+          <span class="opacity-80">🔐</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom User Footer inside Sidebar -->
+    <div class="p-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+      <div class="truncate">
+        <div class="text-[10px] text-emerald-200/70" id="cloud-status-badge">☁️ متصل بالسحابة</div>
+        <div id="active-user-label" class="font-extrabold text-white truncate">Admin</div>
+      </div>
+      <button onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-white text-[#153e2e] hover:bg-emerald-50 font-extrabold text-xs shadow-sm shrink-0">
+        خروج
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- CLEAN WHITE TOP HEADER BAR -->
+    <header class="bg-white border-b border-slate-200/80 px-6 py-3 flex items-center justify-between gap-4 no-print">
+      <div class="flex items-center gap-2">
+        <span id="topbar-section-title" class="text-sm font-extrabold text-slate-800">نظرة عامة على الموارد البشرية</span>
+        <span id="header-org-summary" class="hidden sm:inline-block text-[11px] font-bold text-emerald-800 bg-[#f3faf7] border border-[#d5ebe1] px-2.5 py-0.5 rounded-full">11 إدارة / 31 قسم</span>
+      </div>
+
+      <div id="topbar-today-date" class="text-xs font-extrabold text-slate-600 tracking-wide">14/12/2026</div>
+
+      <button onclick="refreshAllViews(); showToast('تم تحديث البيانات واللوحة');" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
+        <span>↻</span> تحديث
+      </button>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-5 py-6 space-y-6 no-print">
+
+    <!-- 1. DASHBOARD SECTION (CLEAN SEQUOIA FACTORY DASHBOARD LAYOUT) -->
+    <section id="sec-dashboard" class="space-y-5">
+      <!-- Page Title & Subtitle -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900">لوحة الموارد البشرية</h1>
+          <p class="text-xs font-semibold text-slate-500 mt-0.5">شركة سكويا للإستثمار الصناعي • العمل (السبت - الأربعاء) • الدورة المالية (من 25 إلى 24)</p>
+        </div>
+        <button onclick="openOrgStructureModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#27634b] text-[#153e2e] text-xs font-extrabold shadow-2xs transition">
+          ✏️ تعديل الإدارات والأقسام
+        </button>
+      </div>
+
+      <!-- Pinned Management Note Banner (Editable) -->
+      <div class="bg-[#fffbeb] border border-[#fde68a] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div class="space-y-1 flex-1 min-w-[240px]">
+          <div class="flex items-center gap-1.5 text-xs font-black text-slate-900">
+            <span>📌</span>
+            <span>رسالة مثبتة من الإدارة</span>
+          </div>
+          <div id="pinned-admin-note-text" class="text-sm font-bold text-slate-700">
+            إغلاق مسير الرواتب الشهرى يوم 24 من الشهر • يرجى اعتماد جميع الإجازات وسلف العهدة قبل الإقفال.
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="pinned-note-meta" class="text-[11px] font-semibold text-slate-400">HR • سكويا</span>
+          <button onclick="editPinnedAdminNote()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 hover:bg-amber-100/60 text-amber-900 text-[11px] font-bold">تعديل الرسالة</button>
+        </div>
+      </div>
+
+      <!-- 3 Clean White Metric Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="soft-card p-5 flex flex-col justify-between">
+          <div class="text-xs font-bold text-slate-400">إجمالي القوى العاملة المسجلة</div>
+          <div id="kpi-emp-total" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">0 موظف</div>
+          <div id="kpi-org-sub" class="text-[11px] font-bold text-[#27634b] mt-2">11 إدارة رئيسية • 31 قسم</div>
+        </div>
+        <div class="soft-card p-5 flex flex-col justify-between">
+          <div class="text-xs font-bold text-slate-400">إجمالي سلف العهدة (تُخصم آخر الشهر)</div>
+          <div id="kpi-petty-loans" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">0 ج.م</div>
+          <div class="text-[11px] font-bold text-amber-700 mt-2">تُخصم 100% في مسير الشهر المنقضي</div>
+        </div>
+        <div class="soft-card p-5 flex flex-col justify-between">
+          <div class="text-xs font-bold text-slate-400">باقي السلف الدائمة وطلبات الاعتماد</div>
+          <div id="kpi-perm-loans" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">0 ج.م</div>
+          <div class="text-[11px] font-bold text-slate-500 mt-2">طلبات معلقة بانتظار الاعتماد: <strong id="kpi-pending-reqs" class="text-rose-600">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Wide Donut Chart Card: Workforce Distribution by Department -->
+      <div class="soft-card p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black text-slate-900">توزيع القوى العاملة حسب الإدارات الرئيسية</h2>
+          <span class="text-xs font-bold text-slate-400">سكويا للإستثمار الصناعي</span>
+        </div>
+        <div id="dashboard-donut-dept" class="flex flex-col md:flex-row items-center justify-around gap-6 py-2"></div>
+        <p class="text-[11px] text-slate-400 border-t border-slate-100 pt-3">
+          يتم تحديث التوزيع تلقائياً فور إضافة موظفين أو استيراد شيت الإكسيل أو تعديل أسماء الإدارات والأقسام.
+        </p>
+      </div>
+
+      <!-- Two Side-by-Side Donut Chart Cards (Loans & Policies) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="soft-card p-6 space-y-4">
+          <h3 class="text-base font-black text-slate-900">موقف السلف القائمة (عهدة مقابل دائمة)</h3>
+          <div id="dashboard-donut-loans" class="flex flex-col sm:flex-row items-center justify-around gap-4 py-2"></div>
+        </div>
+
+        <div class="soft-card p-6 space-y-3 text-xs">
+          <h3 class="text-base font-black text-slate-900">قواعد اللائحة المعتمدة بالنظام</h3>
+          <div class="p-3 rounded-xl bg-[#f3faf7] border border-[#d5ebe1] text-[#153e2e]">
+            <strong>📅 مواعيد العمل والدورة المالية:</strong> العمل من <strong>السبت إلى الأربعاء</strong> (الخميس والجمعة راحة). الشهر المالي من <strong>25 إلى 24</strong>.
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-950">
+            <strong>⏱️ الإضافي والغياب:</strong> الإضافي موحد <strong>1.5x</strong>. الغياب بدون إذن تصاعدي (<strong>1.25 / 1.50 / 2.00 / 1.50</strong>). الغياب بإذن <strong>1.00</strong> يوم.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+            <strong>🏖️ شرائح الإجازات الـ 4:</strong> <strong>15 يوم</strong> (أول سنة) | <strong>21 يوم</strong> (عادي) | <strong>30 يوم</strong> (+50 سنة أو +10 تأمين) | <strong>45 يوم</strong> (نسبة 5%).
+          </div>
+        </div>
+      </div>
+
+      <!-- Organizational Structure Overview Card -->
+      <div class="soft-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <h2 class="font-black text-sm text-slate-900">🏢 الإدارات والأقسام المعتمدة لشركة سكويا للإستثمار الصناعي</h2>
+          <span class="text-xs font-bold text-slate-500">يمكنك تعديل أو إضافة أي إدارة أو قسم في أي وقت</span>
+        </div>
+        <div id="dashboard-org-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 2. EMPLOYEES SECTION -->
+    <section id="sec-employees" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input type="text" id="emp-search-input" oninput="renderEmployeesTable()" placeholder="🔍 بحث بالاسم أو الكود أو المسمى..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-60 font-bold focus:outline-none focus:border-emerald-600" />
+            <select id="filter-dept-select" onchange="onFilterDeptChange()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+              <option value="">كل الإدارات</option>
+            </select>
+            <select id="filter-sec-select" onchange="renderEmployeesTable()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+              <option value="">كل الأقسام</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="filtered-emp-count" class="text-xs font-extrabold bg-slate-800 text-white px-3.5 py-2 rounded-xl">0 موظف</span>
+            <button id="btn-manage-org" onclick="openOrgStructureModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow transition flex items-center gap-1.5">
+              <span>🏢</span> تعديل الإدارات والأقسام
+            </button>
+            <input type="file" id="csv-import-input" accept=".csv" onchange="handleImportEmployeesCSV(event)" class="hidden" />
+            <button id="btn-import-csv" onclick="document.getElementById('csv-import-input').click()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow transition flex items-center gap-1.5">
+              <span>📤</span> استيراد من شيت Excel (CSV)
+            </button>
+            <button id="btn-open-add-emp" onclick="openAddEmpModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition flex items-center gap-1.5">
+              <span>➕</span> إضافة موظف جديد
+            </button>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-500 border-t border-slate-100 pt-2 flex flex-wrap justify-between gap-2">
+          <span>لتعبئة الموظفين دفعة واحدة: احفظ شيت الإكسيل بصيغة <strong>CSV UTF-8</strong> بالأعمدة (الكود، الاسم، الإدارة، القسم، المسمى الوظيفي، الراتب الأساسي) واضغط استيراد.</span>
+          <button onclick="exportEmployeesCSV()" class="text-emerald-700 font-extrabold hover:underline">📥 تصدير السجل الحالي Excel</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-[#153e2e] text-white">
+              <tr>
+                <th class="p-3">الكود</th>
+                <th class="p-3">اسم الموظف</th>
+                <th class="p-3">الإدارة</th>
+                <th class="p-3">القسم</th>
+                <th class="p-3">المسمى الوظيفي</th>
+                <th class="p-3">التأمينات</th>
+                <th class="p-3 salary-col">الراتب الأساسي</th>
+                <th class="p-3">رصيد الإجازات</th>
+                <th class="p-3 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="employees-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ATTENDANCE & PAYROLL SECTION -->
+    <section id="sec-attendance" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-extrabold text-sm text-slate-900">📅 الدورة المالية للشهر (من يوم 25 إلى يوم 24 من الشهر التالي)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">أيام العمل الرسمية: <strong>السبت إلى الأربعاء</strong> • العطلة الأسبوعية: <strong>الخميس والجمعة</strong></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="font-bold text-slate-700">فترة المسير:</label>
+          <select id="payroll-cycle-select" onchange="updatePayrollCycleSummary()" class="border border-slate-300 rounded-xl px-3 py-2 font-bold text-emerald-800 bg-white">
+            <option value="2026-12">مسير ديسمبر 2026 (25/11/2026 ⬅️ 24/12/2026)</option>
+            <option value="2027-01">مسير يناير 2027 (25/12/2026 ⬅️ 24/01/2027)</option>
+            <option value="2026-11">مسير نوفمبر 2026 (25/10/2026 ⬅️ 24/11/2026)</option>
+          </select>
+          <span id="cycle-workdays-badge" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="font-extrabold text-sm text-slate-900">🧮 حاسبة البصمة والإضافي والغياب الفورية</h3>
+            <span class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-lg">الإضافي الموحد: 1.5x</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">اختر الموظف</label>
+              <select id="att-emp-select" onchange="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ساعات إضافي نهاري (1.5x)</label>
+              <input type="number" id="att-ot-day" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ساعات إضافي ليلي (1.5x)</label>
+              <input type="number" id="att-ot-night" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (تصاعدي)</label>
+              <input type="number" id="att-unexcused" value="0" min="0" step="1" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-700 mb-1">غياب بإذن (خصم 1.0x)</label>
+              <input type="number" id="att-excused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div class="col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">جزاءات إدارية إضافية (أيام)</label>
+              <input type="number" id="att-penalty" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+          </div>
+
+          <div id="payroll-law-alerts" class="hidden p-3 rounded-xl bg-rose-950 text-rose-100 border border-rose-500 text-xs space-y-1"></div>
+          <div id="payroll-preview-card" class="bg-slate-900 text-white p-4 rounded-2xl text-xs space-y-2"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">📑 ملخص مسير الرواتب الشهري لقسم الحسابات</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">يجمع كشف الرواتب تلقائياً بين الراتب الأساسي، و<strong>سلف العهدة</strong> (تُخصم بالكامل 100%)، و<strong>أقساط السلف الدائمة</strong> المستحقة، ويمكن تصديره مباشرة لبرنامج Excel.</p>
+          <div id="payroll-summary-box" class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-xs space-y-2"></div>
+          <button onclick="exportPayrollCSV()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
+            📥 تصدير شيت المرتبات للحسابات (Excel / CSV)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LOANS SECTION (PETTY CASH LOANS + PERMANENT INSTALLMENT LOANS) -->
+    <section id="sec-loans" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Track 1: Petty Cash Loans -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b pb-2 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-amber-800">💵 1. سلف من العهدة (تُخصم بالكامل آخر الشهر)</h3>
+            <span class="text-[11px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-lg">خصم 100%</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="col-span-2">
+              <label class="block font-bold mb-1">الموظف</label>
+              <select id="petty-emp-select" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">مبلغ السلفة (ج.م)</label>
+              <input type="number" id="petty-amount" value="500" min="50" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">تاريخ الصرف</label>
+              <input type="date" id="petty-date" class="w-full border border-slate-300 rounded-xl p-2.5" />
+            </div>
+            <div class="col-span-2">
+              <label class="block font-bold mb-1">أمين العهدة / ملاحظات</label>
+              <input type="text" id="petty-keeper" placeholder="اسم أمين العهدة أو سبب الصرف" class="w-full border border-slate-300 rounded-xl p-2.5" />
+            </div>
+            <div class="col-span-2">
+              <button onclick="addPettyLoan()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold">
+                صرف سلفة من العهدة وترحيلها للراتب ✔️
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5">الموظف</th>
+                  <th class="p-2.5">المبلغ</th>
+                  <th class="p-2.5">التاريخ</th>
+                  <th class="p-2.5">الحالة</th>
+                  <th class="p-2.5 text-center">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="petty-loans-tbody" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Track 2: Permanent Installment Loans -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b pb-2 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-blue-900">🏦 2. السلف الدائمة (تُقدم بطلب وتُسدد بأقساط شهرية)</h3>
+            <span class="text-[11px] bg-blue-100 text-blue-900 font-bold px-2 py-0.5 rounded-lg">أقساط شهرية</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="col-span-2">
+              <label class="block font-bold mb-1">مقدم الطلب (الموظف)</label>
+              <select id="perm-emp-select" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">أصل مبلغ السلفة (ج.م)</label>
+              <input type="number" id="perm-total" value="3000" min="100" oninput="previewPermInstallment()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">عدد الأقساط (شهور)</label>
+              <input type="number" id="perm-months" value="6" min="1" max="36" oninput="previewPermInstallment()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div id="perm-installment-preview" class="col-span-2 bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-blue-900 font-bold">
+              قيمة القسط الشهري: 500 ج.م
+            </div>
+            <div class="col-span-2">
+              <button onclick="addPermLoanRequest()" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold">
+                تقديم طلب السلفة الدائمة للاعتماد ✔️
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5">الموظف</th>
+                  <th class="p-2.5">الأصل / القسط</th>
+                  <th class="p-2.5">باقي السلفة</th>
+                  <th class="p-2.5">الحالة</th>
+                  <th class="p-2.5 text-center">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="perm-loans-tbody" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. LEAVES SECTION -->
+    <section id="sec-leaves" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+        <div class="border-b pb-2 flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-slate-900">📝 تقديم طلب إجازة</h3>
+          <span class="text-[11px] bg-emerald-50 text-emerald-800 font-bold px-2 py-0.5 rounded-lg">الخميس والجمعة عطلة</span>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الموظف</label>
+          <select id="leave-emp-select" onchange="updateLeaveEmpHint()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+          <div id="leave-emp-hint" class="mt-1.5 p-2 rounded-lg bg-slate-50 border text-[11px] text-slate-700"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">نوع الإجازة</label>
+            <select id="leave-type" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+              <option value="سنوية">اعتيادية (سنوية)</option>
+              <option value="عارضة">عارضة (من أصل 7)</option>
+              <option value="مرضية">مرضية</option>
+              <option value="بدون أجر">بدون أجر</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">صافي أيام العمل</label>
+            <input type="number" id="leave-days" value="1" min="0.5" max="45" step="0.5" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold text-emerald-800 bg-emerald-50/40" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">من تاريخ</label>
+            <input type="date" id="leave-from" onchange="recalcLeaveWorkdays()" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">إلى تاريخ</label>
+            <input type="date" id="leave-to" onchange="recalcLeaveWorkdays()" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          </div>
+        </div>
+        <div id="leave-weekend-msg" class="hidden p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]"></div>
+        <div>
+          <label class="block font-bold mb-1">ملاحظات / القائم بالعمل</label>
+          <input type="text" id="leave-notes" placeholder="اختياري" class="w-full border border-slate-300 rounded-xl p-2.5" />
+        </div>
+        <button onclick="submitLeaveRequest()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+          إرسال الطلب للاعتماد ✔️
+        </button>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">سجل الإجازات والاعتماد (يستبعد الخميس والجمعة تلقائياً)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-3">الموظف</th>
+                <th class="p-3">الإدارة / القسم</th>
+                <th class="p-3">النوع والمدة</th>
+                <th class="p-3">التاريخ</th>
+                <th class="p-3">الحالة</th>
+                <th class="p-3 text-center">إجراء / طباعة</th>
+              </tr>
+            </thead>
+            <tbody id="leaves-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CUSTODY SECTION -->
+    <section id="sec-custody" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+        <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">🧰 تسجيل عُهدة مادية / مهمات وقاية</h3>
+        <div>
+          <label class="block font-bold mb-1">الموظف المستلم</label>
+          <select id="cust-emp-select" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">نوع العُهدة</label>
+          <select id="cust-type" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+            <option value="مهمات وقاية (PPE)">مهمات وقاية (سيفتي / خوذة / نظارة)</option>
+            <option value="أدوات ومعدات عمل">أدوات ومعدات عمل</option>
+            <option value="عُهدة نقدية / جهاز">عُهدة نقدية / جهاز</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">بيان العُهدة *</label>
+          <input type="text" id="cust-desc" placeholder="مثال: طقم عدة ميكانيكا + حذاء سيفتي" class="w-full border border-slate-300 rounded-xl p-2.5" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">القيمة التقديرية (ج.م)</label>
+          <input type="number" id="cust-val" value="500" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <button onclick="addCustodyItem()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+          تسجيل العُهدة في ذمة الموظف ✔️
+        </button>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">سجل العُهد القائمة وإخلاء الطرف للطباعة</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-3">الموظف</th>
+                <th class="p-3">نوع العُهدة</th>
+                <th class="p-3">البيان</th>
+                <th class="p-3">القيمة</th>
+                <th class="p-3">الحالة</th>
+                <th class="p-3 text-center">تسوية / طباعة</th>
+              </tr>
+            </thead>
+            <tbody id="custody-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. USERS & ACCESS CONTROL SECTION -->
+    <section id="sec-users" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h3 id="user-form-title" class="font-extrabold text-sm text-slate-900">🔐 إضافة حساب مستخدم جديد</h3>
+          <button id="btn-cancel-user-edit" onclick="resetUserForm()" class="hidden text-rose-600 font-bold hover:underline">إلغاء التعديل</button>
+        </div>
+        <input type="hidden" id="edit-user-id" />
+        <div>
+          <label class="block font-bold mb-1">الاسم الظاهر للمستخدم *</label>
+          <input type="text" id="u-display-name" placeholder="مثال: م/ مدير المسبك" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">اسم المستخدم (Username) *</label>
+            <input type="text" id="u-username" placeholder="foundry_mgr" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">كلمة المرور *</label>
+            <input type="text" id="u-password" placeholder="1234" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">نطاق الإدارة (حصر الرؤية في إدارة محددة)</label>
+          <select id="u-dept-scope" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+        </div>
+        <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border">
+          <div class="font-extrabold text-slate-800 mb-1">حدد الأذونات والشاشات المسموحة لهذا الحساب:</div>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked /> 📊 لوحة القيادة والمؤشرات</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked /> 👥 عرض سجل الموظفين (بدون تعديل)</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" /> ✏️ إضافة/تعديل الموظفين والهيكل الإداري</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" /> ⏱️ الاطلاع على الرواتب والبصمة</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" /> 💰 إدارة السلف (العهدة والدائمة)</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked /> 🗓️ الإجازات والاعتماد</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" /> 🧰 العُهد وإخلاء الطرف</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-users" /> 🔐 إدارة المستخدمين والصلاحيات</label>
+        </div>
+        <button id="btn-save-user" onclick="saveSystemUser()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+          حفظ الحساب والصلاحيات ✔️
+        </button>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">قائمة حسابات النظام والصلاحيات الممنوحة (اضغط تعديل لتغيير أذونات أي شخص)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-3">المستخدم</th>
+                <th class="p-3">Username / Password</th>
+                <th class="p-3">نطاق الإدارة</th>
+                <th class="p-3">الأذونات الممنوحة</th>
+                <th class="p-3 text-center">تعديل / حذف</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  </div><!-- END MAIN CONTENT COLUMN -->
+  </div><!-- END APP SHELL WRAPPER -->
+
+  <!-- HIDDEN OFFICIAL PRINT CONTAINER -->
+  <div id="print-area" class="hidden p-8 bg-white text-slate-900"></div>
+
+  <!-- STANDALONE CLOUD-READY BRIDGE (INSTANT ZERO-DELAY LOAD) -->
+  <script>
+    window.cloudSync = { enabled: false, saveStateToCloud: null };
+  </script>
+
+  <!-- MAIN APPLICATION LOGIC -->
+  <script>
+    // Safe Storage Helper (prevents errors in iOS Quick Look or restricted browsers)
+    const memStore = {};
+    function safeGet(k) {
+      try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+    }
+    function safeSet(k, v) {
+      memStore[k] = v;
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function loadSaved(k, fallback) {
+      try {
+        const raw = safeGet(k);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    // 1. DEFAULT ORGANIZATIONAL STRUCTURE (11 DEPARTMENTS & 31 SECTIONS)
+    const DEFAULT_ORG_STRUCTURE = {
+      "الادارة العليا": ["الادارة العليا", "السكرتاريه التنفيذيه"],
+      "الادارة الهندسية": ["ادارة المشروعات", "ادارة المشتريات الهندسيه", "المكتب الفنى", "الدعم الفنى والصيانه", "المخازن الهندسيه", "التخطيط والمتابعه"],
+      "ادارة التشغيلات": ["قسم الخراطه", "قسم الفريزه", "قسم تجميع المعادن واللحام", "قسم التشطيبات", "قسم الاستنلس"],
+      "ادارة المسبك": ["قسم خط الرمال", "قسم الصهر", "قسم الدليك", "قسم الجولت اسكويز", "قسم الفينيش والتشطيب"],
+      "ادارة الامن الصناعي": ["قسم السلامة والصحه المهنيه"],
+      "ادارة الجودة": ["قسم مراقبه الجوده", "قسم توكيد الجوده"],
+      "ادارة المخازن": ["قسم مخزن المنتج التام", "قسم مخزن الخامات وقطع الغيار"],
+      "ادارة التخطيط": ["قسم التخطيط ومتابعه الانتاج"],
+      "ادارة الصيانة": ["قسم الصيانه الميكانيكية", "قسم الصيانه الكهربائية"],
+      "ادارة الموارد البشرية": ["قسم الموارد البشريه", "قسم الامن والحراسه", "قسم الخدمات الادارية"],
+      "ادارة المشتريات والحسابات": ["قسم الحسابات", "قسم المشتريات المحليه"]
+    };
+
+    const DEFAULT_USERS = [
+      {
+        id: 1,
+        displayName: "مدير الموارد البشرية (Admin)",
+        username: "admin",
+        password: "123",
+        deptScope: "",
+        perms: { dashboard: true, employees: true, editEmp: true, salary: true, loans: true, leaves: true, custody: true, users: true }
+      }
+    ];
+
+    let ORG_STRUCTURE = loadSaved('sq_org_v1', JSON.parse(JSON.stringify(DEFAULT_ORG_STRUCTURE)));
+    let employees = loadSaved('sq_emp_v1', []);
+    let leaves = loadSaved('sq_leaves_v1', []);
+    let pettyLoans = loadSaved('sq_petty_v1', []);
+    let permLoans = loadSaved('sq_perm_v1', []);
+    let custodyItems = loadSaved('sq_custody_v1', []);
+    let systemUsers = loadSaved('sq_users_v1', JSON.parse(JSON.stringify(DEFAULT_USERS)));
+    let pinnedNote = loadSaved('sq_pinned_note_v1', {
+      text: 'إغلاق مسير الرواتب الشهرى يوم 24 من الشهر • يرجى اعتماد جميع الإجازات وسلف العهدة قبل الإقفال.',
+      meta: 'إدارة الموارد البشرية • سكويا'
+    });
+    let currentUser = null;
+    let isApplyingCloudUpdate = false;
+
+    function persistAll() {
+      safeSet('sq_org_v1', JSON.stringify(ORG_STRUCTURE));
+      safeSet('sq_emp_v1', JSON.stringify(employees));
+      safeSet('sq_leaves_v1', JSON.stringify(leaves));
+      safeSet('sq_petty_v1', JSON.stringify(pettyLoans));
+      safeSet('sq_perm_v1', JSON.stringify(permLoans));
+      safeSet('sq_custody_v1', JSON.stringify(custodyItems));
+      safeSet('sq_users_v1', JSON.stringify(systemUsers));
+      safeSet('sq_pinned_note_v1', JSON.stringify(pinnedNote));
+
+      if (!isApplyingCloudUpdate && window.cloudSync && window.cloudSync.enabled && window.cloudSync.saveStateToCloud) {
+        window.cloudSync.saveStateToCloud({
+          orgStructure: ORG_STRUCTURE,
+          employees,
+          leaves,
+          pettyLoans,
+          permLoans,
+          custodyItems,
+          systemUsers,
+          pinnedNote
+        });
+      }
+    }
+
+    window.applyRemoteCloudData = function(data) {
+      isApplyingCloudUpdate = true;
+      try {
+        if (data.orgStructure && Object.keys(data.orgStructure).length) ORG_STRUCTURE = data.orgStructure;
+        if (Array.isArray(data.employees)) employees = data.employees;
+        if (Array.isArray(data.leaves)) leaves = data.leaves;
+        if (Array.isArray(data.pettyLoans)) pettyLoans = data.pettyLoans;
+        if (Array.isArray(data.permLoans)) permLoans = data.permLoans;
+        if (Array.isArray(data.custodyItems)) custodyItems = data.custodyItems;
+        if (Array.isArray(data.systemUsers) && data.systemUsers.length) systemUsers = data.systemUsers;
+        if (data.pinnedNote && data.pinnedNote.text) pinnedNote = data.pinnedNote;
+        populateOrgDropdowns();
+        refreshAllViews();
+      } finally {
+        isApplyingCloudUpdate = false;
+      }
+    };
+
+    function showToast(msg, icon = '✔️') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').innerText = msg;
+      document.getElementById('toast-icon').innerText = icon;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 3200);
+    }
+
+    // 2. NAVIGATION & PERMISSIONS
+    const TAB_TITLES = {
+      dashboard: 'نظرة عامة على الموارد البشرية',
+      employees: 'سجل الموظفين والهيكل التنظيمي',
+      attendance: 'البصمة والرواتب (دورة 25 إلى 24)',
+      loans: 'إدارة السلف (سلف العهدة والسلف الدائمة)',
+      leaves: 'طلبات الإجازات والنماذج الرسمية',
+      custody: 'سجل العُهد وإخلاء الطرف',
+      users: 'إدارة حسابات المستخدمين والصلاحيات'
+    };
+
+    function switchTab(tabKey) {
+      const allTabs = ['dashboard', 'employees', 'attendance', 'loans', 'leaves', 'custody', 'users'];
+      allTabs.forEach(t => {
+        const sec = document.getElementById('sec-' + t);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (sec) sec.classList.add('hidden');
+        if (btn) btn.classList.remove('active');
+      });
+      const activeSec = document.getElementById('sec-' + tabKey);
+      const activeBtn = document.getElementById('tab-btn-' + tabKey);
+      if (activeSec) activeSec.classList.remove('hidden');
+      if (activeBtn) activeBtn.classList.add('active');
+      const topTitle = document.getElementById('topbar-section-title');
+      if (topTitle && TAB_TITLES[tabKey]) topTitle.innerText = TAB_TITLES[tabKey];
+    }
+
+    function toggleMobileSidebar() {
+      const nav = document.getElementById('sidebar-nav-wrapper');
+      if (nav) nav.classList.toggle('hidden');
+    }
+
+    function editPinnedAdminNote() {
+      const box = document.getElementById('pinned-admin-note-text');
+      if (box.querySelector('input')) return;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mt-1">
+          <input type="text" id="pinned-note-input" value="${pinnedNote.text.replace(/"/g, '&quot;')}" class="flex-1 min-w-[220px] border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white" />
+          <button onclick="savePinnedAdminNote()" class="px-3 py-1.5 rounded-xl bg-[#1d4d3a] text-white text-xs font-bold">حفظ ✔️</button>
+        </div>`;
+    }
+
+    function savePinnedAdminNote() {
+      const inp = document.getElementById('pinned-note-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (val) {
+        pinnedNote.text = val;
+        const nowStr = new Date().toLocaleDateString('en-GB');
+        pinnedNote.meta = `${currentUser ? currentUser.displayName : 'HR'} • ${nowStr}`;
+        persistAll();
+      }
+      renderDashboard();
+      showToast('تم تحديث الرسالة المثبتة');
+    }
+
+    function applyUserPermissions() {
+      if (!currentUser) return;
+      const p = currentUser.perms || {};
+      document.getElementById('active-user-label').innerText = currentUser.displayName;
+      document.getElementById('tab-btn-dashboard').classList.toggle('hidden', !p.dashboard);
+      document.getElementById('tab-btn-employees').classList.toggle('hidden', !p.employees);
+      document.getElementById('tab-btn-attendance').classList.toggle('hidden', !p.salary);
+      document.getElementById('tab-btn-loans').classList.toggle('hidden', !p.loans);
+      document.getElementById('tab-btn-leaves').classList.toggle('hidden', !p.leaves);
+      document.getElementById('tab-btn-custody').classList.toggle('hidden', !p.custody);
+      document.getElementById('tab-btn-users').classList.toggle('hidden', !p.users);
+
+      const canEdit = Boolean(p.editEmp);
+      document.getElementById('btn-open-add-emp').classList.toggle('hidden', !canEdit);
+      document.getElementById('btn-manage-org').classList.toggle('hidden', !canEdit);
+      document.getElementById('btn-import-csv').classList.toggle('hidden', !canEdit);
+      document.querySelectorAll('.salary-col').forEach(el => el.classList.toggle('hidden', !p.salary));
+
+      // Switch to first allowed tab automatically
+      const tabOrder = [
+        ['dashboard', p.dashboard],
+        ['employees', p.employees],
+        ['attendance', p.salary],
+        ['loans', p.loans],
+        ['leaves', p.leaves],
+        ['custody', p.custody],
+        ['users', p.users]
+      ];
+      const firstAllowed = tabOrder.find(([, allowed]) => Boolean(allowed));
+      if (firstAllowed) switchTab(firstAllowed[0]);
+    }
+
+    function showAppAfterLogin() {
+      const gate = document.getElementById('login-gate');
+      const shell = document.getElementById('app-shell');
+      gate.classList.add('hidden');
+      gate.classList.remove('flex');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      try { sessionStorage.removeItem('sq_session_uid'); } catch (e) {}
+      const gate = document.getElementById('login-gate');
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('hidden');
+      shell.classList.remove('flex');
+      gate.classList.remove('hidden');
+      gate.classList.add('flex');
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error-box').classList.add('hidden');
+      showToast('تم تسجيل الخروج بنجاح', '🚪');
+    }
+
+    function performUserLogin() {
+      const uName = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value.trim();
+      const errBox = document.getElementById('login-error-box');
+      const found = systemUsers.find(u => u.username === uName && u.password === pass);
+      if (!found) {
+        errBox.classList.remove('hidden');
+        errBox.innerText = '⚠️ اسم المستخدم أو كلمة المرور غير صحيحة. تأكد من البيانات وحاول مرة أخرى.';
+        return;
+      }
+      errBox.classList.add('hidden');
+      currentUser = found;
+      try { sessionStorage.setItem('sq_session_uid', String(found.id)); } catch (e) {}
+      showAppAfterLogin();
+      applyUserPermissions();
+      refreshAllViews();
+      showToast(`مرحباً بك: ${found.displayName}`);
+    }
+
+    // 3. POLICY CALCULATIONS (LEAVES, OVERTIME 1.5x, PROGRESSIVE ABSENCE)
+    function computeLeavePolicy({ hireDate, birthDate, insuranceYears = 0, is5Percent = false }) {
+      const now = new Date();
+      let age = 30;
+      if (birthDate) {
+        const b = new Date(birthDate);
+        if (!isNaN(b)) age = Math.floor((now - b) / (365.25 * 24 * 3600 * 1000));
+      }
+      let serviceYears = 2;
+      if (hireDate) {
+        const h = new Date(hireDate);
+        if (!isNaN(h)) serviceYears = (now - h) / (365.25 * 24 * 3600 * 1000);
+      }
+      const ins = Number(insuranceYears) || 0;
+
+      if (is5Percent) return { total: 45, regular: 38, casual: 7, label: '45 يوم (نسبة 5% ذوي الاحتياجات)' };
+      if (age > 50 || ins > 10) return { total: 30, regular: 23, casual: 7, label: '30 يوم (+50 سنة أو +10 تأمين)' };
+      if (serviceYears < 1) return { total: 15, regular: 8, casual: 7, label: '15 يوم (تعيين جديد أول سنة)' };
+      return { total: 21, regular: 14, casual: 7, label: '21 يوم (أساسي)' };
+    }
+
+    function countWorkdaysExcludingWeekend(fromStr, toStr) {
+      if (!fromStr || !toStr) return { workDays: 1, weekendDays: 0, totalDays: 1 };
+      const s = new Date(fromStr + 'T00:00:00');
+      const e = new Date(toStr + 'T00:00:00');
+      if (isNaN(s) || isNaN(e) || e < s) return { workDays: 0, weekendDays: 0, totalDays: 0 };
+      let workDays = 0, weekendDays = 0, totalDays = 0;
+      const cur = new Date(s);
+      while (cur <= e) {
+        totalDays++;
+        const d = cur.getDay(); // 4 = Thursday, 5 = Friday
+        if (d === 4 || d === 5) weekendDays++;
+        else workDays++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      return { workDays, weekendDays, totalDays };
+    }
+
+    function calcUnexcusedAbsenceProgressive(days) {
+      const n = Math.max(0, Math.floor(Number(days) || 0));
+      if (n === 0) return 0;
+      if (n === 1) return 1.25;
+      if (n === 2) return 2.75; // 1.25 + 1.50
+      if (n === 3) return 4.75; // 1.25 + 1.50 + 2.00
+      return 4.75 + (n - 3) * 1.50;
+    }
+
+    // 4. ORG STRUCTURE EDITOR (RENAME / ADD / DELETE DEPARTMENTS & SECTIONS)
+    function updateOrgSummaryLabels() {
+      const deptCount = Object.keys(ORG_STRUCTURE).length;
+      const secCount = Object.values(ORG_STRUCTURE).flat().length;
+      document.getElementById('header-org-summary').innerText = `${deptCount} إدارة / ${secCount} قسم`;
+      const navEmpLabel = document.getElementById('nav-emp-label');
+      if (navEmpLabel) navEmpLabel.innerText = `الموظفون (${deptCount} إدارة / ${secCount} قسم)`;
+      document.getElementById('kpi-org-sub').innerText = `${deptCount} إدارة رئيسية • ${secCount} قسم`;
+    }
+
+    function openOrgStructureModal() {
+      const m = document.getElementById('org-structure-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      renderOrgEditorModal();
+    }
+
+    function closeOrgStructureModal() {
+      const m = document.getElementById('org-structure-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderOrgEditorModal() {
+      const depts = Object.keys(ORG_STRUCTURE);
+      const totalSecs = Object.values(ORG_STRUCTURE).flat().length;
+      document.getElementById('org-editor-totals').innerText = `الإجمالي الحالي: ${depts.length} إدارة رئيسية و ${totalSecs} قسم`;
+
+      document.getElementById('org-editor-list').innerHTML = depts.map((deptName, dIdx) => {
+        const secs = ORG_STRUCTURE[deptName] || [];
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-xl">
+              <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                <span class="bg-slate-800 text-white text-[11px] font-black px-2 py-0.5 rounded-lg">${dIdx + 1}</span>
+                <input type="text" id="edit-dept-input-${dIdx}" value="${deptName}" class="flex-1 px-2.5 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg" />
+                <button onclick="renameOrgDepartment(${dIdx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">حفظ الاسم</button>
+              </div>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="text-slate-600 font-bold">(${secs.length} أقسام)</span>
+                ${depts.length > 1 ? `<button onclick="deleteOrgDepartment(${dIdx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 font-bold">حذف الإدارة</button>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-2">
+              ${secs.map((secName, sIdx) => `
+                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 p-1.5 rounded-lg text-xs">
+                  <input type="text" id="edit-sec-input-${dIdx}-${sIdx}" value="${secName}" class="flex-1 px-2 py-1 font-bold text-emerald-900 bg-white border border-slate-300 rounded" />
+                  <button onclick="renameOrgSection(${dIdx}, ${sIdx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-emerald-600 text-white text-[10px] font-bold">تعديل</button>
+                  ${secs.length > 1 ? `<button onclick="deleteOrgSection(${dIdx}, ${sIdx})" class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-[10px] font-bold">✕</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2 pr-2 pt-1 text-xs">
+              <input type="text" id="add-sec-input-${dIdx}" placeholder="إضافة قسم جديد داخل ${deptName}..." class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-slate-50" />
+              <button onclick="addOrgSection(${dIdx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white text-[11px] font-bold">+ إضافة قسم</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renameOrgDepartment(dIdx) {
+      const oldName = Object.keys(ORG_STRUCTURE)[dIdx];
+      const newName = document.getElementById(`edit-dept-input-${dIdx}`).value.trim();
+      if (!oldName || !newName || oldName === newName) return;
+      if (ORG_STRUCTURE[newName]) { showToast('توجد إدارة بنفس الاسم بالفعل', '⚠️'); return; }
+      const rebuilt = {};
+      Object.keys(ORG_STRUCTURE).forEach(k => { rebuilt[k === oldName ? newName : k] = ORG_STRUCTURE[k]; });
+      ORG_STRUCTURE = rebuilt;
+      employees.forEach(e => { if (e.dept === oldName) e.dept = newName; });
+      leaves.forEach(l => { if (l.dept === oldName) l.dept = newName; });
+      persistAll();
+      populateOrgDropdowns();
+      refreshAllViews();
+      renderOrgEditorModal();
+      showToast(`تم تعديل اسم الإدارة إلى (${newName})`);
+    }
+
+    function renameOrgSection(dIdx, sIdx) {
+      const deptName = Object.keys(ORG_STRUCTURE)[dIdx];
+      const oldSec = ORG_STRUCTURE[deptName][sIdx];
+      const newSec = document.getElementById(`edit-sec-input-${dIdx}-${sIdx}`).value.trim();
+      if (!oldSec || !newSec || oldSec === newSec) return;
+      ORG_STRUCTURE[deptName][sIdx] = newSec;
+      employees.forEach(e => { if (e.dept === deptName && e.section === oldSec) e.section = newSec; });
+      leaves.forEach(l => { if (l.dept === deptName && l.section === oldSec) l.section = newSec; });
+      persistAll();
+      populateOrgDropdowns();
+      refreshAllViews();
+      renderOrgEditorModal();
+      showToast(`تم تعديل اسم القسم إلى (${newSec})`);
+    }
+
+    function addOrgSection(dIdx) {
+      const deptName = Object.keys(ORG_STRUCTURE)[dIdx];
+      const inp = document.getElementById(`add-sec-input-${dIdx}`);
+      const secName = inp.value.trim();
+      if (!secName || ORG_STRUCTURE[deptName].includes(secName)) return;
+      ORG_STRUCTURE[deptName].push(secName);
+      inp.value = '';
+      persistAll();
+      populateOrgDropdowns();
+      refreshAllViews();
+      renderOrgEditorModal();
+      showToast(`تمت إضافة قسم (${secName})`);
+    }
+
+    function deleteOrgSection(dIdx, sIdx) {
+      const deptName = Object.keys(ORG_STRUCTURE)[dIdx];
+      const secName = ORG_STRUCTURE[deptName][sIdx];
+      if (ORG_STRUCTURE[deptName].length <= 1) return;
+      const fallback = ORG_STRUCTURE[deptName].find((_, i) => i !== sIdx);
+      ORG_STRUCTURE[deptName].splice(sIdx, 1);
+      employees.forEach(e => { if (e.dept === deptName && e.section === secName) e.section = fallback; });
+      persistAll();
+      populateOrgDropdowns();
+      refreshAllViews();
+      renderOrgEditorModal();
+      showToast(`تم حذف القسم (${secName})`, '🗑️');
+    }
+
+    function addNewOrgDepartment() {
+      const dInp = document.getElementById('new-org-dept-name');
+      const sInp = document.getElementById('new-org-first-sec');
+      const deptName = dInp.value.trim();
+      const firstSec = sInp.value.trim() || 'القسم العام';
+      if (!deptName) { showToast('اكتب اسم الإدارة أولاً', '⚠️'); return; }
+      if (ORG_STRUCTURE[deptName]) { showToast('الإدارة موجودة بالفعل', '⚠️'); return; }
+      ORG_STRUCTURE[deptName] = [firstSec];
+      dInp.value = '';
+      sInp.value = '';
+      persistAll();
+      populateOrgDropdowns();
+      refreshAllViews();
+      renderOrgEditorModal();
+      showToast(`تمت إضافة إدارة (${deptName})`);
+    }
+
+    function deleteOrgDepartment(dIdx) {
+      const depts = Object.keys(ORG_STRUCTURE);
+      if (depts.length <= 1) return;
+      const deptName = depts[dIdx];
+      const fallbackDept = depts.find((_, i) => i !== dIdx);
+      const fallbackSec = ORG_STRUCTURE[fallbackDept][0];
+      delete ORG_STRUCTURE[deptName];
+      employees.forEach(e => {
+        if (e.dept === deptName) {
+          e.dept = fallbackDept;
+          e.section = fallbackSec;
+        }
+      });
+      persistAll();
+      populateOrgDropdowns();
+      refreshAllViews();
+      renderOrgEditorModal();
+      showToast(`تم حذف إدارة (${deptName})`, '🗑️');
+    }
+
+    function populateOrgDropdowns() {
+      updateOrgSummaryLabels();
+      const depts = Object.keys(ORG_STRUCTURE);
+      const deptOptions = depts.map(d => `<option value="${d}">${d}</option>`).join('');
+
+      const filterDept = document.getElementById('filter-dept-select');
+      if (filterDept) {
+        const prev = filterDept.value;
+        filterDept.innerHTML = `<option value="">كل الإدارات (${depts.length})</option>` + deptOptions;
+        if (depts.includes(prev)) filterDept.value = prev;
+      }
+
+      const modalDept = document.getElementById('new-emp-dept');
+      if (modalDept) {
+        const prevM = modalDept.value;
+        modalDept.innerHTML = deptOptions;
+        if (depts.includes(prevM)) modalDept.value = prevM;
+        onModalDeptChange();
+      }
+
+      const userScope = document.getElementById('u-dept-scope');
+      if (userScope) {
+        const prevU = userScope.value;
+        userScope.innerHTML = `<option value="">كافة الإدارات (شامل)</option>` + deptOptions;
+        if (depts.includes(prevU)) userScope.value = prevU;
+      }
+
+      onFilterDeptChange(false);
+    }
+
+    function onFilterDeptChange(shouldRender = true) {
+      const dept = document.getElementById('filter-dept-select').value;
+      const secSel = document.getElementById('filter-sec-select');
+      const secs = dept && ORG_STRUCTURE[dept] ? ORG_STRUCTURE[dept] : Object.values(ORG_STRUCTURE).flat();
+      secSel.innerHTML = `<option value="">كل الأقسام (${secs.length})</option>` + secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (shouldRender) renderEmployeesTable();
+    }
+
+    function onModalDeptChange(preferredSec = null) {
+      const dept = document.getElementById('new-emp-dept').value;
+      const secs = ORG_STRUCTURE[dept] || [];
+      const secSel = document.getElementById('new-emp-sec');
+      secSel.innerHTML = secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (preferredSec && secs.includes(preferredSec)) secSel.value = preferredSec;
+    }
+
+    function renderEmployeesTable() {
+      const q = document.getElementById('emp-search-input').value.trim().toLowerCase();
+      const deptFilter = document.getElementById('filter-dept-select').value;
+      const secFilter = document.getElementById('filter-sec-select').value;
+      const p = (currentUser && currentUser.perms) ? currentUser.perms : {};
+      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
+
+      const filtered = employees.filter(e => {
+        if (scopeDept && e.dept !== scopeDept) return false;
+        const matchQ = !q || String(e.name).toLowerCase().includes(q) || String(e.code).toLowerCase().includes(q) || String(e.title || '').toLowerCase().includes(q);
+        const matchD = !deptFilter || e.dept === deptFilter;
+        const matchS = !secFilter || e.section === secFilter;
+        return matchQ && matchD && matchS;
+      });
+
+      document.getElementById('filtered-emp-count').innerText = `${filtered.length} موظف`;
+      const tbody = document.getElementById('employees-table-body');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون لخيارات البحث الحالية</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => {
+        const pol = computeLeavePolicy(e);
+        const regBal = e.regularBalance !== undefined ? e.regularBalance : pol.regular;
+        const casBal = e.casualBalance !== undefined ? e.casualBalance : pol.casual;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-3 font-extrabold text-slate-800">${e.code}</td>
+            <td class="p-3 font-bold text-slate-900">${e.name}</td>
+            <td class="p-3 text-slate-700">${e.dept}</td>
+            <td class="p-3 font-bold text-emerald-800">${e.section}</td>
+            <td class="p-3 text-slate-600">${e.title || '-'}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800">${e.socStatus || 'مؤمن عليه'}</span></td>
+            <td class="p-3 font-extrabold text-slate-900 salary-col ${!p.salary ? 'hidden' : ''}">${Number(e.salary || 0).toLocaleString()} ج.م</td>
+            <td class="p-3 text-[11px] font-bold">${regBal} اعتيادي / ${casBal} عارضة</td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              ${p.editEmp ? `
+                <button onclick="openAddEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold">تعديل</button>
+                <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">حذف</button>
+              ` : '<span class="text-slate-400 text-[11px]">للعرض فقط</span>'}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function saveSystemUser() {
+      const editId = document.getElementById('edit-user-id').value;
+      const displayName = document.getElementById('u-display-name').value.trim();
+      const username = document.getElementById('u-username').value.trim();
+      const password = document.getElementById('u-password').value.trim();
+      const deptScope = document.getElementById('u-dept-scope').value;
+      if (!displayName || !username || !password) { showToast('أكمل الاسم واسم المستخدم وكلمة المرور أولاً', '⚠️'); return; }
+
+      const duplicate = systemUsers.find(u => u.username === username && String(u.id) !== String(editId));
+      if (duplicate) { showToast('اسم المستخدم (Username) مستخدم لحساب آخر بالفعل', '⚠️'); return; }
+
+      const perms = {
+        dashboard: document.getElementById('perm-dashboard').checked,
+        employees: document.getElementById('perm-employees').checked,
+        editEmp: document.getElementById('perm-edit-emp').checked,
+        salary: document.getElementById('perm-salary').checked,
+        loans: document.getElementById('perm-loans').checked,
+        leaves: document.getElementById('perm-leaves').checked,
+        custody: document.getElementById('perm-custody').checked,
+        users: document.getElementById('perm-users').checked
+      };
+
+      if (editId) {
+        const idx = systemUsers.findIndex(u => u.id === Number(editId));
+        if (idx > -1) {
+          systemUsers[idx] = { ...systemUsers[idx], displayName, username, password, deptScope, perms };
+          if (currentUser && currentUser.id === Number(editId)) {
+            currentUser = systemUsers[idx];
+            applyUserPermissions();
+          }
+        }
+        showToast('تم تحديث بيانات وأذونات المستخدم بنجاح');
+      } else {
+        systemUsers.push({ id: Date.now(), displayName, username, password, deptScope, perms });
+        showToast('تم إنشاء حساب المستخدم بنجاح');
+      }
+
+      resetUserForm();
+      persistAll();
+      renderUsersTable();
+    }
+
+    function editSystemUser(id) {
+      const u = systemUsers.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('edit-user-id').value = u.id;
+      document.getElementById('user-form-title').innerText = `✏️ تعديل أذونات: ${u.displayName}`;
+      document.getElementById('btn-cancel-user-edit').classList.remove('hidden');
+      document.getElementById('btn-save-user').innerText = 'حفظ التعديلات على الصلاحيات ✔️';
+      document.getElementById('u-display-name').value = u.displayName;
+      document.getElementById('u-username').value = u.username;
+      document.getElementById('u-password').value = u.password;
+      document.getElementById('u-dept-scope').value = u.deptScope || '';
+      document.getElementById('perm-dashboard').checked = Boolean(u.perms.dashboard);
+      document.getElementById('perm-employees').checked = Boolean(u.perms.employees);
+      document.getElementById('perm-edit-emp').checked = Boolean(u.perms.editEmp);
+      document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
+      document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
+      document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
+      document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
+      document.getElementById('perm-users').checked = Boolean(u.perms.users);
+    }
+
+    function resetUserForm() {
+      document.getElementById('edit-user-id').value = '';
+      document.getElementById('user-form-title').innerText = '🔐 إضافة حساب مستخدم جديد';
+      document.getElementById('btn-cancel-user-edit').classList.add('hidden');
+      document.getElementById('btn-save-user').innerText = 'حفظ الحساب والصلاحيات ✔️';
+      document.getElementById('u-display-name').value = '';
+      document.getElementById('u-username').value = '';
+      document.getElementById('u-password').value = '';
+      document.getElementById('u-dept-scope').value = '';
+      document.getElementById('perm-dashboard').checked = true;
+      document.getElementById('perm-employees').checked = true;
+      document.getElementById('perm-edit-emp').checked = false;
+      document.getElementById('perm-salary').checked = false;
+      document.getElementById('perm-loans').checked = false;
+      document.getElementById('perm-leaves').checked = true;
+      document.getElementById('perm-custody').checked = false;
+      document.getElementById('perm-users').checked = false;
+    }
+
+    function deleteSystemUser(id) {
+      if (systemUsers.length <= 1) return;
+      systemUsers = systemUsers.filter(u => u.id !== id);
+      persistAll();
+      renderUsersTable();
+      showToast('تم حذف الحساب', '🗑️');
+    }
+
+    function renderUsersTable() {
+      document.getElementById('users-tbody').innerHTML = systemUsers.map(u => {
+        const labels = [];
+        if (u.perms.dashboard) labels.push('لوحة القيادة');
+        if (u.perms.employees) labels.push('الموظفون');
+        if (u.perms.editEmp) labels.push('تعديل الهيكل/الموظفين');
+        if (u.perms.salary) labels.push('الرواتب');
+        if (u.perms.loans) labels.push('السلف');
+        if (u.perms.leaves) labels.push('الإجازات');
+        if (u.perms.custody) labels.push('العُهد');
+        if (u.perms.users) labels.push('إدارة الصلاحيات');
+        return `
+          <tr>
+            <td class="p-3 font-bold">${u.displayName}</td>
+            <td class="p-3 font-mono font-bold text-emerald-800">${u.username} / ${u.password}</td>
+            <td class="p-3">${u.deptScope || 'كافة الإدارات'}</td>
+            <td class="p-3 text-[11px] text-slate-600">${labels.join(' • ')}</td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              <button onclick="editSystemUser(${u.id})" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">تعديل الأذونات</button>
+              ${u.id !== 1 ? `<button onclick="deleteSystemUser(${u.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">حذف</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function previewEmpLeaveTier() {
+      const pol = computeLeavePolicy({
+        hireDate: document.getElementById('new-emp-hire').value,
+        birthDate: document.getElementById('new-emp-birth').value,
+        insuranceYears: document.getElementById('new-emp-ins-years').value,
+        is5Percent: document.getElementById('new-emp-5pct').checked
+      });
+      document.getElementById('modal-leave-tier-box').innerHTML = `
+        <span>شريحة الإجازات المحسوبة: <strong class="text-emerald-400">${pol.label}</strong></span>
+        <span>${pol.regular} اعتيادي + ${pol.casual} عارضة</span>
+      `;
+    }
+
+    function openAddEmpModal(empId = null) {
+      const m = document.getElementById('add-emp-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (empId) {
+        const e = employees.find(x => x.id === empId);
+        document.getElementById('emp-modal-title').innerText = `تعديل بيانات: ${e.name}`;
+        document.getElementById('edit-emp-id').value = e.id;
+        document.getElementById('new-emp-code').value = e.code;
+        document.getElementById('new-emp-name').value = e.name;
+        document.getElementById('new-emp-dept').value = e.dept;
+        onModalDeptChange(e.section);
+        document.getElementById('new-emp-title').value = e.title || '';
+        document.getElementById('new-emp-salary').value = e.salary || 6500;
+        document.getElementById('new-emp-hire').value = e.hireDate || '2024-01-01';
+        document.getElementById('new-emp-birth').value = e.birthDate || '1992-01-01';
+        document.getElementById('new-emp-ins-years').value = e.insuranceYears || 1;
+        document.getElementById('new-emp-5pct').checked = Boolean(e.is5Percent);
+        document.getElementById('new-emp-soc').value = e.socStatus || 'مؤمن عليه';
+        document.getElementById('new-emp-health').value = e.healthStatus || 'قيد الاستخراج';
+      } else {
+        document.getElementById('emp-modal-title').innerText = '➕ إضافة موظف جديد - شركة سكويا';
+        document.getElementById('edit-emp-id').value = '';
+        document.getElementById('new-emp-code').value = '';
+        document.getElementById('new-emp-name').value = '';
+        document.getElementById('new-emp-title').value = '';
+        document.getElementById('new-emp-salary').value = 6500;
+        document.getElementById('new-emp-hire').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('new-emp-birth').value = '1995-01-01';
+        document.getElementById('new-emp-ins-years').value = 0;
+        document.getElementById('new-emp-5pct').checked = false;
+        document.getElementById('new-emp-soc').value = 'قيد التأمين';
+        document.getElementById('new-emp-health').value = 'قيد الاستخراج';
+      }
+      previewEmpLeaveTier();
+    }
+
+    function closeAddEmpModal() {
+      const m = document.getElementById('add-emp-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveNewEmployee() {
+      const idVal = document.getElementById('edit-emp-id').value;
+      const code = document.getElementById('new-emp-code').value.trim();
+      const name = document.getElementById('new-emp-name').value.trim();
+      const dept = document.getElementById('new-emp-dept').value;
+      const section = document.getElementById('new-emp-sec').value;
+      const title = document.getElementById('new-emp-title').value.trim();
+      const salary = Number(document.getElementById('new-emp-salary').value) || 0;
+      const hireDate = document.getElementById('new-emp-hire').value;
+      const birthDate = document.getElementById('new-emp-birth').value;
+      const insuranceYears = Number(document.getElementById('new-emp-ins-years').value) || 0;
+      const is5Percent = document.getElementById('new-emp-5pct').checked;
+      const socStatus = document.getElementById('new-emp-soc').value;
+      const healthStatus = document.getElementById('new-emp-health').value;
+
+      if (!code || !name) {
+        showToast('برجاء إدخال الكود واسم الموظف', '⚠️');
+        return;
+      }
+
+      const pol = computeLeavePolicy({ hireDate, birthDate, insuranceYears, is5Percent });
+
+      if (idVal) {
+        const idx = employees.findIndex(x => x.id === Number(idVal));
+        if (idx > -1) {
+          employees[idx] = {
+            ...employees[idx],
+            code, name, dept, section, title, salary, hireDate, birthDate,
+            insuranceYears, is5Percent, socStatus, healthStatus,
+            regularBalance: pol.regular, casualBalance: pol.casual
+          };
+        }
+      } else {
+        employees.unshift({
+          id: Date.now(), code, name, dept, section, title, salary,
+          hireDate, birthDate, insuranceYears, is5Percent,
+          socStatus, healthStatus, regularBalance: pol.regular, casualBalance: pol.casual
+        });
+      }
+
+      persistAll();
+      closeAddEmpModal();
+      refreshAllViews();
+      showToast('تم حفظ بيانات الموظف بنجاح');
+    }
+
+    function deleteEmployee(id) {
+      employees = employees.filter(e => e.id !== id);
+      persistAll();
+      refreshAllViews();
+      showToast('تم حذف سجل الموظف', '🗑️');
+    }
+
+    function handleImportEmployeesCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) { showToast('الملف فارغ', '⚠️'); return; }
+        let added = 0;
+        const defaultDept = Object.keys(ORG_STRUCTURE)[0];
+        const defaultSec = ORG_STRUCTURE[defaultDept][0];
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (!cols[1] && !cols[0]) continue;
+          const code = cols[0] || String(100 + i);
+          const name = cols[1] || cols[0];
+          const dept = ORG_STRUCTURE[cols[2]] ? cols[2] : defaultDept;
+          const section = (ORG_STRUCTURE[dept] && ORG_STRUCTURE[dept].includes(cols[3])) ? cols[3] : (cols[3] || defaultSec);
+          const title = cols[4] || 'فني / موظف';
+          const salary = Number(cols[5]) || 6500;
+
+          if (!ORG_STRUCTURE[dept].includes(section)) ORG_STRUCTURE[dept].push(section);
+
+          employees.push({
+            id: Date.now() + i, code, name, dept, section, title, salary,
+            hireDate: '2024-01-01', birthDate: '1992-01-01', insuranceYears: 2, is5Percent: false,
+            socStatus: 'مؤمن عليه', healthStatus: 'قيد الاستخراج', regularBalance: 14, casualBalance: 7
+          });
+          added++;
+        }
+        persistAll();
+        populateOrgDropdowns();
+        refreshAllViews();
+        showToast(`تم استيراد ${added} موظف من الشيت بنجاح`);
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    // 6. PAYROLL & LOANS INTEGRATION
+    function getEmployeeLoansBreakdown(empId) {
+      const petty = pettyLoans
+        .filter(p => p.empId === empId && p.status === 'قائمة للخصم')
+        .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      const perm = permLoans
+        .filter(l => l.empId === empId && l.status === 'تم الصرف وجاري السداد' && Number(l.remaining) > 0)
+        .reduce((s, x) => s + Math.min(Number(x.installment || 0), Number(x.remaining || 0)), 0);
+
+      return { petty, perm, total: petty + perm };
+    }
+
+    function updatePayrollCycleSummary() {
+      const val = document.getElementById('payroll-cycle-select').value;
+      const [y, m] = val.split('-').map(Number);
+      const pm = m === 1 ? 12 : m - 1;
+      const py = m === 1 ? y - 1 : y;
+      const start = `${py}-${String(pm).padStart(2, '0')}-25`;
+      const end = `${y}-${String(m).padStart(2, '0')}-24`;
+      const stats = countWorkdaysExcludingWeekend(start, end);
+      document.getElementById('cycle-workdays-badge').innerText = `أيام العمل: ${stats.workDays} يوم | العطلة: ${stats.weekendDays} يوم`;
+      calcPayrollPreview();
+    }
+
+    function calcPayrollPreview() {
+      const empSel = document.getElementById('att-emp-select');
+      const card = document.getElementById('payroll-preview-card');
+      const sumBox = document.getElementById('payroll-summary-box');
+
+      const totalBasic = employees.reduce((a, b) => a + Number(b.salary || 0), 0);
+      const totalPetty = pettyLoans.filter(x => x.status === 'قائمة للخصم').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalPermInst = permLoans.filter(x => x.status === 'تم الصرف وجاري السداد').reduce((a, b) => a + Number(b.installment || 0), 0);
+
+      sumBox.innerHTML = `
+        <div class="flex justify-between"><span>عدد الموظفين بالمسير:</span><strong>${employees.length} موظف</strong></div>
+        <div class="flex justify-between"><span>إجمالي الرواتب الأساسية:</span><strong>${totalBasic.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-amber-800"><span>إجمالي سلف العهدة (تُخصم كاملة):</span><strong>- ${totalPetty.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-blue-800"><span>إجمالي أقساط السلف الدائمة:</span><strong>- ${totalPermInst.toLocaleString()} ج.م</strong></div>
+      `;
+
+      if (!employees.length) {
+        card.innerHTML = `<div class="text-slate-400">أضف موظفين أولاً لحساب مفردات الراتب.</div>`;
+        return;
+      }
+
+      const empId = Number(empSel.value) || employees[0].id;
+      const e = employees.find(x => x.id === empId) || employees[0];
+      const otDay = Number(document.getElementById('att-ot-day').value) || 0;
+      const otNight = Number(document.getElementById('att-ot-night').value) || 0;
+      const unexcused = Number(document.getElementById('att-unexcused').value) || 0;
+      const excused = Number(document.getElementById('att-excused').value) || 0;
+      const pen = Number(document.getElementById('att-penalty').value) || 0;
+
+      const dayRate = (e.salary || 0) / 30;
+      const hourRate = (e.salary || 0) / 240;
+      const otMoney = (otDay + otNight) * hourRate * 1.5;
+      const unexcusedDays = calcUnexcusedAbsenceProgressive(unexcused);
+      const dedMoney = (unexcusedDays + excused + pen) * dayRate;
+      const loans = getEmployeeLoansBreakdown(e.id);
+      const net = Math.max(0, Math.round((e.salary || 0) + otMoney - dedMoney - loans.total));
+
+      const alertBox = document.getElementById('payroll-law-alerts');
+      if (unexcused >= 5 || (unexcusedDays + pen) > 5) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerText = `⚠️ تنبيه قانون العمل: أيام الغياب/الجزاءات (${(unexcusedDays + pen).toFixed(2)} يوم) تتطلب إنذاراً أو ترحيل الزائد عن 5 أيام.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      card.innerHTML = `
+        <div class="flex justify-between"><span>الموظف:</span><strong>${e.name} (${e.section})</strong></div>
+        <div class="flex justify-between"><span>الراتب الأساسي:</span><span>${Number(e.salary).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-emerald-400"><span>الإضافي الموحد (${otDay + otNight} ساعة × 1.5x):</span><span>+ ${Math.round(otMoney).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-rose-400"><span>خصم الغياب والجزاءات (${(unexcusedDays + excused + pen).toFixed(2)} يوم):</span><span>- ${Math.round(dedMoney).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-amber-300"><span>سلف العهدة (خصم كامل):</span><span>- ${loans.petty.toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-sky-300"><span>قسط السلفة الدائمة:</span><span>- ${loans.perm.toLocaleString()} ج.م</span></div>
+        <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-extrabold text-emerald-300">
+          <span>صافي الراتب المستحق:</span><span>${net.toLocaleString()} ج.م</span>
+        </div>`;
+    }
+
+    // 7. LOANS ACTIONS
+    function addPettyLoan() {
+      if (!employees.length) { showToast('أضف موظفين أولاً', '⚠️'); return; }
+      const empId = Number(document.getElementById('petty-emp-select').value);
+      const e = employees.find(x => x.id === empId);
+      const amount = Number(document.getElementById('petty-amount').value) || 0;
+      const date = document.getElementById('petty-date').value || new Date().toISOString().slice(0, 10);
+      const keeper = document.getElementById('petty-keeper').value.trim();
+      if (amount <= 0) return;
+
+      pettyLoans.unshift({ id: Date.now(), empId: e.id, empName: e.name, amount, date, keeper, status: 'قائمة للخصم' });
+      persistAll();
+      refreshAllViews();
+      showToast('تم صرف سلفة العهدة وترحيلها لخصم آخر الشهر');
+    }
+
+    function settlePettyLoan(id) {
+      const item = pettyLoans.find(x => x.id === id);
+      if (item) item.status = 'تم الخصم بالراتب';
+      persistAll();
+      refreshAllViews();
+      showToast('تم تسوية سلفة العهدة');
+    }
+
+    function previewPermInstallment() {
+      const tot = Number(document.getElementById('perm-total').value) || 0;
+      const m = Math.max(1, Number(document.getElementById('perm-months').value) || 1);
+      document.getElementById('perm-installment-preview').innerText = `قيمة القسط الشهري: ${Math.round(tot / m).toLocaleString()} ج.م على ${m} شهر`;
+    }
+
+    function addPermLoanRequest() {
+      if (!employees.length) { showToast('أضف موظفين أولاً', '⚠️'); return; }
+      const empId = Number(document.getElementById('perm-emp-select').value);
+      const e = employees.find(x => x.id === empId);
+      const total = Number(document.getElementById('perm-total').value) || 0;
+      const months = Math.max(1, Number(document.getElementById('perm-months').value) || 1);
+      const installment = Math.round(total / months);
+      if (total <= 0) return;
+
+      permLoans.unshift({
+        id: Date.now(), empId: e.id, empName: e.name,
+        total, months, installment, remaining: total, status: 'قيد المراجعة'
+      });
+      persistAll();
+      refreshAllViews();
+      showToast('تم تقديم طلب السلفة الدائمة للاعتماد');
+    }
+
+    function approvePermLoan(id) {
+      const l = permLoans.find(x => x.id === id);
+      if (l) l.status = 'تم الصرف وجاري السداد';
+      persistAll();
+      refreshAllViews();
+      showToast('تمت الموافقة وصرف السلفة الدائمة');
+    }
+
+    function deductOnePermInstallment(id) {
+      const l = permLoans.find(x => x.id === id);
+      if (!l) return;
+      l.remaining = Math.max(0, Number(l.remaining) - Number(l.installment));
+      if (l.remaining === 0) l.status = 'مسددة بالكامل';
+      persistAll();
+      refreshAllViews();
+      showToast('تم خصم قسط وتحديث باقي السلفة');
+    }
+
+    function renderLoansTables() {
+      document.getElementById('petty-loans-tbody').innerHTML = pettyLoans.length
+        ? pettyLoans.map(p => `
+          <tr>
+            <td class="p-2.5 font-bold">${p.empName}</td>
+            <td class="p-2.5 font-extrabold text-amber-700">${Number(p.amount).toLocaleString()} ج.م</td>
+            <td class="p-2.5">${p.date}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'قائمة للخصم' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${p.status}</span></td>
+            <td class="p-2.5 text-center">${p.status === 'قائمة للخصم' ? `<button onclick="settlePettyLoan(${p.id})" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">إقفال</button>` : '✔️'}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد سلف عهدة مسجلة</td></tr>`;
+
+      document.getElementById('perm-loans-tbody').innerHTML = permLoans.length
+        ? permLoans.map(l => `
+          <tr>
+            <td class="p-2.5 font-bold">${l.empName}</td>
+            <td class="p-2.5"><strong>${Number(l.total).toLocaleString()}</strong> / قسط ${Number(l.installment).toLocaleString()}</td>
+            <td class="p-2.5 font-extrabold text-blue-800">${Number(l.remaining).toLocaleString()} ج.م</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status === 'قيد المراجعة' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${l.status}</span></td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              ${l.status === 'قيد المراجعة' ? `<button onclick="approvePermLoan(${l.id})" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">موافقة وصرف</button>` : ''}
+              ${l.status === 'تم الصرف وجاري السداد' ? `<button onclick="deductOnePermInstallment(${l.id})" class="px-2 py-1 rounded bg-slate-800 text-white text-[10px] font-bold">خصم قسط</button>` : ''}
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد سلف دائمة مسجلة</td></tr>`;
+    }
+
+    // 8. LEAVES & CUSTODY & USERS RENDERING
+    function updateLeaveEmpHint() {
+      const empId = Number(document.getElementById('leave-emp-select').value);
+      const e = employees.find(x => x.id === empId);
+      const hint = document.getElementById('leave-emp-hint');
+      if (!e) { hint.innerText = 'اختر موظفاً لعرض رصيده'; return; }
+      const pol = computeLeavePolicy(e);
+      hint.innerHTML = `الشريحة: <strong>${pol.label}</strong> • المتبقي: <strong class="text-emerald-700">${e.regularBalance ?? pol.regular} اعتيادي</strong> + <strong class="text-amber-700">${e.casualBalance ?? pol.casual} عارضة</strong>`;
+    }
+
+    function recalcLeaveWorkdays() {
+      const f = document.getElementById('leave-from').value;
+      const t = document.getElementById('leave-to').value;
+      const msg = document.getElementById('leave-weekend-msg');
+      if (!f || !t) { msg.classList.add('hidden'); return; }
+      const r = countWorkdaysExcludingWeekend(f, t);
+      document.getElementById('leave-days').value = r.workDays;
+      msg.classList.remove('hidden');
+      msg.innerText = `تم استبعاد (${r.weekendDays}) يوم عطلة خميس/جمعة • صافي أيام الإجازة الفعلية: ${r.workDays} يوم عمل.`;
+    }
+
+    function submitLeaveRequest() {
+      if (!employees.length) { showToast('أضف موظفين أولاً', '⚠️'); return; }
+      const empId = Number(document.getElementById('leave-emp-select').value);
+      const e = employees.find(x => x.id === empId);
+      const type = document.getElementById('leave-type').value;
+      const days = Number(document.getElementById('leave-days').value) || 1;
+      const from = document.getElementById('leave-from').value || new Date().toISOString().slice(0, 10);
+      const to = document.getElementById('leave-to').value || from;
+      const notes = document.getElementById('leave-notes').value.trim();
+
+      leaves.unshift({ id: Date.now(), empId: e.id, empName: e.name, dept: e.dept, section: e.section, type, days, from, to, notes, status: 'بانتظار الاعتماد' });
+      persistAll();
+      refreshAllViews();
+      showToast('تم إرسال طلب الإجازة بنجاح');
+    }
+
+    function approveLeaveRequest(id) {
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      l.status = 'معتمدة';
+      const e = employees.find(x => x.id === l.empId);
+      if (e) {
+        if (l.type === 'سنوية') e.regularBalance = Math.max(0, (e.regularBalance || 14) - l.days);
+        if (l.type === 'عارضة') e.casualBalance = Math.max(0, (e.casualBalance || 7) - l.days);
+      }
+      persistAll();
+      refreshAllViews();
+      showToast('تم اعتماد الإجازة وخصم الرصيد');
+    }
+
+    function printOfficialDoc(title, rowsHtml) {
+      const pa = document.getElementById('print-area');
+      pa.classList.remove('hidden');
+      pa.innerHTML = `
+        <div style="border-bottom:3px solid #16a34a; padding-bottom:12px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h1 style="font-size:20px; font-weight:800;">شركة سكويا للإستثمار الصناعي</h1>
+            <p style="font-size:12px; color:#475569;">إدارة الموارد البشرية (HRIS)</p>
+          </div>
+          <strong style="font-size:16px; color:#16a34a;">SEQUOIA</strong>
+        </div>
+        <h2 style="text-align:center; font-size:17px; font-weight:800; background:#f1f5f9; padding:10px; border-radius:8px; margin-bottom:20px;">${title}</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:14px;">${rowsHtml}</table>
+        <div style="display:flex; justify-content:space-between; margin-top:60px; font-weight:bold; text-align:center;">
+          <div>توقيع الموظف<br><br>...............</div>
+          <div>اعتماد مدير الإدارة<br><br>...............</div>
+          <div>اعتماد الموارد البشرية<br><br>...............</div>
+        </div>`;
+      window.print();
+      pa.classList.add('hidden');
+    }
+
+    function printLeaveDoc(id) {
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      printOfficialDoc('نموذج طلب واعتماد إجازة', `
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">الموظف:</td><td style="border:1px solid #cbd5e1; padding:10px;">${l.empName}</td></tr>
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">الإدارة / القسم:</td><td style="border:1px solid #cbd5e1; padding:10px;">${l.dept} - ${l.section}</td></tr>
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">النوع والمدة:</td><td style="border:1px solid #cbd5e1; padding:10px;">${l.type} (${l.days} يوم عمل فعلي)</td></tr>
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">الفترة:</td><td style="border:1px solid #cbd5e1; padding:10px;">من ${l.from} إلى ${l.to}</td></tr>
+      `);
+    }
+
+    function renderLeavesTable() {
+      document.getElementById('leaves-tbody').innerHTML = leaves.length
+        ? leaves.map(l => `
+          <tr>
+            <td class="p-3 font-bold">${l.empName}</td>
+            <td class="p-3">${l.dept} - ${l.section}</td>
+            <td class="p-3 font-bold text-emerald-800">${l.type} (${l.days} يوم)</td>
+            <td class="p-3">${l.from} ⬅️ ${l.to}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${l.status === 'معتمدة' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${l.status}</span></td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              ${l.status !== 'معتمدة' ? `<button onclick="approveLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">اعتماد</button>` : ''}
+              <button onclick="printLeaveDoc(${l.id})" class="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-bold">🖨️ طباعة</button>
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد طلبات إجازة مسجلة</td></tr>`;
+    }
+
+    function addCustodyItem() {
+      if (!employees.length) { showToast('أضف موظفين أولاً', '⚠️'); return; }
+      const empId = Number(document.getElementById('cust-emp-select').value);
+      const e = employees.find(x => x.id === empId);
+      const type = document.getElementById('cust-type').value;
+      const desc = document.getElementById('cust-desc').value.trim();
+      const val = Number(document.getElementById('cust-val').value) || 0;
+      if (!desc) return;
+      custodyItems.unshift({ id: Date.now(), empId: e.id, empName: e.name, section: e.section, type, desc, val, status: 'قائمة بذمة الموظف' });
+      document.getElementById('cust-desc').value = '';
+      persistAll();
+      refreshAllViews();
+      showToast('تم تسجيل العُهدة بنجاح');
+    }
+
+    function settleCustodyItem(id) {
+      const c = custodyItems.find(x => x.id === id);
+      if (c) c.status = 'تم الإخلاء والتسوية';
+      persistAll();
+      refreshAllViews();
+      showToast('تم إخلاء وتسوية العُهدة');
+    }
+
+    function printCustodyDoc(id) {
+      const c = custodyItems.find(x => x.id === id);
+      if (!c) return;
+      printOfficialDoc('إقرار استلام / تسوية عُهدة وإخلاء طرف', `
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">الموظف:</td><td style="border:1px solid #cbd5e1; padding:10px;">${c.empName}</td></tr>
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">نوع العُهدة:</td><td style="border:1px solid #cbd5e1; padding:10px;">${c.type}</td></tr>
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">البيان والقيمة:</td><td style="border:1px solid #cbd5e1; padding:10px;">${c.desc} (${Number(c.val).toLocaleString()} ج.م)</td></tr>
+        <tr><td style="border:1px solid #cbd5e1; padding:10px; font-weight:bold;">الموقف:</td><td style="border:1px solid #cbd5e1; padding:10px;">${c.status}</td></tr>
+      `);
+    }
+
+    function renderCustodyTable() {
+      document.getElementById('custody-tbody').innerHTML = custodyItems.length
+        ? custodyItems.map(c => `
+          <tr>
+            <td class="p-3 font-bold">${c.empName}</td>
+            <td class="p-3">${c.type}</td>
+            <td class="p-3">${c.desc}</td>
+            <td class="p-3 font-bold">${Number(c.val).toLocaleString()} ج.م</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c.status === 'قائمة بذمة الموظف' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${c.status}</span></td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              ${c.status === 'قائمة بذمة الموظف' ? `<button onclick="settleCustodyItem(${c.id})" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">تسوية</button>` : ''}
+              <button onclick="printCustodyDoc(${c.id})" class="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-bold">🖨️ طباعة</button>
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد عُهد مسجلة</td></tr>`;
+    }
+
+    // 9. DASHBOARD & CSV EXPORTS & REFRESH
+    function buildDonutSVG(segments, centerTop, centerSub = '') {
+      const total = segments.reduce((s, x) => s + x.value, 0);
+      const radius = 54;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      const circles = total > 0
+        ? segments.filter(s => s.value > 0).map(seg => {
+            const len = (seg.value / total) * circumference;
+            const el = `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${seg.color}" stroke-width="20" stroke-dasharray="${len} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)"></circle>`;
+            offset += len;
+            return el;
+          }).join('')
+        : `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="#e2e8f0" stroke-width="20"></circle>`;
+
+      const legend = segments.map(seg => `
+        <div class="flex items-center justify-between gap-4 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${seg.color}"></span>
+            <span class="font-bold text-slate-700">${seg.label}</span>
+          </div>
+          <strong class="text-slate-900">${seg.displayValue || seg.value}</strong>
+        </div>`).join('');
+
+      return `
+        <div class="space-y-2 min-w-[220px]">${legend}</div>
+        <div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 140 140" class="w-full h-full">${circles}</svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            <strong class="text-sm font-black text-slate-900">${centerTop}</strong>
+            ${centerSub ? `<span class="text-[10px] font-bold text-slate-400">${centerSub}</span>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderDashboard() {
+      const noteTextEl = document.getElementById('pinned-admin-note-text');
+      const noteMetaEl = document.getElementById('pinned-note-meta');
+      if (noteTextEl && !noteTextEl.querySelector('input')) noteTextEl.innerText = pinnedNote.text;
+      if (noteMetaEl) noteMetaEl.innerText = pinnedNote.meta;
+
+      document.getElementById('kpi-emp-total').innerText = `${employees.length} موظف`;
+      const totPetty = pettyLoans.filter(x => x.status === 'قائمة للخصم').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totPerm = permLoans.filter(x => x.status === 'تم الصرف وجاري السداد').reduce((a, b) => a + Number(b.remaining || 0), 0);
+      const pendReqs = leaves.filter(x => x.status !== 'معتمدة').length + permLoans.filter(x => x.status === 'قيد المراجعة').length;
+
+      document.getElementById('kpi-petty-loans').innerText = `${totPetty.toLocaleString()} ج.م`;
+      document.getElementById('kpi-perm-loans').innerText = `${totPerm.toLocaleString()} ج.م`;
+      document.getElementById('kpi-pending-reqs').innerText = pendReqs;
+
+      const palette = ['#27634b', '#d4a338', '#4b86b4', '#c95d5d', '#6b8e23', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#64748b', '#ec4899'];
+      const deptEntries = Object.entries(ORG_STRUCTURE);
+      const deptSegments = deptEntries.map(([dept], idx) => {
+        const cnt = employees.filter(e => e.dept === dept).length;
+        return { label: dept, value: cnt, displayValue: `${cnt} موظف`, color: palette[idx % palette.length] };
+      });
+      document.getElementById('dashboard-donut-dept').innerHTML = buildDonutSVG(deptSegments, `${employees.length} موظف`, 'إجمالي العمالة');
+
+      const loanSegments = [
+        { label: 'سلف من العهدة (تُخصم آخر الشهر)', value: totPetty, displayValue: `${totPetty.toLocaleString()} ج.م`, color: '#d4a338' },
+        { label: 'باقي السلف الدائمة (أقساط)', value: totPerm, displayValue: `${totPerm.toLocaleString()} ج.م`, color: '#27634b' }
+      ];
+      document.getElementById('dashboard-donut-loans').innerHTML = buildDonutSVG(loanSegments, `${(totPetty + totPerm).toLocaleString()}`, 'ج.م إجمالي');
+
+      document.getElementById('dashboard-org-grid').innerHTML = deptEntries.map(([dept, secs], i) => {
+        const cnt = employees.filter(e => e.dept === dept).length;
+        return `
+          <div class="border border-slate-200/90 rounded-xl p-3.5 bg-[#f9fbfa] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <strong class="text-slate-900">${i + 1}. ${dept}</strong>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#e6f4ee] text-[#153e2e] font-extrabold text-[10px]">${cnt} موظف</span>
+            </div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">${secs.join(' • ')}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename;
+      a.click();
+    }
+
+    function exportEmployeesCSV() {
+      const rows = [["الكود", "اسم الموظف", "الإدارة", "القسم", "المسمى الوظيفي", "الراتب الأساسي", "التأمين الاجتماعي", "التأمين الصحي"]];
+      employees.forEach(e => rows.push([e.code, e.name, e.dept, e.section, e.title, e.salary, e.socStatus, e.healthStatus]));
+      downloadCSV("sequoia_employees.csv", rows);
+    }
+
+    function exportPayrollCSV() {
+      const rows = [["الكود", "اسم الموظف", "الإدارة", "القسم", "الراتب الأساسي", "سلف العهدة (خصم كامل)", "قسط السلفة الدائمة", "صافي المبدئي"]];
+      employees.forEach(e => {
+        const l = getEmployeeLoansBreakdown(e.id);
+        rows.push([e.code, e.name, e.dept, e.section, e.salary, l.petty, l.perm, Math.max(0, (e.salary || 0) - l.total)]);
+      });
+      downloadCSV("sequoia_payroll.csv", rows);
+    }
+
+    function populateEmployeeSelects() {
+      const opts = employees.length
+        ? employees.map(e => `<option value="${e.id}">[${e.code}] ${e.name} - ${e.section}</option>`).join('')
+        : `<option value="">-- أضف موظفين أولاً --</option>`;
+      ['att-emp-select', 'petty-emp-select', 'perm-emp-select', 'leave-emp-select', 'cust-emp-select'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = opts;
+      });
+      updateLeaveEmpHint();
+    }
+
+    function refreshAllViews() {
+      applyUserPermissions();
+      populateEmployeeSelects();
+      renderDashboard();
+      renderEmployeesTable();
+      updatePayrollCycleSummary();
+      renderLoansTables();
+      renderLeavesTable();
+      renderCustodyTable();
+      renderUsersTable();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('petty-date').value = new Date().toISOString().slice(0, 10);
+      const topDate = document.getElementById('topbar-today-date');
+      if (topDate) topDate.innerText = new Date().toLocaleDateString('en-GB');
+      populateOrgDropdowns();
+      refreshAllViews();
+
+      // Always require login on fresh open; restore only if active in current tab session
+      let savedUid = null;
+      try { savedUid = sessionStorage.getItem('sq_session_uid'); } catch (e) {}
+      if (savedUid) {
+        const found = systemUsers.find(u => String(u.id) === savedUid);
+        if (found) {
+          currentUser = found;
+          showAppAfterLogin();
+          applyUserPermissions();
+          refreshAllViews();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
