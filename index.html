@@ -586,9 +586,18 @@
 
       <div id="topbar-today-date" class="text-xs font-extrabold text-slate-600 tracking-wide">14/12/2026</div>
 
-      <button onclick="triggerQuickTransition('جارٍ تحديث البيانات...', () => { refreshAllViews(); showToast('تم تحديث البيانات واللوحة'); });" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-        <span>↻</span> تحديث
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="exportFullBackupJSON()" title="حفظ نسخة احتياطية كاملة من الإدارات والأقسام والموظفين" class="px-3 py-1.5 rounded-xl bg-[#f3faf7] border border-[#d5ebe1] hover:bg-[#e6f4ee] text-[#153e2e] text-xs font-extrabold flex items-center gap-1 transition">
+          <span>💾</span> حفظ نسخة احتياطية
+        </button>
+        <input type="file" id="json-backup-input" accept=".json" onchange="importFullBackupJSON(event)" class="hidden" />
+        <button onclick="document.getElementById('json-backup-input').click()" title="استعادة نسخة احتياطية سابقة" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+          <span>📂</span> استعادة نسخة
+        </button>
+        <button onclick="triggerQuickTransition('جارٍ تحديث البيانات...', () => { refreshAllViews(); showToast('تم تحديث البيانات واللوحة'); });" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-sm transition">
+          <span>↻</span> تحديث
+        </button>
+      </div>
     </header>
 
     <!-- MAIN CONTAINER -->
@@ -1187,11 +1196,26 @@
     ];
 
     let ORG_STRUCTURE = loadSaved('sq_org_v1', JSON.parse(JSON.stringify(DEFAULT_ORG_STRUCTURE)));
-    let employees = loadSaved('sq_emp_v1', []);
-    let leaves = loadSaved('sq_leaves_v1', []);
+    // Auto-recover employees from any previous storage key if sq_emp_v1 is empty
+    let employees = loadSaved('sq_emp_v1', null);
+    if (!employees || !employees.length) {
+      const legacyEmp = loadSaved('sequoia_hr_employees_v4', null) || loadSaved('sequoia_hr_employees_v3', null) || [];
+      employees = Array.isArray(legacyEmp) ? legacyEmp.map(e => ({
+        ...e,
+        regularBalance: e.regularBalance ?? e.annualBalance ?? 14,
+        casualBalance: e.casualBalance ?? 7
+      })) : [];
+      if (employees.length) {
+        employees.forEach(e => {
+          if (e.dept && !ORG_STRUCTURE[e.dept]) ORG_STRUCTURE[e.dept] = [];
+          if (e.dept && e.section && !ORG_STRUCTURE[e.dept].includes(e.section)) ORG_STRUCTURE[e.dept].push(e.section);
+        });
+      }
+    }
+    let leaves = loadSaved('sq_leaves_v1', loadSaved('sequoia_hr_leaves_v4', []));
     let pettyLoans = loadSaved('sq_petty_v1', []);
     let permLoans = loadSaved('sq_perm_v1', []);
-    let custodyItems = loadSaved('sq_custody_v1', []);
+    let custodyItems = loadSaved('sq_custody_v1', loadSaved('sequoia_hr_custody_v4', []));
     let systemUsers = loadSaved('sq_users_v1', JSON.parse(JSON.stringify(DEFAULT_USERS)));
     let pinnedNote = loadSaved('sq_pinned_note_v1', {
       text: 'إغلاق مسير الرواتب الشهرى يوم 24 من الشهر • يرجى اعتماد جميع الإجازات وسلف العهدة قبل الإقفال.',
@@ -1225,6 +1249,7 @@
     }
 
     window.applyRemoteCloudData = function(data) {
+      if (!data) return;
       isApplyingCloudUpdate = true;
       try {
         if (data.orgStructure && Object.keys(data.orgStructure).length) ORG_STRUCTURE = data.orgStructure;
@@ -1235,6 +1260,16 @@
         if (Array.isArray(data.custodyItems)) custodyItems = data.custodyItems;
         if (Array.isArray(data.systemUsers) && data.systemUsers.length) systemUsers = data.systemUsers;
         if (data.pinnedNote && data.pinnedNote.text) pinnedNote = data.pinnedNote;
+
+        safeSet('sq_org_v1', JSON.stringify(ORG_STRUCTURE));
+        safeSet('sq_emp_v1', JSON.stringify(employees));
+        safeSet('sq_leaves_v1', JSON.stringify(leaves));
+        safeSet('sq_petty_v1', JSON.stringify(pettyLoans));
+        safeSet('sq_perm_v1', JSON.stringify(permLoans));
+        safeSet('sq_custody_v1', JSON.stringify(custodyItems));
+        safeSet('sq_users_v1', JSON.stringify(systemUsers));
+        safeSet('sq_pinned_note_v1', JSON.stringify(pinnedNote));
+
         populateOrgDropdowns();
         refreshAllViews();
       } finally {
@@ -1244,156 +1279,39 @@
 
     function showToast(msg, icon = '✔️') {
       const box = document.getElementById('toast-box');
-      document.getElementById('toast-msg').innerText = msg;
+      if (!box) return;
       document.getElementById('toast-icon').innerText = icon;
+      document.getElementById('toast-msg').innerText = msg;
       box.classList.remove('hidden');
       box.classList.add('flex');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 3000);
+      }, 3200);
     }
 
-    // Crisp Fast Transition Loader (180ms - never blocks or lags)
-    function triggerQuickTransition(labelText, callback) {
+    function triggerQuickTransition(text, callback) {
       const overlay = document.getElementById('section-loader-overlay');
-      const textEl = document.getElementById('section-loader-text');
-      if (textEl && labelText) textEl.innerText = labelText;
+      const txtEl = document.getElementById('section-loader-text');
+      if (txtEl) txtEl.innerText = text || 'جارٍ فتح القسم...';
       if (overlay) overlay.classList.add('visible');
-      clearTimeout(window._loaderTimer);
-      window._loaderTimer = setTimeout(() => {
-        if (callback) callback();
+      setTimeout(() => {
+        if (typeof callback === 'function') callback();
         if (overlay) overlay.classList.remove('visible');
       }, 170);
     }
 
-    // 2. NAVIGATION & PERMISSIONS
-    const TAB_TITLES = {
-      dashboard: 'نظرة عامة على الموارد البشرية',
-      employees: 'سجل الموظفين والهيكل التنظيمي',
-      attendance: 'البصمة والرواتب (دورة 25 إلى 24)',
-      loans: 'إدارة السلف (سلف العهدة والسلف الدائمة)',
-      leaves: 'طلبات الإجازات والنماذج الرسمية',
-      custody: 'سجل العُهد وإخلاء الطرف',
-      users: 'إدارة حسابات المستخدمين والصلاحيات'
-    };
-
-    function switchTab(tabKey, withLoader = true) {
-      const executeSwitch = () => {
-        const allTabs = ['dashboard', 'employees', 'attendance', 'loans', 'leaves', 'custody', 'users'];
-        allTabs.forEach(t => {
-          const sec = document.getElementById('sec-' + t);
-          const btn = document.getElementById('tab-btn-' + t);
-          if (sec) sec.classList.add('hidden');
-          if (btn) btn.classList.remove('active');
-        });
-        const activeSec = document.getElementById('sec-' + tabKey);
-        const activeBtn = document.getElementById('tab-btn-' + tabKey);
-        if (activeSec) activeSec.classList.remove('hidden');
-        if (activeBtn) activeBtn.classList.add('active');
-        const topTitle = document.getElementById('topbar-section-title');
-        if (topTitle && TAB_TITLES[tabKey]) topTitle.innerText = TAB_TITLES[tabKey];
-      };
-
-      if (withLoader) {
-        triggerQuickTransition('جارٍ فتح القسم...', executeSwitch);
-      } else {
-        executeSwitch();
-      }
-    }
-
-    function toggleMobileSidebar() {
-      const nav = document.getElementById('sidebar-nav-wrapper');
-      if (nav) nav.classList.toggle('hidden');
-    }
-
-    function editPinnedAdminNote() {
-      const box = document.getElementById('pinned-admin-note-text');
-      if (box.querySelector('input')) return;
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2 mt-1">
-          <input type="text" id="pinned-note-input" value="${pinnedNote.text.replace(/"/g, '&quot;')}" class="flex-1 min-w-[220px] border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white" />
-          <button onclick="savePinnedAdminNote()" class="px-3 py-1.5 rounded-xl bg-[#1d4d3a] text-white text-xs font-bold">حفظ ✔️</button>
-        </div>`;
-    }
-
-    function savePinnedAdminNote() {
-      const inp = document.getElementById('pinned-note-input');
-      if (!inp) return;
-      const val = inp.value.trim();
-      if (val) {
-        pinnedNote.text = val;
-        const nowStr = new Date().toLocaleDateString('en-GB');
-        pinnedNote.meta = `${currentUser ? currentUser.displayName : 'HR'} • ${nowStr}`;
-        persistAll();
-      }
-      renderDashboard();
-      showToast('تم تحديث الرسالة المثبتة');
-    }
-
-    function applyUserPermissions() {
-      if (!currentUser) return;
-      const p = currentUser.perms || {};
-      document.getElementById('active-user-label').innerText = currentUser.displayName;
-      document.getElementById('tab-btn-dashboard').classList.toggle('hidden', !p.dashboard);
-      document.getElementById('tab-btn-employees').classList.toggle('hidden', !p.employees);
-      document.getElementById('tab-btn-attendance').classList.toggle('hidden', !p.salary);
-      document.getElementById('tab-btn-loans').classList.toggle('hidden', !p.loans);
-      document.getElementById('tab-btn-leaves').classList.toggle('hidden', !p.leaves);
-      document.getElementById('tab-btn-custody').classList.toggle('hidden', !p.custody);
-      document.getElementById('tab-btn-users').classList.toggle('hidden', !p.users);
-
-      const canEdit = Boolean(p.editEmp);
-      document.getElementById('btn-open-add-emp').classList.toggle('hidden', !canEdit);
-      document.getElementById('btn-manage-org').classList.toggle('hidden', !canEdit);
-      document.getElementById('btn-import-csv').classList.toggle('hidden', !canEdit);
-      document.querySelectorAll('.salary-col').forEach(el => el.classList.toggle('hidden', !p.salary));
-
-      const tabOrder = [
-        ['dashboard', p.dashboard],
-        ['employees', p.employees],
-        ['attendance', p.salary],
-        ['loans', p.loans],
-        ['leaves', p.leaves],
-        ['custody', p.custody],
-        ['users', p.users]
-      ];
-      const firstAllowed = tabOrder.find(([, allowed]) => Boolean(allowed));
-      if (firstAllowed) switchTab(firstAllowed[0], false);
-    }
-
-    function showAppAfterLogin() {
-      const gate = document.getElementById('login-gate');
-      const shell = document.getElementById('app-shell');
-      gate.classList.add('hidden');
-      gate.classList.remove('flex');
-      shell.classList.remove('hidden');
-      shell.classList.add('flex');
-    }
-
-    function logoutUser() {
-      currentUser = null;
-      try { sessionStorage.removeItem('sq_session_uid'); } catch (e) {}
-      const gate = document.getElementById('login-gate');
-      const shell = document.getElementById('app-shell');
-      shell.classList.add('hidden');
-      shell.classList.remove('flex');
-      gate.classList.remove('hidden');
-      gate.classList.add('flex');
-      document.getElementById('login-password').value = '';
-      document.getElementById('login-error-box').classList.add('hidden');
-      showToast('تم تسجيل الخروج بنجاح', '🚪');
-    }
-
+    // AUTHENTICATION & ACCESS CONTROL
     function performUserLogin() {
-      const uName = document.getElementById('login-username').value.trim();
-      const pass = document.getElementById('login-password').value.trim();
+      const u = document.getElementById('login-username').value.trim().toLowerCase();
+      const p = document.getElementById('login-password').value.trim();
       const errBox = document.getElementById('login-error-box');
-      const found = systemUsers.find(u => u.username === uName && u.password === pass);
+      const found = systemUsers.find(x => x.username.toLowerCase() === u && x.password === p);
+
       if (!found) {
+        errBox.innerText = '⚠️ اسم المستخدم أو كلمة المرور غير صحيحة';
         errBox.classList.remove('hidden');
-        errBox.innerText = '⚠️ اسم المستخدم أو كلمة المرور غير صحيحة. تأكد من البيانات وحاول مرة أخرى.';
         return;
       }
       errBox.classList.add('hidden');
@@ -1402,41 +1320,307 @@
       showAppAfterLogin();
       applyUserPermissions();
       refreshAllViews();
-      showToast(`مرحباً بك: ${found.displayName}`);
+      showToast(`مرحباً بك، ${found.displayName}`);
     }
 
-    // 3. POLICY CALCULATIONS (LEAVES, OVERTIME 1.5x, PROGRESSIVE ABSENCE)
-    function computeLeavePolicy({ hireDate, birthDate, insuranceYears = 0, is5Percent = false }) {
-      const now = new Date();
+    function showAppAfterLogin() {
+      document.getElementById('login-gate').classList.add('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+      if (currentUser) {
+        document.getElementById('active-user-label').innerText = currentUser.displayName;
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      try { sessionStorage.removeItem('sq_session_uid'); } catch (e) {}
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('hidden');
+      shell.classList.remove('flex');
+      document.getElementById('login-gate').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    function applyUserPermissions() {
+      if (!currentUser) return;
+      const perms = currentUser.perms || {};
+      const tabMap = {
+        dashboard: perms.dashboard !== false,
+        employees: perms.employees !== false,
+        attendance: Boolean(perms.salary),
+        loans: Boolean(perms.loans),
+        leaves: perms.leaves !== false,
+        custody: Boolean(perms.custody),
+        users: Boolean(perms.users)
+      };
+
+      Object.entries(tabMap).forEach(([tab, allowed]) => {
+        const btn = document.getElementById(`tab-btn-${tab}`);
+        if (btn) btn.classList.toggle('hidden', !allowed);
+      });
+
+      const canEditEmp = Boolean(perms.editEmp);
+      const btnAdd = document.getElementById('btn-open-add-emp');
+      const btnImp = document.getElementById('btn-import-csv');
+      const btnOrg = document.getElementById('btn-manage-org');
+      if (btnAdd) btnAdd.classList.toggle('hidden', !canEditEmp);
+      if (btnImp) btnImp.classList.toggle('hidden', !canEditEmp);
+      if (btnOrg) btnOrg.classList.toggle('hidden', !canEditEmp);
+
+      const canSeeSalary = Boolean(perms.salary);
+      document.querySelectorAll('.salary-col').forEach(el => el.classList.toggle('hidden', !canSeeSalary));
+    }
+
+    function toggleMobileSidebar() {
+      const nav = document.getElementById('sidebar-nav-wrapper');
+      if (nav) nav.classList.toggle('hidden');
+    }
+
+    const SECTION_TITLES = {
+      dashboard: 'نظرة عامة على الموارد البشرية',
+      employees: 'سجل الموظفين والهيكل التنظيمي',
+      attendance: 'البصمة والرواتب (الدورة 25 إلى 24)',
+      loans: 'إدارة السلف (العهدة والدائمة)',
+      leaves: 'طلبات الإجازات والنماذج الرسمية',
+      custody: 'إدارة العُهد وإخلاء الطرف',
+      users: 'المستخدمون والصلاحيات'
+    };
+
+    function switchTab(tabName) {
+      triggerQuickTransition(`جارٍ فتح ${SECTION_TITLES[tabName] || 'القسم'}...`, () => {
+        ['dashboard', 'employees', 'attendance', 'loans', 'leaves', 'custody', 'users'].forEach(t => {
+          const sec = document.getElementById(`sec-${t}`);
+          const btn = document.getElementById(`tab-btn-${t}`);
+          if (sec) sec.classList.toggle('hidden', t !== tabName);
+          if (btn) btn.classList.toggle('active', t === tabName);
+        });
+        const topTitle = document.getElementById('topbar-section-title');
+        if (topTitle) topTitle.innerText = SECTION_TITLES[tabName] || '';
+      });
+    }
+
+    function editPinnedAdminNote() {
+      const container = document.getElementById('pinned-admin-note-text');
+      if (!container) return;
+      if (container.querySelector('input')) return;
+      const oldText = pinnedNote.text;
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="pinned-note-input" value="${oldText.replace(/"/g, '&quot;')}" class="flex-1 min-w-[220px] border border-amber-400 rounded-xl px-3 py-1.5 text-xs font-bold bg-white" />
+          <button onclick="savePinnedAdminNote()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">حفظ ✔️</button>
+          <button onclick="renderDashboard()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        </div>`;
+    }
+
+    function savePinnedAdminNote() {
+      const inp = document.getElementById('pinned-note-input');
+      if (inp && inp.value.trim()) {
+        pinnedNote.text = inp.value.trim();
+        pinnedNote.meta = `${currentUser ? currentUser.displayName : 'HR'} • ${new Date().toLocaleDateString('en-GB')}`;
+        persistAll();
+        showToast('تم تحديث الرسالة المثبتة');
+      }
+      renderDashboard();
+    }
+
+    // ORGANIZATIONAL DROPDOWNS & STRUCTURE EDITOR
+    function populateOrgDropdowns() {
+      const depts = Object.keys(ORG_STRUCTURE);
+      const totalSecs = Object.values(ORG_STRUCTURE).reduce((sum, arr) => sum + arr.length, 0);
+
+      const headerSummary = document.getElementById('header-org-summary');
+      const kpiOrgSub = document.getElementById('kpi-org-sub');
+      const navEmpLabel = document.getElementById('nav-emp-label');
+      if (headerSummary) headerSummary.innerText = `${depts.length} إدارة / ${totalSecs} قسم`;
+      if (kpiOrgSub) kpiOrgSub.innerText = `${depts.length} إدارة رئيسية • ${totalSecs} قسم`;
+      if (navEmpLabel) navEmpLabel.innerText = `الموظفون (${depts.length} إدارة / ${totalSecs} قسم)`;
+
+      const filterDept = document.getElementById('filter-dept-select');
+      if (filterDept) {
+        const cur = filterDept.value;
+        filterDept.innerHTML = `<option value="">كل الإدارات (${depts.length})</option>` +
+          depts.map(d => `<option value="${d}">${d}</option>`).join('');
+        filterDept.value = depts.includes(cur) ? cur : '';
+        onFilterDeptChange();
+      }
+
+      const modalDept = document.getElementById('new-emp-dept');
+      if (modalDept) {
+        modalDept.innerHTML = depts.map(d => `<option value="${d}">${d}</option>`).join('');
+        onModalDeptChange();
+      }
+
+      const userScope = document.getElementById('u-dept-scope');
+      if (userScope) {
+        userScope.innerHTML = `<option value="">جميع إدارات الشركة (صلاحية عامة)</option>` +
+          depts.map(d => `<option value="${d}">${d}</option>`).join('');
+      }
+    }
+
+    function onFilterDeptChange() {
+      const d = document.getElementById('filter-dept-select').value;
+      const secSel = document.getElementById('filter-sec-select');
+      if (!secSel) return;
+      const secs = d ? (ORG_STRUCTURE[d] || []) : Object.values(ORG_STRUCTURE).flat();
+      secSel.innerHTML = `<option value="">كل الأقسام (${secs.length})</option>` +
+        secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      renderEmployeesTable();
+    }
+
+    function onModalDeptChange(preselectSec = '') {
+      const d = document.getElementById('new-emp-dept').value;
+      const secSel = document.getElementById('new-emp-sec');
+      if (!secSel) return;
+      const secs = ORG_STRUCTURE[d] || [];
+      secSel.innerHTML = secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (preselectSec && secs.includes(preselectSec)) secSel.value = preselectSec;
+    }
+
+    function openOrgStructureModal() {
+      document.getElementById('org-structure-modal').classList.remove('hidden');
+      document.getElementById('org-structure-modal').classList.add('flex');
+      renderOrgEditorList();
+    }
+
+    function closeOrgStructureModal() {
+      document.getElementById('org-structure-modal').classList.add('hidden');
+      document.getElementById('org-structure-modal').classList.remove('flex');
+      populateOrgDropdowns();
+      refreshAllViews();
+    }
+
+    function renderOrgEditorList() {
+      const list = document.getElementById('org-editor-list');
+      const entries = Object.entries(ORG_STRUCTURE);
+      const totalSecs = entries.reduce((s, [, arr]) => s + arr.length, 0);
+      document.getElementById('org-editor-totals').innerText = `الإجمالي الحالي: ${entries.length} إدارة رئيسية و ${totalSecs} قسم`;
+
+      list.innerHTML = entries.map(([dept, secs], idx) => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div class="flex items-center gap-2 flex-1">
+              <span class="font-black text-emerald-800">${idx + 1}.</span>
+              <input type="text" value="${dept.replace(/"/g, '&quot;')}" onchange="renameOrgDepartment('${dept.replace(/'/g, "\\'")}', this.value)" class="font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-1.5 flex-1 min-w-[180px]" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="add-sec-inp-${idx}" placeholder="اسم قسم جديد..." class="border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white font-bold" />
+              <button onclick="addSectionToDept('${dept.replace(/'/g, "\\'")}', 'add-sec-inp-${idx}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">+ قسم</button>
+              <button onclick="deleteOrgDepartment('${dept.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف الإدارة</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${secs.map(sec => `
+              <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-xl px-2.5 py-1">
+                <input type="text" value="${sec.replace(/"/g, '&quot;')}" onchange="renameOrgSection('${dept.replace(/'/g, "\\'")}', '${sec.replace(/'/g, "\\'")}', this.value)" class="font-bold text-slate-800 w-40 focus:outline-none" />
+                <button onclick="deleteOrgSection('${dept.replace(/'/g, "\\'")}', '${sec.replace(/'/g, "\\'")}')" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addNewOrgDepartment() {
+      const d = document.getElementById('new-org-dept-name').value.trim();
+      const s = document.getElementById('new-org-first-sec').value.trim() || 'قسم عام';
+      if (!d) { showToast('اكتب اسم الإدارة أولاً', '⚠️'); return; }
+      if (!ORG_STRUCTURE[d]) ORG_STRUCTURE[d] = [s];
+      else if (!ORG_STRUCTURE[d].includes(s)) ORG_STRUCTURE[d].push(s);
+      document.getElementById('new-org-dept-name').value = '';
+      document.getElementById('new-org-first-sec').value = '';
+      persistAll();
+      renderOrgEditorList();
+      showToast('تمت إضافة الإدارة الجديدة بنجاح');
+    }
+
+    function renameOrgDepartment(oldName, newName) {
+      const clean = newName.trim();
+      if (!clean || clean === oldName) return;
+      const updated = {};
+      Object.entries(ORG_STRUCTURE).forEach(([k, v]) => {
+        updated[k === oldName ? clean : k] = v;
+      });
+      ORG_STRUCTURE = updated;
+      employees.forEach(e => { if (e.dept === oldName) e.dept = clean; });
+      leaves.forEach(l => { if (l.dept === oldName) l.dept = clean; });
+      persistAll();
+      renderOrgEditorList();
+      showToast('تم تحديث اسم الإدارة وتطبيقه على جميع الموظفين');
+    }
+
+    function deleteOrgDepartment(dept) {
+      if (Object.keys(ORG_STRUCTURE).length <= 1) { showToast('يجب الإبقاء على إدارة واحدة على الأقل', '⚠️'); return; }
+      delete ORG_STRUCTURE[dept];
+      persistAll();
+      renderOrgEditorList();
+      showToast('تم حذف الإدارة');
+    }
+
+    function addSectionToDept(dept, inputId) {
+      const inp = document.getElementById(inputId);
+      const sec = inp ? inp.value.trim() : '';
+      if (!sec) return;
+      if (!ORG_STRUCTURE[dept].includes(sec)) ORG_STRUCTURE[dept].push(sec);
+      persistAll();
+      renderOrgEditorList();
+      showToast('تمت إضافة القسم بنجاح');
+    }
+
+    function renameOrgSection(dept, oldSec, newSec) {
+      const clean = newSec.trim();
+      if (!clean || clean === oldSec) return;
+      ORG_STRUCTURE[dept] = (ORG_STRUCTURE[dept] || []).map(s => s === oldSec ? clean : s);
+      employees.forEach(e => { if (e.dept === dept && e.section === oldSec) e.section = clean; });
+      leaves.forEach(l => { if (l.dept === dept && l.section === oldSec) l.section = clean; });
+      persistAll();
+      renderOrgEditorList();
+      showToast('تم تعديل اسم القسم بنجاح');
+    }
+
+    function deleteOrgSection(dept, sec) {
+      ORG_STRUCTURE[dept] = (ORG_STRUCTURE[dept] || []).filter(s => s !== sec);
+      persistAll();
+      renderOrgEditorList();
+      showToast('تم حذف القسم');
+    }
+
+    // POLICY COMPUTATION HELPERS (4 TIERS + WEEKEND EXCLUSION + PROGRESSIVE ABSENCE)
+    function computeLeavePolicy(emp) {
+      if (emp.is5Percent) {
+        return { total: 45, regular: 38, casual: 7, label: '45 يوم (نسبة 5% ذوي الاحتياجات)' };
+      }
       let age = 30;
-      if (birthDate) {
-        const b = new Date(birthDate);
-        if (!isNaN(b)) age = Math.floor((now - b) / (365.25 * 24 * 3600 * 1000));
+      if (emp.birthDate) {
+        const b = new Date(emp.birthDate);
+        if (!isNaN(b.getTime())) age = Math.floor((Date.now() - b.getTime()) / (365.25 * 24 * 3600 * 1000));
+      }
+      const insYears = Number(emp.insuranceYears) || 0;
+      if (age >= 50 || insYears >= 10) {
+        return { total: 30, regular: 23, casual: 7, label: '30 يوم (+50 سنة أو +10 سنوات تأمين)' };
       }
       let serviceYears = 2;
-      if (hireDate) {
-        const h = new Date(hireDate);
-        if (!isNaN(h)) serviceYears = (now - h) / (365.25 * 24 * 3600 * 1000);
+      if (emp.hireDate) {
+        const h = new Date(emp.hireDate);
+        if (!isNaN(h.getTime())) serviceYears = (Date.now() - h.getTime()) / (365.25 * 24 * 3600 * 1000);
       }
-      const ins = Number(insuranceYears) || 0;
-
-      if (is5Percent) return { total: 45, regular: 38, casual: 7, label: '45 يوم (نسبة 5% ذوي الاحتياجات)' };
-      if (age > 50 || ins > 10) return { total: 30, regular: 23, casual: 7, label: '30 يوم (+50 سنة أو +10 تأمين)' };
-      if (serviceYears < 1) return { total: 15, regular: 8, casual: 7, label: '15 يوم (تعيين جديد أول سنة)' };
-      return { total: 21, regular: 14, casual: 7, label: '21 يوم (أساسي)' };
+      if (serviceYears < 1) {
+        return { total: 15, regular: 8, casual: 7, label: '15 يوم (تعيين جديد - أول سنة)' };
+      }
+      return { total: 21, regular: 14, casual: 7, label: '21 يوم (موظف عادي)' };
     }
 
-    function countWorkdaysExcludingWeekend(fromStr, toStr) {
-      if (!fromStr || !toStr) return { workDays: 1, weekendDays: 0, totalDays: 1 };
-      const s = new Date(fromStr + 'T00:00:00');
-      const e = new Date(toStr + 'T00:00:00');
-      if (isNaN(s) || isNaN(e) || e < s) return { workDays: 0, weekendDays: 0, totalDays: 0 };
+    function countWorkdaysExcludingWeekend(startStr, endStr) {
+      const s = new Date(startStr + 'T00:00:00');
+      const e = new Date(endStr + 'T00:00:00');
+      if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return { workDays: 0, weekendDays: 0, totalDays: 0 };
       let workDays = 0, weekendDays = 0, totalDays = 0;
       const cur = new Date(s);
       while (cur <= e) {
         totalDays++;
-        const d = cur.getDay();
-        if (d === 4 || d === 5) weekendDays++;
+        const dow = cur.getDay(); // 4 = Thursday, 5 = Friday
+        if (dow === 4 || dow === 5) weekendDays++;
         else workDays++;
         cur.setDate(cur.getDate() + 1);
       }
@@ -1447,374 +1631,107 @@
       const n = Math.max(0, Math.floor(Number(days) || 0));
       if (n === 0) return 0;
       if (n === 1) return 1.25;
-      if (n === 2) return 2.75;
-      if (n === 3) return 4.75;
-      return 4.75 + (n - 3) * 1.50;
+      if (n === 2) return 2.75; // 1.25 + 1.50
+      if (n === 3) return 4.75; // 1.25 + 1.50 + 2.00
+      return 4.75 + (n - 3) * 1.5;
     }
 
-    // 4. ORG STRUCTURE EDITOR (RENAME / ADD / DELETE DEPARTMENTS & SECTIONS)
-    function updateOrgSummaryLabels() {
-      const deptCount = Object.keys(ORG_STRUCTURE).length;
-      const secCount = Object.values(ORG_STRUCTURE).flat().length;
-      document.getElementById('header-org-summary').innerText = `${deptCount} إدارة / ${secCount} قسم`;
-      const navEmpLabel = document.getElementById('nav-emp-label');
-      if (navEmpLabel) navEmpLabel.innerText = `الموظفون (${deptCount} إدارة / ${secCount} قسم)`;
-      document.getElementById('kpi-org-sub').innerText = `${deptCount} إدارة رئيسية • ${secCount} قسم`;
-    }
-
-    function openOrgStructureModal() {
-      const m = document.getElementById('org-structure-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      renderOrgEditorModal();
-    }
-
-    function closeOrgStructureModal() {
-      const m = document.getElementById('org-structure-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function renderOrgEditorModal() {
-      const depts = Object.keys(ORG_STRUCTURE);
-      const totalSecs = Object.values(ORG_STRUCTURE).flat().length;
-      document.getElementById('org-editor-totals').innerText = `الإجمالي الحالي: ${depts.length} إدارة رئيسية و ${totalSecs} قسم`;
-
-      document.getElementById('org-editor-list').innerHTML = depts.map((deptName, dIdx) => {
-        const secs = ORG_STRUCTURE[deptName] || [];
-        return `
-          <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-xl">
-              <div class="flex items-center gap-2 flex-1 min-w-[220px]">
-                <span class="bg-slate-800 text-white text-[11px] font-black px-2 py-0.5 rounded-lg">${dIdx + 1}</span>
-                <input type="text" id="edit-dept-input-${dIdx}" value="${deptName}" class="flex-1 px-2.5 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg" />
-                <button onclick="renameOrgDepartment(${dIdx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">حفظ الاسم</button>
-              </div>
-              <div class="flex items-center gap-2 text-[11px]">
-                <span class="text-slate-600 font-bold">(${secs.length} أقسام)</span>
-                ${depts.length > 1 ? `<button onclick="deleteOrgDepartment(${dIdx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 font-bold">حذف الإدارة</button>` : ''}
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-2">
-              ${secs.map((secName, sIdx) => `
-                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 p-1.5 rounded-lg text-xs">
-                  <input type="text" id="edit-sec-input-${dIdx}-${sIdx}" value="${secName}" class="flex-1 px-2 py-1 font-bold text-emerald-900 bg-white border border-slate-300 rounded" />
-                  <button onclick="renameOrgSection(${dIdx}, ${sIdx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-emerald-600 text-white text-[10px] font-bold">تعديل</button>
-                  ${secs.length > 1 ? `<button onclick="deleteOrgSection(${dIdx}, ${sIdx})" class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-[10px] font-bold">✕</button>` : ''}
-                </div>
-              `).join('')}
-            </div>
-            <div class="flex items-center gap-2 pr-2 pt-1 text-xs">
-              <input type="text" id="add-sec-input-${dIdx}" placeholder="إضافة قسم جديد داخل ${deptName}..." class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg bg-slate-50" />
-              <button onclick="addOrgSection(${dIdx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-white text-[11px] font-bold">+ إضافة قسم</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function renameOrgDepartment(dIdx) {
-      const oldName = Object.keys(ORG_STRUCTURE)[dIdx];
-      const newName = document.getElementById(`edit-dept-input-${dIdx}`).value.trim();
-      if (!oldName || !newName || oldName === newName) return;
-      if (ORG_STRUCTURE[newName]) { showToast('توجد إدارة بنفس الاسم بالفعل', '⚠️'); return; }
-      const rebuilt = {};
-      Object.keys(ORG_STRUCTURE).forEach(k => { rebuilt[k === oldName ? newName : k] = ORG_STRUCTURE[k]; });
-      ORG_STRUCTURE = rebuilt;
-      employees.forEach(e => { if (e.dept === oldName) e.dept = newName; });
-      leaves.forEach(l => { if (l.dept === oldName) l.dept = newName; });
-      persistAll();
-      populateOrgDropdowns();
-      refreshAllViews();
-      renderOrgEditorModal();
-      showToast(`تم تعديل اسم الإدارة إلى (${newName})`);
-    }
-
-    function renameOrgSection(dIdx, sIdx) {
-      const deptName = Object.keys(ORG_STRUCTURE)[dIdx];
-      const oldSec = ORG_STRUCTURE[deptName][sIdx];
-      const newSec = document.getElementById(`edit-sec-input-${dIdx}-${sIdx}`).value.trim();
-      if (!oldSec || !newSec || oldSec === newSec) return;
-      ORG_STRUCTURE[deptName][sIdx] = newSec;
-      employees.forEach(e => { if (e.dept === deptName && e.section === oldSec) e.section = newSec; });
-      leaves.forEach(l => { if (l.dept === deptName && l.section === oldSec) l.section = newSec; });
-      persistAll();
-      populateOrgDropdowns();
-      refreshAllViews();
-      renderOrgEditorModal();
-      showToast(`تم تعديل اسم القسم إلى (${newSec})`);
-    }
-
-    function addOrgSection(dIdx) {
-      const deptName = Object.keys(ORG_STRUCTURE)[dIdx];
-      const inp = document.getElementById(`add-sec-input-${dIdx}`);
-      const secName = inp.value.trim();
-      if (!secName || ORG_STRUCTURE[deptName].includes(secName)) return;
-      ORG_STRUCTURE[deptName].push(secName);
-      inp.value = '';
-      persistAll();
-      populateOrgDropdowns();
-      refreshAllViews();
-      renderOrgEditorModal();
-      showToast(`تمت إضافة قسم (${secName})`);
-    }
-
-    function deleteOrgSection(dIdx, sIdx) {
-      const deptName = Object.keys(ORG_STRUCTURE)[dIdx];
-      const secName = ORG_STRUCTURE[deptName][sIdx];
-      if (ORG_STRUCTURE[deptName].length <= 1) return;
-      const fallback = ORG_STRUCTURE[deptName].find((_, i) => i !== sIdx);
-      ORG_STRUCTURE[deptName].splice(sIdx, 1);
-      employees.forEach(e => { if (e.dept === deptName && e.section === secName) e.section = fallback; });
-      persistAll();
-      populateOrgDropdowns();
-      refreshAllViews();
-      renderOrgEditorModal();
-      showToast(`تم حذف القسم (${secName})`, '🗑️');
-    }
-
-    function addNewOrgDepartment() {
-      const dInp = document.getElementById('new-org-dept-name');
-      const sInp = document.getElementById('new-org-first-sec');
-      const deptName = dInp.value.trim();
-      const firstSec = sInp.value.trim() || 'القسم العام';
-      if (!deptName) { showToast('اكتب اسم الإدارة أولاً', '⚠️'); return; }
-      if (ORG_STRUCTURE[deptName]) { showToast('الإدارة موجودة بالفعل', '⚠️'); return; }
-      ORG_STRUCTURE[deptName] = [firstSec];
-      dInp.value = '';
-      sInp.value = '';
-      persistAll();
-      populateOrgDropdowns();
-      refreshAllViews();
-      renderOrgEditorModal();
-      showToast(`تمت إضافة إدارة (${deptName})`);
-    }
-
-    function deleteOrgDepartment(dIdx) {
-      const depts = Object.keys(ORG_STRUCTURE);
-      if (depts.length <= 1) return;
-      const deptName = depts[dIdx];
-      const fallbackDept = depts.find((_, i) => i !== dIdx);
-      const fallbackSec = ORG_STRUCTURE[fallbackDept][0];
-      delete ORG_STRUCTURE[deptName];
-      employees.forEach(e => {
-        if (e.dept === deptName) {
-          e.dept = fallbackDept;
-          e.section = fallbackSec;
-        }
-      });
-      persistAll();
-      populateOrgDropdowns();
-      refreshAllViews();
-      renderOrgEditorModal();
-      showToast(`تم حذف إدارة (${deptName})`, '🗑️');
-    }
-
-    function populateOrgDropdowns() {
-      updateOrgSummaryLabels();
-      const depts = Object.keys(ORG_STRUCTURE);
-      const deptOptions = depts.map(d => `<option value="${d}">${d}</option>`).join('');
-
-      const filterDept = document.getElementById('filter-dept-select');
-      if (filterDept) {
-        const prev = filterDept.value;
-        filterDept.innerHTML = `<option value="">كل الإدارات (${depts.length})</option>` + deptOptions;
-        if (depts.includes(prev)) filterDept.value = prev;
-      }
-
-      const modalDept = document.getElementById('new-emp-dept');
-      if (modalDept) {
-        const prevM = modalDept.value;
-        modalDept.innerHTML = deptOptions;
-        if (depts.includes(prevM)) modalDept.value = prevM;
-        onModalDeptChange();
-      }
-
-      const userScope = document.getElementById('u-dept-scope');
-      if (userScope) {
-        const prevU = userScope.value;
-        userScope.innerHTML = `<option value="">كافة الإدارات (شامل)</option>` + deptOptions;
-        if (depts.includes(prevU)) userScope.value = prevU;
-      }
-
-      onFilterDeptChange(false);
-    }
-
-    function onFilterDeptChange(shouldRender = true) {
-      const dept = document.getElementById('filter-dept-select').value;
-      const secSel = document.getElementById('filter-sec-select');
-      const secs = dept && ORG_STRUCTURE[dept] ? ORG_STRUCTURE[dept] : Object.values(ORG_STRUCTURE).flat();
-      secSel.innerHTML = `<option value="">كل الأقسام (${secs.length})</option>` + secs.map(s => `<option value="${s}">${s}</option>`).join('');
-      if (shouldRender) renderEmployeesTable();
-    }
-
-    function onModalDeptChange(preferredSec = null) {
-      const dept = document.getElementById('new-emp-dept').value;
-      const secs = ORG_STRUCTURE[dept] || [];
-      const secSel = document.getElementById('new-emp-sec');
-      secSel.innerHTML = secs.map(s => `<option value="${s}">${s}</option>`).join('');
-      if (preferredSec && secs.includes(preferredSec)) secSel.value = preferredSec;
-    }
-
+    // EMPLOYEES MANAGEMENT & CSV IMPORT
     function renderEmployeesTable() {
-      const q = document.getElementById('emp-search-input').value.trim().toLowerCase();
-      const deptFilter = document.getElementById('filter-dept-select').value;
-      const secFilter = document.getElementById('filter-sec-select').value;
-      const p = (currentUser && currentUser.perms) ? currentUser.perms : {};
+      const tbody = document.getElementById('employees-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('emp-search-input').value || '').trim().toLowerCase();
+      const deptF = document.getElementById('filter-dept-select').value;
+      const secF = document.getElementById('filter-sec-select').value;
       const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
+      const canEdit = currentUser && currentUser.perms && currentUser.perms.editEmp;
+      const canSeeSalary = currentUser && currentUser.perms && currentUser.perms.salary;
 
-      const filtered = employees.filter(e => {
+      const list = employees.filter(e => {
         if (scopeDept && e.dept !== scopeDept) return false;
-        const matchQ = !q || String(e.name).toLowerCase().includes(q) || String(e.code).toLowerCase().includes(q) || String(e.title || '').toLowerCase().includes(q);
-        const matchD = !deptFilter || e.dept === deptFilter;
-        const matchS = !secFilter || e.section === secFilter;
-        return matchQ && matchD && matchS;
+        if (deptF && e.dept !== deptF) return false;
+        if (secF && e.section !== secF) return false;
+        if (q) {
+          const hay = `${e.code} ${e.name} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
 
-      document.getElementById('filtered-emp-count').innerText = `${filtered.length} موظف`;
-      const tbody = document.getElementById('employees-table-body');
+      const countEl = document.getElementById('filtered-emp-count');
+      if (countEl) countEl.innerText = `${list.length} موظف`;
 
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون لخيارات البحث الحالية</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(e => {
+      tbody.innerHTML = list.length ? list.map(e => {
         const pol = computeLeavePolicy(e);
-        const regBal = e.regularBalance !== undefined ? e.regularBalance : pol.regular;
-        const casBal = e.casualBalance !== undefined ? e.casualBalance : pol.casual;
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="p-3 font-extrabold text-slate-800">${e.code}</td>
             <td class="p-3 font-bold text-slate-900">${e.name}</td>
             <td class="p-3 text-slate-700">${e.dept}</td>
-            <td class="p-3 font-bold text-emerald-800">${e.section}</td>
-            <td class="p-3 text-slate-600">${e.title || '-'}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800">${e.socStatus || 'مؤمن عليه'}</span></td>
-            <td class="p-3 font-extrabold text-slate-900 salary-col ${!p.salary ? 'hidden' : ''}">${Number(e.salary || 0).toLocaleString()} ج.م</td>
-            <td class="p-3 text-[11px] font-bold">${regBal} اعتيادي / ${casBal} عارضة</td>
+            <td class="p-3 font-bold text-[#153e2e]">${e.section}</td>
+            <td class="p-3 text-slate-600">${e.title}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.socStatus === 'مؤمن عليه' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${e.socStatus || 'مؤمن عليه'}</span>
+              <div class="text-[10px] text-slate-500 mt-0.5">${e.healthStatus || ''}</div>
+            </td>
+            <td class="p-3 font-extrabold text-slate-900 salary-col ${!canSeeSalary ? 'hidden' : ''}">${Number(e.salary || 0).toLocaleString()} ج.م</td>
+            <td class="p-3">
+              <div class="font-bold text-emerald-800">${e.regularBalance ?? pol.regular} اعتيادي + ${e.casualBalance ?? pol.casual} عارضة</div>
+              <div class="text-[10px] text-slate-400">شريحة ${pol.total} يوم</div>
+            </td>
             <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-              ${p.editEmp ? `
-                <button onclick="openAddEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold">تعديل</button>
-                <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">حذف</button>
-              ` : '<span class="text-slate-400 text-[11px]">للعرض فقط</span>'}
+              ${canEdit ? `
+                <button onclick="openAddEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px]">تعديل</button>
+                <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px]">حذف</button>
+              ` : '<span class="text-slate-400 text-[11px]">عرض فقط</span>'}
             </td>
           </tr>`;
-      }).join('');
+      }).join('') : `<tr><td colspan="9" class="p-8 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون للبحث الحالي — اضغط "➕ إضافة موظف جديد" أو "📤 استيراد من شيت Excel"</td></tr>`;
     }
 
-    function saveSystemUser() {
-      const editId = document.getElementById('edit-user-id').value;
-      const displayName = document.getElementById('u-display-name').value.trim();
-      const username = document.getElementById('u-username').value.trim();
-      const password = document.getElementById('u-password').value.trim();
-      const deptScope = document.getElementById('u-dept-scope').value;
-      if (!displayName || !username || !password) { showToast('أكمل الاسم واسم المستخدم وكلمة المرور أولاً', '⚠️'); return; }
+    function openAddEmpModal(empId = null) {
+      populateOrgDropdowns();
+      const modal = document.getElementById('add-emp-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
 
-      const duplicate = systemUsers.find(u => u.username === username && String(u.id) !== String(editId));
-      if (duplicate) { showToast('اسم المستخدم (Username) مستخدم لحساب آخر بالفعل', '⚠️'); return; }
-
-      const perms = {
-        dashboard: document.getElementById('perm-dashboard').checked,
-        employees: document.getElementById('perm-employees').checked,
-        editEmp: document.getElementById('perm-edit-emp').checked,
-        salary: document.getElementById('perm-salary').checked,
-        loans: document.getElementById('perm-loans').checked,
-        leaves: document.getElementById('perm-leaves').checked,
-        custody: document.getElementById('perm-custody').checked,
-        users: document.getElementById('perm-users').checked
-      };
-
-      if (editId) {
-        const idx = systemUsers.findIndex(u => u.id === Number(editId));
-        if (idx > -1) {
-          systemUsers[idx] = { ...systemUsers[idx], displayName, username, password, deptScope, perms };
-          if (currentUser && currentUser.id === Number(editId)) {
-            currentUser = systemUsers[idx];
-            applyUserPermissions();
-          }
-        }
-        showToast('تم تحديث بيانات وأذونات المستخدم بنجاح');
+      if (empId) {
+        const e = employees.find(x => x.id === empId);
+        document.getElementById('emp-modal-title').innerText = `✏️ تعديل بيانات الموظف: ${e.name}`;
+        document.getElementById('edit-emp-id').value = e.id;
+        document.getElementById('new-emp-code').value = e.code;
+        document.getElementById('new-emp-name').value = e.name;
+        document.getElementById('new-emp-dept').value = e.dept;
+        onModalDeptChange(e.section);
+        document.getElementById('new-emp-title').value = e.title;
+        document.getElementById('new-emp-salary').value = e.salary;
+        document.getElementById('new-emp-hire').value = e.hireDate || '2025-01-01';
+        document.getElementById('new-emp-birth').value = e.birthDate || '1992-01-01';
+        document.getElementById('new-emp-ins-years').value = e.insuranceYears ?? 1;
+        document.getElementById('new-emp-5pct').checked = Boolean(e.is5Percent);
+        document.getElementById('new-emp-soc').value = e.socStatus || 'مؤمن عليه';
+        document.getElementById('new-emp-health').value = e.healthStatus || 'تم التسليم للعامل';
       } else {
-        systemUsers.push({ id: Date.now(), displayName, username, password, deptScope, perms });
-        showToast('تم إنشاء حساب المستخدم بنجاح');
+        document.getElementById('emp-modal-title').innerText = '➕ إضافة موظف جديد - شركة سكويا';
+        document.getElementById('edit-emp-id').value = '';
+        document.getElementById('new-emp-code').value = String(employees.length + 101);
+        document.getElementById('new-emp-name').value = '';
+        document.getElementById('new-emp-title').value = '';
+        document.getElementById('new-emp-salary').value = 6500;
+        document.getElementById('new-emp-hire').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('new-emp-birth').value = '1994-01-01';
+        document.getElementById('new-emp-ins-years').value = 1;
+        document.getElementById('new-emp-5pct').checked = false;
+        document.getElementById('new-emp-soc').value = 'مؤمن عليه';
+        document.getElementById('new-emp-health').value = 'تم التسليم للعامل';
       }
-
-      resetUserForm();
-      persistAll();
-      renderUsersTable();
+      previewEmpLeaveTier();
     }
 
-    function editSystemUser(id) {
-      const u = systemUsers.find(x => x.id === id);
-      if (!u) return;
-      document.getElementById('edit-user-id').value = u.id;
-      document.getElementById('user-form-title').innerText = `✏️ تعديل أذونات: ${u.displayName}`;
-      document.getElementById('btn-cancel-user-edit').classList.remove('hidden');
-      document.getElementById('btn-save-user').innerText = 'حفظ التعديلات على الصلاحيات ✔️';
-      document.getElementById('u-display-name').value = u.displayName;
-      document.getElementById('u-username').value = u.username;
-      document.getElementById('u-password').value = u.password;
-      document.getElementById('u-dept-scope').value = u.deptScope || '';
-      document.getElementById('perm-dashboard').checked = Boolean(u.perms.dashboard);
-      document.getElementById('perm-employees').checked = Boolean(u.perms.employees);
-      document.getElementById('perm-edit-emp').checked = Boolean(u.perms.editEmp);
-      document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
-      document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
-      document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
-      document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
-      document.getElementById('perm-users').checked = Boolean(u.perms.users);
-    }
-
-    function resetUserForm() {
-      document.getElementById('edit-user-id').value = '';
-      document.getElementById('user-form-title').innerText = '🔐 إضافة حساب مستخدم جديد';
-      document.getElementById('btn-cancel-user-edit').classList.add('hidden');
-      document.getElementById('btn-save-user').innerText = 'حفظ الحساب والصلاحيات ✔️';
-      document.getElementById('u-display-name').value = '';
-      document.getElementById('u-username').value = '';
-      document.getElementById('u-password').value = '';
-      document.getElementById('u-dept-scope').value = '';
-      document.getElementById('perm-dashboard').checked = true;
-      document.getElementById('perm-employees').checked = true;
-      document.getElementById('perm-edit-emp').checked = false;
-      document.getElementById('perm-salary').checked = false;
-      document.getElementById('perm-loans').checked = false;
-      document.getElementById('perm-leaves').checked = true;
-      document.getElementById('perm-custody').checked = false;
-      document.getElementById('perm-users').checked = false;
-    }
-
-    function deleteSystemUser(id) {
-      if (systemUsers.length <= 1) return;
-      systemUsers = systemUsers.filter(u => u.id !== id);
-      persistAll();
-      renderUsersTable();
-      showToast('تم حذف الحساب', '🗑️');
-    }
-
-    function renderUsersTable() {
-      document.getElementById('users-tbody').innerHTML = systemUsers.map(u => {
-        const labels = [];
-        if (u.perms.dashboard) labels.push('لوحة القيادة');
-        if (u.perms.employees) labels.push('الموظفون');
-        if (u.perms.editEmp) labels.push('تعديل الهيكل/الموظفين');
-        if (u.perms.salary) labels.push('الرواتب');
-        if (u.perms.loans) labels.push('السلف');
-        if (u.perms.leaves) labels.push('الإجازات');
-        if (u.perms.custody) labels.push('العُهد');
-        if (u.perms.users) labels.push('إدارة الصلاحيات');
-        return `
-          <tr>
-            <td class="p-3 font-bold">${u.displayName}</td>
-            <td class="p-3 font-mono font-bold text-emerald-800">${u.username} / ${u.password}</td>
-            <td class="p-3">${u.deptScope || 'كافة الإدارات'}</td>
-            <td class="p-3 text-[11px] text-slate-600">${labels.join(' • ')}</td>
-            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-              <button onclick="editSystemUser(${u.id})" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">تعديل الأذونات</button>
-              ${u.id !== 1 ? `<button onclick="deleteSystemUser(${u.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">حذف</button>` : ''}
-            </td>
-          </tr>`;
-      }).join('');
+    function closeAddEmpModal() {
+      const modal = document.getElementById('add-emp-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function previewEmpLeaveTier() {
@@ -1824,53 +1741,10 @@
         insuranceYears: document.getElementById('new-emp-ins-years').value,
         is5Percent: document.getElementById('new-emp-5pct').checked
       });
-      document.getElementById('modal-leave-tier-box').innerHTML = `
-        <span>شريحة الإجازات المحسوبة: <strong class="text-emerald-400">${pol.label}</strong></span>
-        <span>${pol.regular} اعتيادي + ${pol.casual} عارضة</span>
-      `;
-    }
-
-    function openAddEmpModal(empId = null) {
-      const m = document.getElementById('add-emp-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      if (empId) {
-        const e = employees.find(x => x.id === empId);
-        document.getElementById('emp-modal-title').innerText = `تعديل بيانات: ${e.name}`;
-        document.getElementById('edit-emp-id').value = e.id;
-        document.getElementById('new-emp-code').value = e.code;
-        document.getElementById('new-emp-name').value = e.name;
-        document.getElementById('new-emp-dept').value = e.dept;
-        onModalDeptChange(e.section);
-        document.getElementById('new-emp-title').value = e.title || '';
-        document.getElementById('new-emp-salary').value = e.salary || 6500;
-        document.getElementById('new-emp-hire').value = e.hireDate || '2024-01-01';
-        document.getElementById('new-emp-birth').value = e.birthDate || '1992-01-01';
-        document.getElementById('new-emp-ins-years').value = e.insuranceYears || 1;
-        document.getElementById('new-emp-5pct').checked = Boolean(e.is5Percent);
-        document.getElementById('new-emp-soc').value = e.socStatus || 'مؤمن عليه';
-        document.getElementById('new-emp-health').value = e.healthStatus || 'قيد الاستخراج';
-      } else {
-        document.getElementById('emp-modal-title').innerText = '➕ إضافة موظف جديد - شركة سكويا';
-        document.getElementById('edit-emp-id').value = '';
-        document.getElementById('new-emp-code').value = '';
-        document.getElementById('new-emp-name').value = '';
-        document.getElementById('new-emp-title').value = '';
-        document.getElementById('new-emp-salary').value = 6500;
-        document.getElementById('new-emp-hire').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('new-emp-birth').value = '1995-01-01';
-        document.getElementById('new-emp-ins-years').value = 0;
-        document.getElementById('new-emp-5pct').checked = false;
-        document.getElementById('new-emp-soc').value = 'قيد التأمين';
-        document.getElementById('new-emp-health').value = 'قيد الاستخراج';
+      const box = document.getElementById('modal-leave-tier-box');
+      if (box) {
+        box.innerHTML = `<span>شريحة الإجازات السنوية: <strong class="text-emerald-300">${pol.label}</strong></span><span>${pol.regular} اعتيادي + ${pol.casual} عارضة</span>`;
       }
-      previewEmpLeaveTier();
-    }
-
-    function closeAddEmpModal() {
-      const m = document.getElementById('add-emp-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
     }
 
     function saveNewEmployee() {
@@ -1888,8 +1762,8 @@
       const socStatus = document.getElementById('new-emp-soc').value;
       const healthStatus = document.getElementById('new-emp-health').value;
 
-      if (!code || !name) {
-        showToast('برجاء إدخال الكود واسم الموظف', '⚠️');
+      if (!code || !name || !title) {
+        showToast('برجاء إدخال الكود واسم الموظف والمسمى الوظيفي', '⚠️');
         return;
       }
 
@@ -1906,10 +1780,11 @@
           };
         }
       } else {
+        const newId = employees.length ? Math.max(...employees.map(x => x.id)) + 1 : 1;
         employees.unshift({
-          id: Date.now(), code, name, dept, section, title, salary,
-          hireDate, birthDate, insuranceYears, is5Percent,
-          socStatus, healthStatus, regularBalance: pol.regular, casualBalance: pol.casual
+          id: newId, code, name, dept, section, title, salary, hireDate, birthDate,
+          insuranceYears, is5Percent, socStatus, healthStatus,
+          regularBalance: pol.regular, casualBalance: pol.casual
         });
       }
 
@@ -1920,46 +1795,196 @@
     }
 
     function deleteEmployee(id) {
-      employees = employees.filter(e => e.id !== id);
+      employees = employees.filter(x => x.id !== id);
       persistAll();
       refreshAllViews();
-      showToast('تم حذف سجل الموظف', '🗑️');
+      showToast('تم حذف الموظف من السجل');
     }
 
     function handleImportEmployeesCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
-        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-        if (lines.length < 2) { showToast('الملف فارغ', '⚠️'); return; }
+      reader.onload = function(ev) {
+        const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
         let added = 0;
-        const defaultDept = Object.keys(ORG_STRUCTURE)[0];
-        const defaultSec = ORG_STRUCTURE[defaultDept][0];
+        lines.forEach((line, i) => {
+          if (i === 0 && (line.includes('الاسم') || line.includes('الكود'))) return;
+          const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 2 || !cols[1]) return;
+          const code = cols[0] || String(employees.length + 100 + i);
+          const name = cols[1];
+          const dept = cols[2] || Object.keys(ORG_STRUCTURE)[0];
+          const section = cols[3] || (ORG_STRUCTURE[dept] ? ORG_STRUCTURE[dept][0] : 'قسم عام');
+          const title = cols[4] || 'موظف';
+          const salary = Number(cols[5]) || 6000;
 
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
-          if (!cols[1] && !cols[0]) continue;
-          const code = cols[0] || String(100 + i);
-          const name = cols[1] || cols[0];
-          const dept = ORG_STRUCTURE[cols[2]] ? cols[2] : defaultDept;
-          const section = (ORG_STRUCTURE[dept] && ORG_STRUCTURE[dept].includes(cols[3])) ? cols[3] : (cols[3] || defaultSec);
-          const title = cols[4] || 'فني / موظف';
-          const salary = Number(cols[5]) || 6500;
-
+          if (!ORG_STRUCTURE[dept]) ORG_STRUCTURE[dept] = [];
           if (!ORG_STRUCTURE[dept].includes(section)) ORG_STRUCTURE[dept].push(section);
 
+          const newId = (employees.length ? Math.max(...employees.map(x => x.id)) : 0) + 1 + added;
           employees.push({
-            id: Date.now() + i, code, name, dept, section, title, salary,
-            hireDate: '2024-01-01', birthDate: '1992-01-01', insuranceYears: 2, is5Percent: false,
-            socStatus: 'مؤمن عليه', healthStatus: 'قيد الاستخراج', regularBalance: 14, casualBalance: 7
+            id: newId, code, name, dept, section, title, salary,
+            hireDate: '2025-01-01', birthDate: '1994-01-01', insuranceYears: 1,
+            is5Percent: false, socStatus: 'مؤمن عليه', healthStatus: 'تم التسليم للعامل',
+            regularBalance: 14, casualBalance: 7
           });
           added++;
-        }
+        });
         persistAll();
         populateOrgDropdowns();
         refreshAllViews();
-        showToast(`تم استيراد ${added} موظف من الشيت بنجاح`);
+        showToast(`تم استيراد ${added} موظف بنجاح من ملف الإكسيل`);
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    // SYSTEM USERS & PERMISSIONS MANAGEMENT
+    function saveSystemUser() {
+      const idVal = document.getElementById('edit-user-id').value;
+      const displayName = document.getElementById('u-display-name').value.trim();
+      const username = document.getElementById('u-username').value.trim();
+      const password = document.getElementById('u-password').value.trim();
+      const deptScope = document.getElementById('u-dept-scope').value;
+
+      if (!displayName || !username || !password) {
+        showToast('أدخل الاسم واسم المستخدم وكلمة المرور', '⚠️');
+        return;
+      }
+
+      const perms = {
+        dashboard: document.getElementById('perm-dashboard').checked,
+        employees: document.getElementById('perm-employees').checked,
+        editEmp: document.getElementById('perm-edit-emp').checked,
+        salary: document.getElementById('perm-salary').checked,
+        loans: document.getElementById('perm-loans').checked,
+        leaves: document.getElementById('perm-leaves').checked,
+        custody: document.getElementById('perm-custody').checked,
+        users: document.getElementById('perm-users').checked
+      };
+
+      if (idVal) {
+        const idx = systemUsers.findIndex(u => u.id === Number(idVal));
+        if (idx > -1) {
+          systemUsers[idx] = { ...systemUsers[idx], displayName, username, password, deptScope, perms };
+          if (currentUser && currentUser.id === Number(idVal)) currentUser = systemUsers[idx];
+        }
+      } else {
+        const newId = systemUsers.length ? Math.max(...systemUsers.map(u => u.id)) + 1 : 1;
+        systemUsers.push({ id: newId, displayName, username, password, deptScope, perms });
+      }
+
+      persistAll();
+      resetUserForm();
+      refreshAllViews();
+      showToast('تم حفظ بيانات وصلاحيات المستخدم بنجاح');
+    }
+
+    function editSystemUser(id) {
+      const u = systemUsers.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('user-form-title').innerText = `✏️ تعديل أذونات: ${u.displayName}`;
+      document.getElementById('btn-cancel-user-edit').classList.remove('hidden');
+      document.getElementById('edit-user-id').value = u.id;
+      document.getElementById('u-display-name').value = u.displayName;
+      document.getElementById('u-username').value = u.username;
+      document.getElementById('u-password').value = u.password;
+      document.getElementById('u-dept-scope').value = u.deptScope || '';
+      document.getElementById('perm-dashboard').checked = Boolean(u.perms.dashboard);
+      document.getElementById('perm-employees').checked = Boolean(u.perms.employees);
+      document.getElementById('perm-edit-emp').checked = Boolean(u.perms.editEmp);
+      document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
+      document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
+      document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
+      document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
+      document.getElementById('perm-users').checked = Boolean(u.perms.users);
+    }
+
+    function resetUserForm() {
+      document.getElementById('user-form-title').innerText = '🔐 إضافة حساب مستخدم جديد';
+      document.getElementById('btn-cancel-user-edit').classList.add('hidden');
+      document.getElementById('edit-user-id').value = '';
+      document.getElementById('u-display-name').value = '';
+      document.getElementById('u-username').value = '';
+      document.getElementById('u-password').value = '';
+      document.getElementById('u-dept-scope').value = '';
+    }
+
+    function deleteSystemUser(id) {
+      if (id === 1) { showToast('لا يمكن حذف حساب مدير النظام الرئيسي', '⚠️'); return; }
+      systemUsers = systemUsers.filter(u => u.id !== id);
+      persistAll();
+      renderUsersTable();
+      showToast('تم حذف حساب المستخدم');
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('users-tbody');
+      if (!tbody) return;
+      const permLabels = {
+        dashboard: 'الرئيسية', employees: 'الموظفون', editEmp: 'تعديل الهيكل/الموظفين',
+        salary: 'الرواتب والبصمة', loans: 'السلف', leaves: 'الإجازات', custody: 'العهد', users: 'الصلاحيات'
+      };
+      tbody.innerHTML = systemUsers.map(u => {
+        const activePerms = Object.entries(u.perms || {}).filter(([, v]) => v).map(([k]) => permLabels[k] || k).join(' • ');
+        return `
+          <tr>
+            <td class="p-3 font-extrabold text-slate-900">${u.displayName}</td>
+            <td class="p-3 font-mono text-xs">${u.username} / <span class="text-slate-400">${u.password}</span></td>
+            <td class="p-3 font-bold text-emerald-800">${u.deptScope || 'جميع الإدارات'}</td>
+            <td class="p-3 text-[11px] text-slate-600">${activePerms}</td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              <button onclick="editSystemUser(${u.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل الأذونات</button>
+              ${u.id !== 1 ? `<button onclick="deleteSystemUser(${u.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportFullBackupJSON() {
+      const backupPayload = {
+        app: 'SEQUOIA_HRIS',
+        exportedAt: new Date().toISOString(),
+        orgStructure: ORG_STRUCTURE,
+        employees,
+        leaves,
+        pettyLoans,
+        permLoans,
+        custodyItems,
+        systemUsers,
+        pinnedNote
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sequoia_hr_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('تم تحميل ملف النسخة الاحتياطية الكاملة بنجاح 💾');
+    }
+
+    function importFullBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.orgStructure && Object.keys(data.orgStructure).length) ORG_STRUCTURE = data.orgStructure;
+          if (Array.isArray(data.employees)) employees = data.employees;
+          if (Array.isArray(data.leaves)) leaves = data.leaves;
+          if (Array.isArray(data.pettyLoans)) pettyLoans = data.pettyLoans;
+          if (Array.isArray(data.permLoans)) permLoans = data.permLoans;
+          if (Array.isArray(data.custodyItems)) custodyItems = data.custodyItems;
+          if (Array.isArray(data.systemUsers) && data.systemUsers.length) systemUsers = data.systemUsers;
+          if (data.pinnedNote && data.pinnedNote.text) pinnedNote = data.pinnedNote;
+          persistAll();
+          populateOrgDropdowns();
+          refreshAllViews();
+          showToast(`تمت استعادة النسخة الاحتياطية (${employees.length} موظف) بنجاح ✔️`);
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح', '⚠️');
+        }
       };
       reader.readAsText(file, 'UTF-8');
       event.target.value = '';
