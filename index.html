@@ -114,7 +114,7 @@
             <span>👥</span> <span id="nav-emp-label">سجل الموظفين والهيكل</span>
           </button>
           <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>⏱️</span> <span>البصمة والرواتب (25-24)</span>
+            <span>⏱️</span> <span>البصمة والرواتب والمكافآت</span>
           </button>
           <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
             <span>🌴</span> <span>الإجازات ونماذج الطباعة</span>
@@ -186,7 +186,7 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="text-xs font-bold text-slate-500">طلبات الإجازات المعلقة</div>
             <div id="kpi-pending-leaves" class="text-2xl font-black text-amber-600 mt-1">0 طلب</div>
-            <div class="text-[11px] text-slate-500 font-bold mt-1">العمل: السبت إلى الأربعاء</div>
+            <div id="kpi-total-bonuses-kpi" class="text-[11px] text-emerald-700 font-bold mt-1">المكافآت والحوافز: 0 ج.م</div>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="text-xs font-bold text-slate-500">أقساط السُلف الشهرية</div>
@@ -210,7 +210,7 @@
                 <strong>🌴 شرائح الإجازات السنوية:</strong> 15 يوم (تعيين جديد &lt; سنة) • 21 يوم (عادي) • 30 يوم (فوق 50 سنة أو +10 سنوات تأمين) • 45 يوم (نسبة 5%).
               </div>
               <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                <strong>⏱️ الإضافي والغياب:</strong> الإضافي الموحد (1.5x) • الغياب بدون إذن تصاعدي (1.25 / 1.50 / 2.00 / 1.50) • الغياب بإذن (1.0x).
+                <strong>💰 قاعدة احتساب الأجور والبدلات:</strong> الراتب الشامل = (الأساسي + البدلات الثابتة). جميع حسابات <strong>الإضافي (1.5x) والمكافآت والحوافز والغيابات</strong> تُحسب على <strong>الراتب الأساسي فقط</strong>.
               </div>
             </div>
           </div>
@@ -248,7 +248,7 @@
 
           <div class="flex items-center justify-between text-xs text-slate-500 border-t pt-2">
             <span>المعروض حالياً: <strong id="filtered-emp-count" class="text-slate-900">0 موظف</strong></span>
-            <span>يتم حفظ أي تعديل تلقائياً في المتصفح</span>
+            <span>الراتب الشامل = الأساسي + البدلات الثابتة (انتقال، سكن، طبيعة عمل، أخرى)</span>
           </div>
         </div>
 
@@ -263,8 +263,9 @@
                   <th class="p-3">القسم</th>
                   <th class="p-3">المسمى الوظيفي</th>
                   <th class="p-3">التأمين الاجتماعي</th>
-                  <th class="p-3">التأمين الصحي</th>
                   <th class="p-3">الراتب الأساسي</th>
+                  <th class="p-3">إجمالي البدلات</th>
+                  <th class="p-3">الراتب الشامل</th>
                   <th class="p-3">شريحة ورصيد الإجازات</th>
                   <th class="p-3 text-center">إجراءات</th>
                 </tr>
@@ -275,12 +276,12 @@
         </div>
       </section>
 
-      <!-- TAB 3: ATTENDANCE & PAYROLL -->
+      <!-- TAB 3: ATTENDANCE, BONUSES & PAYROLL -->
       <section id="tab-attendance" class="hidden p-5 space-y-5">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-extrabold text-sm text-slate-900">📅 الدورة المالية للشهر (من يوم 25 إلى يوم 24)</h3>
-            <p class="text-xs text-slate-500">أيام العمل الرسمية: السبت إلى الأربعاء • العطلة الأسبوعية: الخميس والجمعة</p>
+            <p class="text-xs text-slate-500">أيام العمل الرسمية: السبت إلى الأربعاء • <strong>قاعدة الاحتساب: الإضافي والمكافآت والحوافز والغيابات تُحسب على الأساسي فقط</strong></p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <select id="cycle-select" onchange="updateCycleSummary()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-extrabold text-emerald-900">
@@ -292,28 +293,101 @@
           </div>
         </div>
 
+        <!-- BONUSES & INCENTIVES DURING MONTH -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">🏆 إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
+            <div>
+              <label class="block font-bold mb-1">اختر الموظف</label>
+              <select id="bonus-emp-select" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold mb-1">نوع الاستحقاق</label>
+                <select id="bonus-type" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+                  <option value="حافز إنتاج / تميز">حافز إنتاج / تميز</option>
+                  <option value="مكافأة تشجيعية">مكافأة تشجيعية</option>
+                  <option value="حافز انتظام">حافز انتظام</option>
+                  <option value="مكافأة خاصة">مكافأة خاصة</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">طريقة الاحتساب</label>
+                <select id="bonus-calc-mode" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+                  <option value="days">بعدَد أيام من الأساسي</option>
+                  <option value="percent">نسبة % من الأساسي</option>
+                  <option value="fixed">مبلغ مقطوع (ج.م)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label id="bonus-input-label" class="block font-bold mb-1">عدد الأيام (من الأساسي)</label>
+                <input type="number" id="bonus-input-val" value="2" min="0" step="0.25" oninput="calcBonusPreview()" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-extrabold text-emerald-900" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">القيمة المحسوبة (ج.م)</label>
+                <input type="text" id="bonus-computed-display" readonly class="w-full border border-slate-200 bg-slate-100 rounded-xl p-2.5 font-black text-emerald-800" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">البيان / سبب المكافأة أو الحافز</label>
+              <input type="text" id="bonus-notes" placeholder="مثال: تحقيق مستهدف صب الدفعة أو الانضباط الشهري" class="w-full border border-slate-300 rounded-xl p-2.5" />
+            </div>
+            <button onclick="addBonusRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
+              ➕ اعتماد وإضافة المكافأة / الحافز للشهر
+            </button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 class="font-extrabold text-sm text-slate-900">📋 سجل المكافآت والحوافز المعتمدة خلال الدورة المالية</h3>
+              <span class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="p-3">الموظف</th>
+                    <th class="p-3">الإدارة / القسم</th>
+                    <th class="p-3">النوع والمعادلة (على الأساسي)</th>
+                    <th class="p-3">البيان</th>
+                    <th class="p-3">القيمة المستحقة</th>
+                    <th class="p-3 text-center">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="bonuses-tbody" class="divide-y"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAYROLL CALCULATOR & EXPORT -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">🧮 حاسبة البصمة والإضافي والغياب (1.5x موحد)</h3>
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 class="font-extrabold text-sm text-slate-900">🧮 حاسبة البصمة والإضافي والغياب (على الأساسي فقط)</h3>
+              <span class="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-lg">اليوم = الأساسي ÷ 30 | الساعة = الأساسي ÷ 240</span>
+            </div>
             <div>
               <label class="block font-bold mb-1">اختر الموظف</label>
               <select id="att-emp-select" onchange="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block font-bold mb-1">إضافي نهاري (ساعات × 1.5)</label>
+                <label class="block font-bold mb-1">إضافي نهاري (ساعات × 1.5 على الأساسي)</label>
                 <input type="number" id="att-ot-day" value="8" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
               <div>
-                <label class="block font-bold mb-1">إضافي ليلي (ساعات × 1.5)</label>
+                <label class="block font-bold mb-1">إضافي ليلي (ساعات × 1.5 على الأساسي)</label>
                 <input type="number" id="att-ot-night" value="4" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
               <div>
-                <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (أيام تصاعدي)</label>
+                <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (تصاعدي من الأساسي)</label>
                 <input type="number" id="att-unexcused" value="0" min="0" step="1" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
               </div>
               <div>
-                <label class="block font-bold text-amber-700 mb-1">غياب بإذن (أيام × 1.0)</label>
+                <label class="block font-bold text-amber-700 mb-1">غياب بإذن (أيام × 1.0 من الأساسي)</label>
                 <input type="number" id="att-excused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-bold" />
               </div>
             </div>
@@ -322,10 +396,10 @@
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">📑 تصدير مسير الرواتب الشهري لقسم الحسابات</h3>
-            <p class="text-slate-600">يتم احتساب المسير عن الفترة من <strong>25 إلى 24</strong> شاملاً الراتب الأساسي وأقساط السلف المستحقة.</p>
+            <p class="text-slate-600">يتم احتساب المسير عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، المكافآت والحوافز المحسوبة على الأساسي، وأقساط السلف).</p>
             <div id="payroll-totals-box" class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2"></div>
             <button onclick="exportPayrollCSV()" class="w-full py-3 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
-              📥 تصدير شيت المرتبات للحسابات (Excel / CSV)
+              📥 تصدير شيت المرتبات والبدلات والمكافآت للحسابات (Excel / CSV)
             </button>
           </div>
         </div>
@@ -529,7 +603,7 @@
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked class="accent-emerald-600" /> الرئيسية والمؤشرات</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked class="accent-emerald-600" /> عرض سجل الموظفين</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" class="accent-emerald-600" /> إضافة وتعديل الموظفين والهيكل</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة والمكافآت</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" class="accent-emerald-600" /> إدارة السُلف والأقساط</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> إدارة الإجازات والطباعة</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" class="accent-emerald-600" /> إدارة العُهد ومهمات الوقاية</label>
@@ -598,9 +672,37 @@
           <input type="text" id="m-title" placeholder="مثال: فني تشغيل" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
         <div>
-          <label class="block font-bold mb-1">الراتب الأساسي الشهري (ج.م)</label>
-          <input type="number" id="m-salary" value="6500" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <label class="block font-bold text-emerald-900 mb-1">الراتب الأساسي الشهري (ج.م) *</label>
+          <input type="number" id="m-salary" value="6500" oninput="previewModalGrossSalary()" class="w-full border border-emerald-400 bg-emerald-50/30 rounded-xl p-2.5 font-extrabold" />
         </div>
+
+        <!-- ALLOWANCES SECTION PER LABOR LAW -->
+        <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-800">💼 بنود البدلات الثابتة (طبقاً لقانون العمل - تُضاف للراتب الشامل فقط)</span>
+            <span class="text-[11px] text-slate-500 font-bold">لا تدخل في حساب الإضافي أو الغياب</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">بدل انتقال / مواصلات</label>
+              <input type="number" id="m-allow-transport" value="0" min="0" oninput="previewModalGrossSalary()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">بدل سكن / إقامة</label>
+              <input type="number" id="m-allow-housing" value="0" min="0" oninput="previewModalGrossSalary()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">بدل طبيعة عمل / مخاطر</label>
+              <input type="number" id="m-allow-nature" value="0" min="0" oninput="previewModalGrossSalary()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">بدل وجبة / بدلات أخرى</label>
+              <input type="number" id="m-allow-other" value="0" min="0" oninput="previewModalGrossSalary()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold" />
+            </div>
+          </div>
+          <div id="m-gross-preview" class="bg-emerald-900 text-white px-3 py-2 rounded-lg flex flex-wrap items-center justify-between gap-2 font-extrabold text-xs"></div>
+        </div>
+
         <div>
           <label class="block font-bold mb-1">تاريخ التعيين *</label>
           <input type="date" id="m-hire" onchange="previewModalLeaveTier()" class="w-full border border-slate-300 rounded-xl p-2.5" />
@@ -697,6 +799,7 @@
       let lns = JSON.parse(localStorage.getItem('sq_loans_v1') || 'null');
       let cust = JSON.parse(localStorage.getItem('sq_cust_v1') || 'null');
       let usrs = JSON.parse(localStorage.getItem('sq_users_v1') || 'null');
+      let bons = JSON.parse(localStorage.getItem('sq_bonuses_v1') || 'null');
 
       // Auto-migrate from legacy keys if present
       if (!emps) {
@@ -711,6 +814,7 @@
       if (!lns) lns = [];
       if (!cust) cust = JSON.parse(localStorage.getItem('sequoia_hr_custody_v4') || '[]');
       if (!usrs || !usrs.length) usrs = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      if (!bons) bons = [];
 
       // Ensure org includes any departments/sections used by existing employees
       emps.forEach(e => {
@@ -720,7 +824,7 @@
         }
       });
 
-      return { org, emps, lvs, lns, cust, usrs };
+      return { org, emps, lvs, lns, cust, usrs, bons };
     }
 
     const loaded = loadInitialData();
@@ -730,6 +834,7 @@
     let loans = loaded.lns;
     let custodyList = loaded.cust;
     let systemUsers = loaded.usrs;
+    let monthlyBonuses = loaded.bons;
     let currentUser = null;
 
     function persistAll() {
@@ -739,6 +844,7 @@
       localStorage.setItem('sq_loans_v1', JSON.stringify(loans));
       localStorage.setItem('sq_cust_v1', JSON.stringify(custodyList));
       localStorage.setItem('sq_users_v1', JSON.stringify(systemUsers));
+      localStorage.setItem('sq_bonuses_v1', JSON.stringify(monthlyBonuses));
     }
 
     function showToast(msg, icon = '✔️') {
@@ -750,6 +856,29 @@
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
     }
 
+    // --- SALARY & ALLOWANCES HELPERS ---
+    function getEmpAllowancesTotal(e) {
+      if (!e) return 0;
+      return (Number(e.allowTransport) || 0) +
+             (Number(e.allowHousing) || 0) +
+             (Number(e.allowNature) || 0) +
+             (Number(e.allowOther) || 0);
+    }
+
+    function getEmpGrossSalary(e) {
+      if (!e) return 0;
+      return (Number(e.salary) || 0) + getEmpAllowancesTotal(e);
+    }
+
+    function getEmpAllowancesSummary(e) {
+      const parts = [];
+      if (Number(e.allowTransport) > 0) parts.push(`انتقال: ${Number(e.allowTransport).toLocaleString()}`);
+      if (Number(e.allowHousing) > 0) parts.push(`سكن: ${Number(e.allowHousing).toLocaleString()}`);
+      if (Number(e.allowNature) > 0) parts.push(`طبيعة عمل: ${Number(e.allowNature).toLocaleString()}`);
+      if (Number(e.allowOther) > 0) parts.push(`أخرى: ${Number(e.allowOther).toLocaleString()}`);
+      return parts.length ? parts.join(' • ') : 'بدون بدلات';
+    }
+
     // --- BACKUP & RESTORE ---
     function exportFullBackupJSON() {
       const payload = {
@@ -759,7 +888,8 @@
         leaves,
         loans,
         custodyList,
-        systemUsers
+        systemUsers,
+        monthlyBonuses
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -782,6 +912,7 @@
           if (Array.isArray(data.loans)) loans = data.loans;
           if (Array.isArray(data.custodyList)) custodyList = data.custodyList;
           if (Array.isArray(data.systemUsers) && data.systemUsers.length) systemUsers = data.systemUsers;
+          if (Array.isArray(data.monthlyBonuses)) monthlyBonuses = data.monthlyBonuses;
           persistAll();
           refreshAllViews();
           showToast('تمت استعادة جميع البيانات بنجاح', '📂');
@@ -849,7 +980,7 @@
       const titles = {
         dashboard: 'الرئيسية والمؤشرات العامة',
         employees: 'سجل الموظفين والهيكل التنظيمي',
-        attendance: 'البصمة وحاسبة الرواتب (25 إلى 24)',
+        attendance: 'البصمة والمكافآت وحاسبة الرواتب (25 إلى 24)',
         leaves: 'إدارة الإجازات والنماذج الرسمية',
         loans: 'السُلف المالية والأقساط الشهرية',
         custody: 'العُهد ومهمات الوقاية الشخصية',
@@ -1101,6 +1232,9 @@
             const ent = computeLeaveEntitlement(e);
             const ann = e.annualBalance !== undefined ? e.annualBalance : ent.regular;
             const cas = e.casualBalance !== undefined ? e.casualBalance : ent.casual;
+            const totalAllow = getEmpAllowancesTotal(e);
+            const grossSalary = getEmpGrossSalary(e);
+            const allowDetails = getEmpAllowancesSummary(e);
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-extrabold text-slate-700">${e.code}</td>
@@ -1109,8 +1243,11 @@
                 <td class="p-3 font-bold text-emerald-800">${e.section}</td>
                 <td class="p-3 text-slate-600">${e.title}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">${e.socStatus || 'مؤمن عليه'}</span></td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">${e.healthStatus || 'تم التسليم للعامل'}</span></td>
-                <td class="p-3 font-bold">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}</td>
+                <td class="p-3 font-bold text-slate-800">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}</td>
+                <td class="p-3">
+                  ${canSeeSalary ? `<div class="font-bold text-amber-800">${totalAllow.toLocaleString()} ج.م</div><div class="text-[10px] text-slate-500">${allowDetails}</div>` : '***'}
+                </td>
+                <td class="p-3 font-black text-emerald-900">${canSeeSalary ? grossSalary.toLocaleString() + ' ج.م' : '***'}</td>
                 <td class="p-3"><span class="font-bold text-slate-800">${ent.total} يوم</span> <span class="text-[11px] text-slate-500">(${ann} اعتيادي / ${cas} عارضة)</span></td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${canEdit ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
@@ -1118,7 +1255,24 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
+        : `<tr><td colspan="11" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
+    }
+
+    function previewModalGrossSalary() {
+      const basic = Number(document.getElementById('m-salary')?.value) || 0;
+      const tr = Number(document.getElementById('m-allow-transport')?.value) || 0;
+      const ho = Number(document.getElementById('m-allow-housing')?.value) || 0;
+      const na = Number(document.getElementById('m-allow-nature')?.value) || 0;
+      const ot = Number(document.getElementById('m-allow-other')?.value) || 0;
+      const totalAllow = tr + ho + na + ot;
+      const gross = basic + totalAllow;
+      const el = document.getElementById('m-gross-preview');
+      if (el) {
+        el.innerHTML = `
+          <span>الأساسي: ${basic.toLocaleString()} ج.م + البدلات: ${totalAllow.toLocaleString()} ج.م</span>
+          <span class="bg-emerald-500 text-slate-950 px-2.5 py-0.5 rounded-md font-black">إجمالي الراتب الشامل: ${gross.toLocaleString()} ج.م</span>
+        `;
+      }
     }
 
     function previewModalLeaveTier() {
@@ -1144,6 +1298,10 @@
         onModalDeptChange(e.section);
         document.getElementById('m-title').value = e.title;
         document.getElementById('m-salary').value = e.salary;
+        document.getElementById('m-allow-transport').value = e.allowTransport || 0;
+        document.getElementById('m-allow-housing').value = e.allowHousing || 0;
+        document.getElementById('m-allow-nature').value = e.allowNature || 0;
+        document.getElementById('m-allow-other').value = e.allowOther || 0;
         document.getElementById('m-hire').value = e.hireDate || '2025-01-01';
         document.getElementById('m-birth').value = e.birthDate || '1993-01-01';
         document.getElementById('m-ins-years').value = e.insuranceYears || 1;
@@ -1157,11 +1315,16 @@
         document.getElementById('m-name').value = '';
         document.getElementById('m-title').value = '';
         document.getElementById('m-salary').value = 6500;
+        document.getElementById('m-allow-transport').value = 0;
+        document.getElementById('m-allow-housing').value = 0;
+        document.getElementById('m-allow-nature').value = 0;
+        document.getElementById('m-allow-other').value = 0;
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
         document.getElementById('m-birth').value = '1994-01-01';
         document.getElementById('m-ins-years').value = 1;
         document.getElementById('m-is5pct').checked = false;
       }
+      previewModalGrossSalary();
       previewModalLeaveTier();
     }
 
@@ -1177,6 +1340,10 @@
       const section = document.getElementById('m-section').value;
       const title = document.getElementById('m-title').value.trim();
       const salary = Number(document.getElementById('m-salary').value) || 0;
+      const allowTransport = Number(document.getElementById('m-allow-transport').value) || 0;
+      const allowHousing = Number(document.getElementById('m-allow-housing').value) || 0;
+      const allowNature = Number(document.getElementById('m-allow-nature').value) || 0;
+      const allowOther = Number(document.getElementById('m-allow-other').value) || 0;
       const hireDate = document.getElementById('m-hire').value;
       const birthDate = document.getElementById('m-birth').value;
       const insuranceYears = Number(document.getElementById('m-ins-years').value) || 0;
@@ -1196,16 +1363,18 @@
         if (idx > -1) {
           employees[idx] = {
             ...employees[idx],
-            code, name, dept, section, title, salary, hireDate, birthDate,
-            insuranceYears, is5Percent, socStatus, healthStatus,
+            code, name, dept, section, title, salary,
+            allowTransport, allowHousing, allowNature, allowOther,
+            hireDate, birthDate, insuranceYears, is5Percent, socStatus, healthStatus,
             annualBalance: ent.regular, casualBalance: ent.casual
           };
         }
       } else {
         const newId = employees.length ? Math.max(...employees.map(x => Number(x.id) || 0)) + 1 : 1;
         employees.unshift({
-          id: newId, code, name, dept, section, title, salary, hireDate, birthDate,
-          insuranceYears, is5Percent, socStatus, healthStatus,
+          id: newId, code, name, dept, section, title, salary,
+          allowTransport, allowHousing, allowNature, allowOther,
+          hireDate, birthDate, insuranceYears, is5Percent, socStatus, healthStatus,
           annualBalance: ent.regular, casualBalance: ent.casual
         });
       }
@@ -1213,7 +1382,7 @@
       persistAll();
       closeEmpModal();
       refreshAllViews();
-      showToast('تم حفظ بيانات الموظف بنجاح');
+      showToast('تم حفظ بيانات الموظف والبدلات بنجاح');
     }
 
     function deleteEmployee(id) {
@@ -1224,8 +1393,12 @@
     }
 
     function exportEmployeesCSV() {
-      const headers = ['الكود', 'الاسم', 'الإدارة', 'القسم', 'المسمى الوظيفي', 'التأمين الاجتماعي', 'التأمين الصحي', 'الراتب الأساسي', 'الاعتيادي', 'العارضة'];
-      const rows = getScopedEmployees().map(e => [e.code, e.name, e.dept, e.section, e.title, e.socStatus, e.healthStatus, e.salary, e.annualBalance ?? 14, e.casualBalance ?? 7]);
+      const headers = ['الكود', 'الاسم', 'الإدارة', 'القسم', 'المسمى الوظيفي', 'التأمين الاجتماعي', 'التأمين الصحي', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'الاعتيادي', 'العارضة'];
+      const rows = getScopedEmployees().map(e => [
+        e.code, e.name, e.dept, e.section, e.title, e.socStatus, e.healthStatus,
+        e.salary, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0,
+        getEmpAllowancesTotal(e), getEmpGrossSalary(e), e.annualBalance ?? 14, e.casualBalance ?? 7
+      ]);
       downloadCSVFile('sequoia_employees.csv', [headers, ...rows]);
     }
 
@@ -1253,8 +1426,12 @@
               socStatus: cols[5] || 'مؤمن عليه',
               healthStatus: cols[6] || 'تم التسليم للعامل',
               salary: Number(cols[7]) || 6500,
-              annualBalance: Number(cols[8]) || 14,
-              casualBalance: Number(cols[9]) || 7
+              allowTransport: Number(cols[8]) || 0,
+              allowHousing: Number(cols[9]) || 0,
+              allowNature: Number(cols[10]) || 0,
+              allowOther: Number(cols[11]) || 0,
+              annualBalance: Number(cols[14]) || 14,
+              casualBalance: Number(cols[15]) || 7
             });
             added++;
           }
@@ -1276,6 +1453,105 @@
       a.click();
     }
 
+    // --- BONUSES & INCENTIVES (CALCULATED STRICTLY ON BASIC SALARY) ---
+    function calcBonusPreview() {
+      const scoped = getScopedEmployees();
+      const empId = Number(document.getElementById('bonus-emp-select')?.value);
+      const e = scoped.find(x => x.id === empId) || scoped[0];
+      const mode = document.getElementById('bonus-calc-mode')?.value || 'days';
+      const val = Number(document.getElementById('bonus-input-val')?.value) || 0;
+      const lbl = document.getElementById('bonus-input-label');
+      const out = document.getElementById('bonus-computed-display');
+      if (!lbl || !out) return;
+
+      if (mode === 'days') lbl.innerText = 'عدد الأيام (من الأساسي)';
+      else if (mode === 'percent') lbl.innerText = 'النسبة % (من الأساسي)';
+      else lbl.innerText = 'المبلغ المقطوع (ج.م)';
+
+      if (!e) { out.value = '0 ج.م'; return 0; }
+      const basic = Number(e.salary) || 0;
+      let amount = 0;
+      if (mode === 'days') amount = Math.round((basic / 30) * val);
+      else if (mode === 'percent') amount = Math.round((basic * val) / 100);
+      else amount = Math.round(val);
+
+      out.value = `${amount.toLocaleString()} ج.م (الأساسي: ${basic.toLocaleString()})`;
+      return amount;
+    }
+
+    function addBonusRecord() {
+      const empId = Number(document.getElementById('bonus-emp-select').value);
+      const e = employees.find(x => x.id === empId);
+      if (!e) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
+      const cycle = document.getElementById('cycle-select').value;
+      const bonusType = document.getElementById('bonus-type').value;
+      const mode = document.getElementById('bonus-calc-mode').value;
+      const inputVal = Number(document.getElementById('bonus-input-val').value) || 0;
+      const notes = document.getElementById('bonus-notes').value.trim() || bonusType;
+      const amount = calcBonusPreview();
+
+      if (amount <= 0) { showToast('أدخل قيمة صحيحة للمكافأة أو الحافز', '⚠️'); return; }
+
+      const formulaLabel = mode === 'days'
+        ? `${inputVal} يوم من الأساسي (${Number(e.salary).toLocaleString()})`
+        : (mode === 'percent' ? `${inputVal}% من الأساسي (${Number(e.salary).toLocaleString()})` : 'مبلغ مقطوع');
+
+      monthlyBonuses.unshift({
+        id: Date.now(),
+        cycle,
+        empId: e.id,
+        empName: e.name,
+        dept: e.dept,
+        section: e.section,
+        bonusType,
+        formulaLabel,
+        notes,
+        amount
+      });
+      document.getElementById('bonus-notes').value = '';
+      persistAll();
+      refreshAllViews();
+      showToast('تمت إضافة المكافأة / الحافز للشهر بنجاح', '🏆');
+    }
+
+    function deleteBonusRecord(id) {
+      monthlyBonuses = monthlyBonuses.filter(b => b.id !== id);
+      persistAll();
+      refreshAllViews();
+      showToast('تم حذف بند المكافأة');
+    }
+
+    function getEmployeeCycleBonuses(empId, cycleVal) {
+      return monthlyBonuses
+        .filter(b => b.empId === empId && (!b.cycle || b.cycle === cycleVal))
+        .reduce((s, b) => s + Number(b.amount || 0), 0);
+    }
+
+    function renderBonusesTable() {
+      const tbody = document.getElementById('bonuses-tbody');
+      if (!tbody) return;
+      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
+      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
+      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+      const list = monthlyBonuses.filter(b => {
+        if (b.cycle && b.cycle !== cycleVal) return false;
+        if (scopeDept && b.dept !== scopeDept) return false;
+        if (scopeSec && b.section !== scopeSec) return false;
+        return true;
+      });
+      tbody.innerHTML = list.length
+        ? list.map(b => `
+          <tr>
+            <td class="p-3 font-bold">${b.empName}</td>
+            <td class="p-3">${b.dept} - ${b.section}</td>
+            <td class="p-3"><span class="font-bold text-emerald-800">${b.bonusType}</span><div class="text-[10px] text-slate-500">${b.formulaLabel}</div></td>
+            <td class="p-3">${b.notes}</td>
+            <td class="p-3 font-extrabold text-emerald-700">+ ${Number(b.amount).toLocaleString()} ج.م</td>
+            <td class="p-3 text-center"><button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button></td>
+          </tr>`).join('')
+        : `<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد مكافآت أو حوافز مسجلة في هذه الدورة المالية بعد</td></tr>`;
+    }
+
     // --- ATTENDANCE & PAYROLL ---
     function updateCycleSummary() {
       const val = document.getElementById('cycle-select').value;
@@ -1290,11 +1566,13 @@
         <span class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-bold">أيام عمل: ${info.workingDays}</span>
         <span class="px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold">عطلة: ${info.weekendDays}</span>
       `;
+      renderBonusesTable();
       calcPayrollPreview();
     }
 
     function calcPayrollPreview() {
       const scoped = getScopedEmployees();
+      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
       const empId = Number(document.getElementById('att-emp-select').value);
       const e = scoped.find(x => x.id === empId) || scoped[0];
       const otDay = Number(document.getElementById('att-ot-day').value) || 0;
@@ -1305,42 +1583,65 @@
       if (!e) {
         document.getElementById('payroll-preview-box').innerHTML = '<div class="text-slate-400">أضف موظفين أولاً لعرض الحاسبة</div>';
       } else {
-        const dayRate = (Number(e.salary) || 0) / 30;
-        const hourRate = (Number(e.salary) || 0) / 240;
+        // STRICT RULE: Overtime, bonuses, and absences are calculated ONLY on Basic Salary (e.salary), NOT on Gross Salary
+        const basic = Number(e.salary) || 0;
+        const allowances = getEmpAllowancesTotal(e);
+        const gross = basic + allowances;
+        const dayRate = basic / 30;
+        const hourRate = basic / 240;
+
         const otVal = (otDay + otNight) * hourRate * 1.5;
         const unexcDays = calculateUnexcusedDeductionDays(unexcused);
         const unexcVal = unexcDays * dayRate;
         const excVal = excused * dayRate;
+        const empBonuses = getEmployeeCycleBonuses(e.id, cycleVal);
         const empLoan = loans.filter(l => l.empId === e.id).reduce((s, l) => s + Number(l.installment || 0), 0);
-        const net = Math.max(0, Math.round(Number(e.salary) + otVal - unexcVal - excVal - empLoan));
+        const net = Math.max(0, Math.round(basic + allowances + otVal + empBonuses - unexcVal - excVal - empLoan));
 
         document.getElementById('payroll-preview-box').innerHTML = `
           <div class="flex justify-between"><span>الموظف:</span><strong>${e.name}</strong></div>
-          <div class="flex justify-between"><span>الراتب الأساسي:</span><span>${Number(e.salary).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-emerald-400"><span>الإضافي (${otDay + otNight} ساعة × 1.5x):</span><span>+ ${Math.round(otVal).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${unexcused} يوم = ${unexcDays}):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-amber-300"><span>غياب بإذن (${excused} يوم):</span><span>- ${Math.round(excVal).toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between"><span>الراتب الأساسي (أساس الحساب):</span><strong>${basic.toLocaleString()} ج.م</strong></div>
+          <div class="flex justify-between text-sky-300"><span>إجمالي البدلات الثابتة (${getEmpAllowancesSummary(e)}):</span><span>+ ${allowances.toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-slate-300 border-b border-slate-700 pb-1"><span>الراتب الشامل (الأساسي + البدلات):</span><strong>${gross.toLocaleString()} ج.م</strong></div>
+          <div class="flex justify-between text-emerald-400"><span>الإضافي (${otDay + otNight} ساعة × 1.5x من الأساسي):</span><span>+ ${Math.round(otVal).toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز المعتمدة خلال الشهر:</span><span>+ ${empBonuses.toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${unexcused} يوم = ${unexcDays} من الأساسي):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-amber-300"><span>غياب بإذن (${excused} يوم من الأساسي):</span><span>- ${Math.round(excVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-amber-400"><span>قسط السُلفة الشهري:</span><span>- ${empLoan.toLocaleString()} ج.م</span></div>
-          <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-extrabold text-emerald-300"><span>صافي المستحق:</span><span>${net.toLocaleString()} ج.م</span></div>
+          <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-extrabold text-emerald-300"><span>صافي المستحق النهائي:</span><span>${net.toLocaleString()} ج.م</span></div>
         `;
       }
 
       const totalBasic = scoped.reduce((s, x) => s + Number(x.salary || 0), 0);
+      const totalAllowances = scoped.reduce((s, x) => s + getEmpAllowancesTotal(x), 0);
+      const totalGross = totalBasic + totalAllowances;
+      const totalBonuses = scoped.reduce((s, x) => s + getEmployeeCycleBonuses(x.id, cycleVal), 0);
       const totalInst = loans.reduce((s, x) => s + Number(x.installment || 0), 0);
       document.getElementById('payroll-totals-box').innerHTML = `
         <div class="flex justify-between"><span>عدد الموظفين:</span><strong>${scoped.length} موظف</strong></div>
         <div class="flex justify-between"><span>إجمالي الرواتب الأساسية:</span><strong>${totalBasic.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between"><span>إجمالي أقساط السلف الشهرية:</span><strong class="text-rose-700">${totalInst.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between"><span>إجمالي البدلات الثابتة:</span><strong>${totalAllowances.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-emerald-900"><span>إجمالي الرواتب الشاملة:</span><strong>${totalGross.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-emerald-700"><span>إجمالي المكافآت والحوافز للدورة:</span><strong>+ ${totalBonuses.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between"><span>إجمالي أقساط السلف الشهرية:</span><strong class="text-rose-700">- ${totalInst.toLocaleString()} ج.م</strong></div>
       `;
     }
 
     function exportPayrollCSV() {
-      const headers = ['الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'الراتب الأساسي', 'قسط السلفة الشهري', 'صافي الأساسي'];
+      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
+      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'المكافآت والحوافز', 'قسط السلفة الشهري', 'صافي المستحق المبدئي'];
       const rows = getScopedEmployees().map(e => {
+        const allowTotal = getEmpAllowancesTotal(e);
+        const gross = getEmpGrossSalary(e);
+        const bon = getEmployeeCycleBonuses(e.id, cycleVal);
         const inst = loans.filter(l => l.empId === e.id).reduce((s, l) => s + Number(l.installment || 0), 0);
-        return [e.code, e.name, e.dept, e.section, e.salary, inst, Math.max(0, Number(e.salary) - inst)];
+        return [
+          cycleVal, e.code, e.name, e.dept, e.section,
+          e.salary, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0,
+          allowTotal, gross, bon, inst, Math.max(0, gross + bon - inst)
+        ];
       });
-      downloadCSVFile('sequoia_payroll.csv', [headers, ...rows]);
+      downloadCSVFile(`sequoia_payroll_${cycleVal}.csv`, [headers, ...rows]);
     }
 
     // --- LEAVES ---
@@ -1648,11 +1949,12 @@
       const opts = scoped.length
         ? scoped.map(e => `<option value="${e.id}">[${e.code}] ${e.name} - ${e.section}</option>`).join('')
         : `<option value="">-- لا يوجد موظفون ضمن نطاق صلاحيتك --</option>`;
-      ['att-emp-select', 'leave-emp-select', 'loan-emp-select', 'cust-emp-select'].forEach(id => {
+      ['att-emp-select', 'bonus-emp-select', 'leave-emp-select', 'loan-emp-select', 'cust-emp-select'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
       updateLeaveEmpHint();
+      calcBonusPreview();
     }
 
     function renderDashboard() {
@@ -1668,6 +1970,9 @@
 
       const pendingLvs = leaves.filter(l => l.status !== 'معتمدة').length;
       document.getElementById('kpi-pending-leaves').innerText = `${pendingLvs} طلب`;
+      const totalBonusesAll = monthlyBonuses.reduce((s, b) => s + Number(b.amount || 0), 0);
+      const bonusKpiEl = document.getElementById('kpi-total-bonuses-kpi');
+      if (bonusKpiEl) bonusKpiEl.innerText = `المكافآت والحوافز: ${totalBonusesAll.toLocaleString()} ج.م`;
 
       const totalInst = loans.reduce((s, l) => s + Number(l.installment || 0), 0);
       document.getElementById('kpi-monthly-loans').innerText = `${totalInst.toLocaleString()} ج.م`;
