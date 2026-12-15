@@ -718,9 +718,12 @@
               </div>
             </div>
             <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border">
-              <div class="flex items-center justify-between mb-1">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                 <span class="font-extrabold text-slate-800">الأذونات والتبويبات المسموحة:</span>
-                <button type="button" onclick="applyManagerPresetPerms()" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">⚡ صلاحيات مدير إدارة/قسم</button>
+                <div class="flex gap-1">
+                  <button type="button" onclick="applyEmployeePresetPerms()" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-[10px]">👤 صلاحيات موظف (رفع طلب فقط)</button>
+                  <button type="button" onclick="applyManagerPresetPerms()" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">⚡ صلاحيات مدير إدارة/قسم</button>
+                </div>
               </div>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked class="accent-emerald-600" /> الرئيسية والمؤشرات</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked class="accent-emerald-600" /> عرض سجل الموظفين</label>
@@ -1139,15 +1142,28 @@
       if (!currentUser) return false;
       if (currentUser.id === 1) return true;
       const p = currentUser.perms || {};
-      // Any user explicitly granted Manager Approval, or any scoped department/section supervisor with leaves access
-      return Boolean(p.approveMgr || ((currentUser.deptScope || currentUser.secScope) && p.leaves));
+      return Boolean(p.approveMgr);
     }
 
     function canCurrentUserFinalApproveLeave() {
       if (!currentUser) return false;
       if (currentUser.id === 1) return true;
       const p = currentUser.perms || {};
-      return Boolean(p.approveHr || p.editEmp || p.users);
+      return Boolean(p.approveHr);
+    }
+
+    function applyEmployeePresetPerms() {
+      document.getElementById('perm-dashboard').checked = false;
+      document.getElementById('perm-employees').checked = false;
+      document.getElementById('perm-edit-emp').checked = false;
+      document.getElementById('perm-salary').checked = false;
+      document.getElementById('perm-loans').checked = false;
+      document.getElementById('perm-leaves').checked = true;
+      document.getElementById('perm-approve-mgr').checked = false;
+      document.getElementById('perm-approve-hr').checked = false;
+      document.getElementById('perm-custody').checked = false;
+      document.getElementById('perm-users').checked = false;
+      showToast('تم ضبط صلاحيات الموظف (يقدم طلب الإجازة فقط وينتظر موافقة مديره ثم HR)', '👤');
     }
 
     function applyManagerPresetPerms() {
@@ -2320,6 +2336,10 @@
         notes,
         submittedBy: currentUser ? currentUser.displayName : e.name,
         submittedAt: new Date().toLocaleDateString('ar-EG'),
+        managerApprovedBy: '',
+        managerApprovedAt: '',
+        hrApprovedBy: '',
+        hrApprovedAt: '',
         status: 'بانتظار موافقة المدير المباشر'
       });
       persistAll();
@@ -2369,43 +2389,6 @@
       persistAll();
       refreshAllViews();
       showToast('تم الاعتماد النهائي من HR بعد موافقة الموظف والمدير وخصم الرصيد', '✅');
-    }
-
-    function managerApproveLeave(id) {
-      const l = leaves.find(x => x.id === id);
-      if (!l) return;
-      l.status = 'موافقة المدير المباشر - بانتظار HR';
-      l.managerApprovedBy = currentUser ? currentUser.displayName : 'المدير المباشر';
-      persistAll();
-      refreshAllViews();
-      showToast('تمت موافقة المدير المباشر ورُفع الطلب لاعتماد الموارد البشرية (HR)', '👍');
-    }
-
-    function approveLeaveRequest(id) {
-      if (!canCurrentUserFinalApproveLeave()) {
-        showToast('الاعتماد النهائي وخصم الرصيد من صلاحية الموارد البشرية (HR) فقط', '🔒');
-        return;
-      }
-      const l = leaves.find(x => x.id === id);
-      if (!l || isLeaveFinalApproved(l.status)) return;
-      const e = employees.find(x => x.id === l.empId);
-      if (!e) { showToast('لم يتم العثور على ملف الموظف', '⚠️'); return; }
-
-      if (l.type === 'سنوية' || l.type === 'عارضة') {
-        const avail = getAvailableLeaveBalance(e, l.type);
-        if (Number(l.days) > avail) {
-          showToast(`مرفوض: رصيد الموظف المسموح (${avail} يوم ${l.type}) لا يكفي لاعتماد (${l.days} يوم)`, '⚠️');
-          return;
-        }
-        if (l.type === 'سنوية') e.annualBalance = Math.max(0, avail - Number(l.days));
-        if (l.type === 'عارضة') e.casualBalance = Math.max(0, avail - Number(l.days));
-      }
-
-      l.status = 'معتمدة نهائياً (HR)';
-      l.hrApprovedBy = currentUser ? currentUser.displayName : 'HR';
-      persistAll();
-      refreshAllViews();
-      showToast('تم الاعتماد النهائي للإجازة وخصم الأيام من رصيد الموظف', '✔️');
     }
 
     function editLeaveRequest(id) {
@@ -2536,7 +2519,7 @@
         ? scopedLeaves.map(l => {
           const isFinal = isLeaveFinalApproved(l.status);
           const isCancelled = l.status.startsWith('ملغاة');
-          const isMgrDone = l.status.includes('موافقة المدير المباشر') || Boolean(l.managerApprovedBy);
+          const isMgrDone = l.status === 'موافقة المدير المباشر - بانتظار HR' || Boolean(l.managerApprovedBy);
 
           const step1 = `<div class="text-[11px] text-slate-700">1️⃣ <strong>الموظف:</strong> ${l.empName} <span class="text-slate-400">(${l.submittedAt || 'مرفوع'})</span></div>`;
           const step2 = isMgrDone
@@ -2837,8 +2820,8 @@
       document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
       document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
       document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
-      document.getElementById('perm-approve-mgr').checked = Boolean(u.perms.approveMgr || u.deptScope);
-      document.getElementById('perm-approve-hr').checked = Boolean(u.perms.approveHr || u.perms.editEmp);
+      document.getElementById('perm-approve-mgr').checked = Boolean(u.perms.approveMgr);
+      document.getElementById('perm-approve-hr').checked = Boolean(u.perms.approveHr);
       document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
       document.getElementById('perm-users').checked = Boolean(u.perms.users);
     }
