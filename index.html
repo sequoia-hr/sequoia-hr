@@ -532,24 +532,35 @@
       <section id="tab-loans" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">💸 تسجيل سُلفة مالية وقسط شهري</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">💸 تسجيل سُلفة مالية (شهرية أو مقسطة)</h3>
             <div>
               <label class="block font-bold mb-1">الموظف</label>
               <select id="loan-emp-select" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
             </div>
+            <div>
+              <label class="block font-bold mb-1">نوع السُلفة وطريقة الخصم *</label>
+              <select id="loan-kind" onchange="onLoanKindChange()" class="w-full border border-emerald-400 bg-emerald-50/40 rounded-xl p-2.5 font-extrabold text-emerald-950">
+                <option value="monthly">سُلفة شهرية (تُخصم بالكامل في تسوية آخر الشهر المالي)</option>
+                <option value="installment">سُلفة دائمة / مقسطة (تُخصم على أقساط شهرية ثابتة)</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block font-bold mb-1">إجمالي السُلفة (ج.م)</label>
-                <input type="number" id="loan-amount" value="2000" min="0" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+                <label id="loan-amount-label" class="block font-bold mb-1">قيمة السُلفة (ج.م)</label>
+                <input type="number" id="loan-amount" value="500" min="0" oninput="onLoanAmountInput()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
-              <div>
+              <div id="loan-inst-wrapper" class="hidden">
                 <label class="block font-bold mb-1">القسط الشهري (ج.م)</label>
                 <input type="number" id="loan-inst" value="500" min="0" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+              </div>
+              <div id="loan-date-wrapper">
+                <label class="block font-bold mb-1">تاريخ الصرف</label>
+                <input type="date" id="loan-date" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
             </div>
             <div>
               <label class="block font-bold mb-1">بيان السُلفة</label>
-              <input type="text" id="loan-desc" placeholder="مثال: سلفة طارئة تقسيط 4 أشهر" class="w-full border border-slate-300 rounded-xl p-2.5" />
+              <input type="text" id="loan-desc" placeholder="مثال: سلفة أسبوعية / سلفة زواج" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
             <button onclick="addLoanRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
               تسجيل السُلفة ✔️
@@ -557,16 +568,22 @@
           </div>
 
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">سجل السُلف والأقساط الجارية</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <h3 class="font-extrabold text-sm text-slate-900">سجل السُلف الشهرية والمقسطة الجارية</h3>
+              <button onclick="settleAllMonthlyLoans()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition">
+                🧾 تسوية وإغلاق السُلف الشهرية (بعد صرف المرتبات)
+              </button>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-right text-xs">
                 <thead class="bg-slate-100 text-slate-700">
                   <tr>
                     <th class="p-3">الموظف</th>
                     <th class="p-3">الإدارة / القسم</th>
+                    <th class="p-3">نوع السُلفة والتاريخ</th>
                     <th class="p-3">البيان</th>
                     <th class="p-3">إجمالي المبلغ</th>
-                    <th class="p-3">القسط الشهري</th>
+                    <th class="p-3">المخصوم هذا الشهر</th>
                     <th class="p-3 text-center">إجراء</th>
                   </tr>
                 </thead>
@@ -1871,7 +1888,8 @@
         const unexcVal = unexcDays * dayRate;
         const excVal = totalExcused * dayRate;
         const empBonuses = getEmployeeCycleBonuses(e.id, cycleVal);
-        const empLoan = loans.filter(l => l.empId === e.id).reduce((s, l) => s + Number(l.installment || 0), 0);
+        const empLoanStats = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
+        const empLoan = empLoanStats.totalDeduction;
         const net = Math.max(0, Math.round(basic + allowances + otVal + empBonuses - unexcVal - excVal - empLoan));
 
         document.getElementById('payroll-preview-box').innerHTML = `
@@ -1883,7 +1901,8 @@
           <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز المعتمدة خلال الشهر:</span><span>+ ${empBonuses.toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${totalUnexcused} يوم = ${unexcDays} يوم خصم من الأساسي):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-amber-300"><span>غياب بإذن (${totalExcused} يوم من الأساسي):</span><span>- ${Math.round(excVal).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-amber-400"><span>قسط السُلفة الشهري:</span><span>- ${empLoan.toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-amber-400"><span>السُلف الشهرية (تُخصم بالكامل آخر الشهر):</span><span>- ${empLoanStats.monthlyTotal.toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-amber-300"><span>أقساط السُلف الدائمة المقسطة:</span><span>- ${empLoanStats.installmentTotal.toLocaleString()} ج.م</span></div>
           <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-extrabold text-emerald-300"><span>صافي المستحق النهائي:</span><span>${net.toLocaleString()} ج.م</span></div>
         `;
       }
@@ -1901,7 +1920,8 @@
         const dRate = Number(x.salary || 0) / 30;
         return s + Math.round((st.unexcusedEffectiveDays + st.excused) * dRate);
       }, 0);
-      const totalInst = loans.reduce((s, x) => s + Number(x.installment || 0), 0);
+      const totalMonthlyLoansAll = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).monthlyTotal, 0);
+      const totalInstLoansAll = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).installmentTotal, 0);
       document.getElementById('payroll-totals-box').innerHTML = `
         <div class="flex justify-between"><span>عدد الموظفين:</span><strong>${scoped.length} موظف</strong></div>
         <div class="flex justify-between"><span>إجمالي الرواتب الأساسية:</span><strong>${totalBasic.toLocaleString()} ج.م</strong></div>
@@ -1910,13 +1930,14 @@
         <div class="flex justify-between text-emerald-700"><span>إجمالي الساعات الإضافية المحفوظة (1.5x):</span><strong>+ ${totalSavedOtValue.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between text-emerald-700"><span>إجمالي المكافآت والحوافز للدورة:</span><strong>+ ${totalBonuses.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between text-rose-700"><span>إجمالي خصومات الغياب المحفوظة:</span><strong>- ${totalSavedAbsValue.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between"><span>إجمالي أقساط السلف الشهرية:</span><strong class="text-rose-700">- ${totalInst.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-amber-800"><span>إجمالي السُلف الشهرية (تُخصم بالكامل آخر الشهر):</span><strong>- ${totalMonthlyLoansAll.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between"><span>إجمالي أقساط السلف الدائمة المقسطة:</span><strong class="text-rose-700">- ${totalInstLoansAll.toLocaleString()} ج.م</strong></div>
       `;
     }
 
     function exportPayrollCSV() {
       const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
-      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'إجمالي ساعات الإضافي', 'قيمة الإضافي (1.5x)', 'المكافآت والحوافز', 'أيام الغياب المحفوظة', 'قيمة خصم الغياب', 'قسط السلفة الشهري', 'صافي المستحق النهائي'];
+      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'إجمالي ساعات الإضافي', 'قيمة الإضافي (1.5x)', 'المكافآت والحوافز', 'أيام الغياب المحفوظة', 'قيمة خصم الغياب', 'السُلف الشهرية (تسوية آخر الشهر)', 'أقساط السُلف المقسطة', 'إجمالي السُلف المخصومة', 'صافي المستحق النهائي'];
       const rows = getScopedEmployees().map(e => {
         const basic = Number(e.salary || 0);
         const allowTotal = getEmpAllowancesTotal(e);
@@ -1927,12 +1948,13 @@
         const absDays = st.unexcusedEffectiveDays + st.excused;
         const absVal = Math.round(absDays * (basic / 30));
         const bon = getEmployeeCycleBonuses(e.id, cycleVal);
-        const inst = loans.filter(l => l.empId === e.id).reduce((s, l) => s + Number(l.installment || 0), 0);
-        const net = Math.max(0, gross + otVal + bon - absVal - inst);
+        const loanStats = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
+        const net = Math.max(0, gross + otVal + bon - absVal - loanStats.totalDeduction);
         return [
           cycleVal, e.code, e.name, e.dept, e.section,
           basic, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0,
-          allowTotal, gross, totalOtHours, otVal, bon, absDays, absVal, inst, net
+          allowTotal, gross, totalOtHours, otVal, bon, absDays, absVal,
+          loanStats.monthlyTotal, loanStats.installmentTotal, loanStats.totalDeduction, net
         ];
       });
       downloadCSVFile(`sequoia_payroll_${cycleVal}.csv`, [headers, ...rows]);
@@ -2050,17 +2072,113 @@
     }
 
     // --- LOANS & CUSTODY ---
+    function getEmployeeLoanDeductionBreakdown(empId, cycleVal) {
+      const empLoans = loans.filter(l => l.empId === empId);
+      const monthlyTotal = empLoans
+        .filter(l => l.loanKind === 'monthly' && (!l.cycle || l.cycle === cycleVal))
+        .reduce((s, l) => s + Number(l.amount || 0), 0);
+      const installmentTotal = empLoans
+        .filter(l => l.loanKind !== 'monthly')
+        .reduce((s, l) => s + Number(l.installment || 0), 0);
+      return {
+        monthlyTotal,
+        installmentTotal,
+        totalDeduction: monthlyTotal + installmentTotal
+      };
+    }
+
+    function onLoanKindChange() {
+      const kind = document.getElementById('loan-kind')?.value || 'monthly';
+      const instWrap = document.getElementById('loan-inst-wrapper');
+      const amtLabel = document.getElementById('loan-amount-label');
+      if (kind === 'monthly') {
+        instWrap?.classList.add('hidden');
+        if (amtLabel) amtLabel.innerText = 'قيمة السُلفة الشهرية (ج.م)';
+      } else {
+        instWrap?.classList.remove('hidden');
+        if (amtLabel) amtLabel.innerText = 'إجمالي السُلفة الدائمة (ج.م)';
+      }
+    }
+
+    function onLoanAmountInput() {
+      const kind = document.getElementById('loan-kind')?.value || 'monthly';
+      if (kind === 'monthly') {
+        const amt = Number(document.getElementById('loan-amount')?.value) || 0;
+        const instInp = document.getElementById('loan-inst');
+        if (instInp) instInp.value = amt;
+      }
+    }
+
     function addLoanRecord() {
       const empId = Number(document.getElementById('loan-emp-select').value);
       const e = employees.find(x => x.id === empId);
       if (!e) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
+      const loanKind = document.getElementById('loan-kind')?.value || 'monthly';
+      const cycle = document.getElementById('cycle-select')?.value || '2026-12';
+      const date = document.getElementById('loan-date')?.value || new Date().toISOString().slice(0, 10);
       const amount = Number(document.getElementById('loan-amount').value) || 0;
-      const installment = Number(document.getElementById('loan-inst').value) || 0;
-      const desc = document.getElementById('loan-desc').value.trim() || 'سلفة شخصية';
-      loans.unshift({ id: Date.now(), empId: e.id, empName: e.name, dept: e.dept, section: e.section, amount, installment, desc });
+      const installment = loanKind === 'monthly' ? amount : (Number(document.getElementById('loan-inst').value) || 0);
+      const desc = document.getElementById('loan-desc').value.trim() || (loanKind === 'monthly' ? 'سلفة شهرية (تُخصم آخر الشهر)' : 'سلفة دائمة مقسطة');
+      if (amount <= 0) { showToast('أدخل قيمة صحيحة للسُلفة', '⚠️'); return; }
+      loans.unshift({
+        id: Date.now(), empId: e.id, empName: e.name, dept: e.dept, section: e.section,
+        loanKind, cycle, date, amount, installment, desc
+      });
+      document.getElementById('loan-desc').value = '';
       persistAll();
       refreshAllViews();
-      showToast('تم تسجيل السلفة بنجاح');
+      showToast(loanKind === 'monthly' ? 'تم تسجيل السُلفة الشهرية وستُجمع وتُخصم بالكامل آخر الشهر' : 'تم تسجيل السُلفة المقسطة بنجاح');
+    }
+
+    function settleAllMonthlyLoans() {
+      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
+      const before = loans.length;
+      loans = loans.filter(l => !(l.loanKind === 'monthly' && (!l.cycle || l.cycle === cycleVal)));
+      if (loans.length === before) {
+        showToast('لا توجد سُلف شهرية مفتوحة في هذه الدورة للتسوية', 'ℹ️');
+        return;
+      }
+      persistAll();
+      refreshAllViews();
+      showToast('تمت تسوية وإغلاق السُلف الشهرية مع الإبقاء على السُلف المقسطة الدائمة', '🧾');
+    }
+
+    function deleteLoan(id) {
+      loans = loans.filter(l => l.id !== id);
+      persistAll();
+      refreshAllViews();
+    }
+
+    function renderLoansTable() {
+      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
+      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+      const scopedLoans = loans.filter(l => {
+        if (scopeDept && l.dept !== scopeDept) return false;
+        if (scopeSec && l.section !== scopeSec) return false;
+        return true;
+      });
+      document.getElementById('loans-tbody').innerHTML = scopedLoans.length
+        ? scopedLoans.map(l => {
+          const isMonthly = l.loanKind === 'monthly';
+          const badge = isMonthly
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px]">سُلفة شهرية (تُخصم آخر الشهر)</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-extrabold text-[10px]">سُلفة دائمة (أقساط)</span>`;
+          const dueThisMonth = isMonthly ? Number(l.amount) : Number(l.installment);
+          return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-bold">${l.empName}</td>
+            <td class="p-3">${l.dept} - ${l.section}</td>
+            <td class="p-3">
+              <div>${badge}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${l.date || ''}</div>
+            </td>
+            <td class="p-3">${l.desc}</td>
+            <td class="p-3 font-bold">${Number(l.amount).toLocaleString()} ج.م</td>
+            <td class="p-3 font-black text-rose-700">${dueThisMonth.toLocaleString()} ج.م</td>
+            <td class="p-3 text-center"><button onclick="deleteLoan(${l.id})" class="px-2 py-1 rounded bg-emerald-100 text-emerald-900 font-bold text-[11px]">تسوية / حذف</button></td>
+          </tr>`;
+        }).join('')
+        : `<tr><td colspan="7" class="p-5 text-center text-slate-400">لا توجد سلف مسجلة حالياً</td></tr>`;
     }
 
     function deleteLoan(id) {
@@ -2268,11 +2386,11 @@
       const bonusKpiEl = document.getElementById('kpi-total-bonuses-kpi');
       if (bonusKpiEl) bonusKpiEl.innerText = `المكافآت والحوافز: ${totalBonusesAll.toLocaleString()} ج.م`;
 
-      const totalInst = loans.reduce((s, l) => s + Number(l.installment || 0), 0);
-      document.getElementById('kpi-monthly-loans').innerText = `${totalInst.toLocaleString()} ج.م`;
-      document.getElementById('kpi-active-custody').innerText = `${custodyList.length} عُهدة قائمة`;
-
-      const distEl = document.getElementById('dept-distribution-list');
+      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
+      const totalMonthlyLoansKpi = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).monthlyTotal, 0);
+      const totalInstLoansKpi = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).installmentTotal, 0);
+      document.getElementById('kpi-monthly-loans').innerText = `${(totalMonthlyLoansKpi + totalInstLoansKpi).toLocaleString()} ج.م`;
+      document.getElementById('kpi-active-custody').innerText = `شهرية: ${totalMonthlyLoansKpi.toLocaleString()} • أقساط: ${totalInstLoansKpi.toLocaleString()}`;
       distEl.innerHTML = depts.map(d => {
         const count = scoped.filter(e => e.dept === d).length;
         const pct = scoped.length ? Math.round((count / scoped.length) * 100) : 0;
@@ -2301,6 +2419,8 @@
     document.getElementById('today-badge').innerText = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
     const attDateEl = document.getElementById('att-date');
     if (attDateEl) attDateEl.value = todayIso;
+    const loanDateEl = document.getElementById('loan-date');
+    if (loanDateEl) loanDateEl.value = todayIso;
   </script>
 </body>
 </html>
