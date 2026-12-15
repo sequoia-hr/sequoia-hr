@@ -1907,6 +1907,236 @@
       document.getElementById('att-form-title').innerText = `✏️ تعديل حركة محفوظة للموظف: ${log.empName}`;
       document.getElementById('btn-cancel-att-edit').classList.remove('hidden');
       document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ التعديلات على الحركة</span>';
+      document.getElementById('edit-att-id').value = log.id;
+      document.getElementById('att-emp-select').value = log.empId;
+      document.getElementById('att-date').value = log.date || '';
+      const modeSel = document.getElementById('att-ot-mode');
+      if (modeSel) {
+        modeSel.value = log.otMode || 'hourly';
+        onAttOtModeChange();
+      }
+      document.getElementById('att-ot-day').value = log.otDay || 0;
+      document.getElementById('att-ot-night').value = log.otNight || 0;
+      if (log.otMode === 'fixed') {
+        const amt = Number(log.fixedOtAmount) || 150;
+        const rateSel = document.getElementById('att-fixed-rate');
+        if (rateSel) rateSel.value = ['150', '80', '50'].includes(String(amt)) ? String(amt) : 'custom';
+        document.getElementById('att-fixed-amount').value = amt;
+        document.getElementById('att-fixed-count').value = log.fixedOtCount || 1;
+      }
+      document.getElementById('att-unexcused').value = log.unexcused || 0;
+      const uRateSel = document.getElementById('att-unexcused-rate');
+      if (uRateSel) uRateSel.value = log.unexcusedRate || '1.25';
+      document.getElementById('att-excused').value = log.excused || 0;
+      document.getElementById('att-notes').value = log.notes || '';
+      calcPayrollPreview();
+      document.getElementById('att-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function deleteAttendanceEntry(id) {
+      attendanceLogs = attendanceLogs.filter(x => String(x.id) !== String(id));
+      if (String(document.getElementById('edit-att-id').value) === String(id)) resetAttForm();
+      persistAll();
+      refreshAllViews();
+      showToast('تم حذف الحركة من سجل الموظف', '🗑️');
+    }
+
+    function resetAttForm() {
+      document.getElementById('att-form-title').innerText = '🧮 تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)';
+      document.getElementById('btn-cancel-att-edit').classList.add('hidden');
+      document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
+      document.getElementById('edit-att-id').value = '';
+      document.getElementById('att-ot-day').value = 0;
+      document.getElementById('att-ot-night').value = 0;
+      document.getElementById('att-fixed-count').value = 1;
+      document.getElementById('att-unexcused').value = 0;
+      document.getElementById('att-excused').value = 0;
+      document.getElementById('att-notes').value = '';
+      onAttEmpChange();
+    }
+
+    function calcPayrollPreview() {
+      const box = document.getElementById('payroll-preview-box');
+      if (!box) return;
+      const scoped = getScopedEmployees();
+      const empId = Number(document.getElementById('att-emp-select').value);
+      const e = employees.find(x => x.id === empId) || scoped[0];
+      if (!e) {
+        box.innerHTML = '<div class="text-slate-400">أضف موظفاً أولاً لمعاينة كشف المرتبات والأجور</div>';
+        return;
+      }
+
+      const cycleVal = document.getElementById('cycle-select').value;
+      const editId = document.getElementById('edit-att-id').value || null;
+      const saved = getEmployeeCycleAttendanceTotals(e.id, cycleVal, editId);
+
+      const otMode = document.getElementById('att-ot-mode')?.value || 'hourly';
+      const draftOtDay = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
+      const draftOtNight = otMode === 'hourly' ? (Number(document.getElementById('att-ot-night').value) || 0) : 0;
+      const draftFixedAmt = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-amount').value) || 0) : 0;
+      const draftFixedCnt = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-count').value) || 0) : 0;
+      const draftUnexcused = Number(document.getElementById('att-unexcused').value) || 0;
+      const draftUnexcusedRate = document.getElementById('att-unexcused-rate')?.value || '1.25';
+      const draftExcused = Number(document.getElementById('att-excused').value) || 0;
+
+      const basicSalary = Number(e.salary || 0);
+      const allowancesTotal = getEmpAllowancesTotal(e);
+      const grossSalary = getEmpGrossSalary(e);
+      const dayRate = basicSalary / 30;
+      const hourRate = basicSalary / 240;
+
+      const draftOtAmount = otMode === 'fixed'
+        ? (draftFixedAmt * draftFixedCnt)
+        : ((draftOtDay + draftOtNight) * hourRate * 1.5);
+      const otTotal = saved.otAmount + draftOtAmount;
+
+      const unexcusedTotalDays = saved.unexcused + draftUnexcused;
+      const unexcusedDedDays = saved.unexcusedEffectiveDays + calculateUnexcusedDeductionDays(draftUnexcused, draftUnexcusedRate);
+      const unexcusedAmount = unexcusedDedDays * dayRate;
+
+      const excusedTotalDays = saved.excused + draftExcused;
+      const excusedAmount = excusedTotalDays * dayRate;
+
+      const loanInfo = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
+      const bonusesTotal = getEmployeeCycleBonuses(e.id, cycleVal);
+      const net = Math.max(0, Math.round(basicSalary + allowancesTotal + otTotal + bonusesTotal - unexcusedAmount - excusedAmount - loanInfo.totalDeduction));
+
+      box.innerHTML = `
+        <div class="flex justify-between"><span>الموظف:</span><strong>${e.name} (حركات محفوظة: ${saved.count})</strong></div>
+        <div class="flex justify-between"><span>الراتب الأساسي (مرجع الحسابات):</span><span>${basicSalary.toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-sky-300"><span>البدلات الثابتة (${getEmpAllowancesSummary(e)}):</span><span>+ ${allowancesTotal.toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between font-bold text-slate-200 border-b border-slate-700 pb-1"><span>الراتب الشامل:</span><span>${grossSalary.toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-emerald-400"><span>إجمالي الإضافي والسهرات (محفوظ + حالي):</span><span>+ ${Math.round(otTotal).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز الشهرية (على الأساسي):</span><span>+ ${bonusesTotal.toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-rose-400"><span>خصم غياب بدون إذن (${unexcusedTotalDays} يوم ⬅️ ${unexcusedDedDays.toFixed(2)} يوم):</span><span>- ${Math.round(unexcusedAmount).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-amber-300"><span>خصم غياب بإذن (${excusedTotalDays} يوم × 1.0):</span><span>- ${Math.round(excusedAmount).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-amber-400"><span>سُلف شهرية (${loanInfo.monthlyTotal.toLocaleString()}) + أقساط دائمة (${loanInfo.installmentTotal.toLocaleString()}):</span><span>- ${loanInfo.totalDeduction.toLocaleString()} ج.م</span></div>
+        <div class="border-t border-slate-700 pt-1.5 flex justify-between text-sm font-black text-emerald-300">
+          <span>صافي المستحق الشامل:</span><span>${net.toLocaleString()} ج.م</span>
+        </div>`;
+
+      updateCycleSummary();
+    }
+
+    function updateCycleSummary() {
+      const cycleVal = document.getElementById('cycle-select').value;
+      const [y, m] = cycleVal.split('-').map(Number);
+      const pm = m === 1 ? 12 : m - 1;
+      const py = m === 1 ? y - 1 : y;
+      const s = `${py}-${String(pm).padStart(2, '0')}-25`;
+      const e = `${y}-${String(m).padStart(2, '0')}-24`;
+      const info = countWorkingDaysBetween(s, e);
+      document.getElementById('cycle-badges').innerHTML = `
+        <span class="px-2.5 py-1 rounded-xl bg-slate-800 text-white font-bold">إجمالي: ${info.totalDays} يوم</span>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-bold">عمل: ${info.workingDays} يوم</span>
+        <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold">عطلة: ${info.weekendDays} يوم</span>
+      `;
+      const scoped = getScopedEmployees();
+      const totalBasic = scoped.reduce((acc, x) => acc + Number(x.salary || 0), 0);
+      const totalAllow = scoped.reduce((acc, x) => acc + getEmpAllowancesTotal(x), 0);
+      const totalGross = totalBasic + totalAllow;
+      const totalOtAll = scoped.reduce((acc, x) => acc + Math.round(getEmployeeCycleAttendanceTotals(x.id, cycleVal).otAmount), 0);
+      const totalBonuses = scoped.reduce((acc, x) => acc + getEmployeeCycleBonuses(x.id, cycleVal), 0);
+      const totalLoans = scoped.reduce((acc, x) => acc + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).totalDeduction, 0);
+      document.getElementById('payroll-totals-box').innerHTML = `
+        <div class="flex justify-between"><span>فترة كشف المرتبات:</span><strong>${s} إلى ${e}</strong></div>
+        <div class="flex justify-between"><span>عدد الموظفين:</span><strong>${scoped.length} موظف</strong></div>
+        <div class="flex justify-between"><span>إجمالي الرواتب الأساسية:</span><strong>${totalBasic.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between"><span>إجمالي البدلات الثابتة:</span><strong>${totalAllow.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-emerald-950 font-black"><span>إجمالي الرواتب الشاملة:</span><strong>${totalGross.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-emerald-800"><span>إجمالي الإضافي والسهرات المحفوظة:</span><strong>+ ${totalOtAll.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-emerald-700"><span>إجمالي المكافآت والحوافز الشهرية:</span><strong>+ ${totalBonuses.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-rose-700"><span>إجمالي السُلف الشهرية والأقساط المخصومة:</span><strong>- ${totalLoans.toLocaleString()} ج.م</strong></div>
+      `;
+      renderBonusesTable();
+      renderAttendanceLedger();
+    }
+
+    function renderAttendanceLedger() {
+      const tbody = document.getElementById('attendance-ledger-tbody');
+      if (!tbody) return;
+      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
+      const q = (document.getElementById('att-ledger-search')?.value || '').trim().toLowerCase();
+      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
+      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+
+      const list = attendanceLogs.filter(log => {
+        if (log.cycle && log.cycle !== cycleVal) return false;
+        if (scopeDept && log.dept !== scopeDept) return false;
+        if (scopeSec && log.section !== scopeSec) return false;
+        if (q && !(log.empName || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = list.length
+        ? list.map(log => {
+          const emp = employees.find(x => x.id === log.empId);
+          const basic = emp ? Number(emp.salary || 0) : 0;
+          const dayRate = basic / 30;
+          const otVal = getAttendanceLogOtValue(log, basic);
+          const uDays = Number(log.unexcused || 0);
+          const uRate = log.unexcusedRate || 'auto';
+          const uEffDays = calculateUnexcusedDeductionDays(uDays, uRate);
+          const unexcusedVal = uEffDays * dayRate;
+          const excusedVal = (Number(log.excused) || 0) * dayRate;
+          const netEffect = Math.round(otVal - unexcusedVal - excusedVal);
+
+          const otDesc = log.otMode === 'fixed'
+            ? `<span class="font-extrabold text-emerald-800">${Number(log.fixedOtCount || 0)} سهرة ثابتة × ${Number(log.fixedOtAmount || 0)} ج.م</span>`
+            : `${Number(log.otDay || 0)} نهاري / ${Number(log.otNight || 0)} ليلي`;
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-bold text-slate-700">${log.date || '-'}</td>
+              <td class="p-3 font-extrabold text-slate-900">${log.empName}</td>
+              <td class="p-3 text-slate-600">${log.dept} - ${log.section}</td>
+              <td class="p-3">
+                <div>${otDesc}</div>
+                <div class="text-[11px] font-bold text-emerald-700">+ ${Math.round(otVal).toLocaleString()} ج.م</div>
+              </td>
+              <td class="p-3 text-rose-700 font-bold">
+                ${uDays > 0 ? `<div>${uDays} يوم (${getUnexcusedRateLabel(uRate)})</div><div class="text-[10px]">خصم ${uEffDays.toFixed(2)} يوم (-${Math.round(unexcusedVal).toLocaleString()} ج.م)</div>` : '-'}
+              </td>
+              <td class="p-3 text-amber-700 font-bold">${Number(log.excused) > 0 ? `${log.excused} يوم (-${Math.round(excusedVal).toLocaleString()} ج.م)` : '-'}</td>
+              <td class="p-3 font-black ${netEffect >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${netEffect >= 0 ? '+' : ''}${netEffect.toLocaleString()} ج.م</td>
+              <td class="p-3 text-slate-600">${log.notes || '-'}</td>
+              <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+                <button onclick="editAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[11px]">✏️ تعديل</button>
+                <button onclick="deleteAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">🗑️ حذف</button>
+              </td>
+            </tr>`;
+        }).join('')
+        : `<tr><td colspan="9" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات إضافي أو غيابات محفوظة في هذه الدورة بعد</td></tr>`;
+    }
+
+    function exportPayrollCSV() {
+      const cycleVal = document.getElementById('cycle-select').value;
+      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'الراتب الأساسي', 'إجمالي البدلات', 'الراتب الشامل', 'نظام الإضافي', 'ساعات إضافي', 'سهرات ثابتة', 'قيمة الإضافي', 'المكافآت والحوافز', 'أيام غياب بدون إذن', 'أيام غياب بإذن', 'خصم الغيابات', 'سُلف شهرية', 'أقساط سُلف دائمة', 'إجمالي السُلف المخصومة', 'صافي المستحق الشامل'];
+      const rows = getScopedEmployees().map(e => {
+        const basic = Number(e.salary || 0);
+        const allow = getEmpAllowancesTotal(e);
+        const gross = basic + allow;
+        const dayRate = basic / 30;
+        const att = getEmployeeCycleAttendanceTotals(e.id, cycleVal);
+        const otVal = Math.round(att.otAmount);
+        const unexcusedVal = att.unexcusedEffectiveDays * dayRate;
+        const excusedVal = att.excused * dayRate;
+        const absDed = Math.round(unexcusedVal + excusedVal);
+        const bonuses = getEmployeeCycleBonuses(e.id, cycleVal);
+        const loanInfo = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
+        const net = Math.max(0, Math.round(gross + otVal + bonuses - absDed - loanInfo.totalDeduction));
+        const otPolicyStr = e.otType && e.otType !== 'hourly' ? `ثابت (${e.otFixedVal || 150} ج.م)` : 'ساعة × 1.5';
+        return [
+          cycleVal, e.code, e.name, e.dept, e.section, basic, allow, gross,
+          otPolicyStr, att.otDay + att.otNight, att.fixedOtCount, otVal, bonuses,
+          att.unexcused, att.excused, absDed,
+          loanInfo.monthlyTotal, loanInfo.installmentTotal, loanInfo.totalDeduction, net
+        ];
+      });
+      downloadCSVFile(`sequoia_payroll_${cycleVal}.csv`, [headers, ...rows]);
+      showToast('تم تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات بنجاح', '📥');
+    }
+
     // --- LEAVES (2-STAGE APPROVAL + BALANCE CHECK + EDIT/CANCEL AFTER APPROVAL) ---
     function isLeaveFinalApproved(status) {
       return status === 'معتمدة نهائياً (HR)' || status === 'معتمدة';
