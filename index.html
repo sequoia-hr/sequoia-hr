@@ -393,10 +393,20 @@
                 <input type="number" id="att-ot-night" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
               <div>
-                <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (أيام من الأساسي)</label>
-                <input type="number" id="att-unexcused" value="0" min="0" step="1" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
+                <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (عدد الأيام)</label>
+                <input type="number" id="att-unexcused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
               </div>
               <div>
+                <label class="block font-bold text-rose-800 mb-1">⚖️ معامل خصم الغياب بدون إذن</label>
+                <select id="att-unexcused-rate" onchange="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/60 rounded-xl p-2.5 font-extrabold text-rose-900">
+                  <option value="1.25">يوم وربع (1.25 يوم)</option>
+                  <option value="1.5">يوم ونصف (1.50 يوم)</option>
+                  <option value="2">يومان (2.00 يوم)</option>
+                  <option value="1">يوم واحد (1.00 يوم)</option>
+                  <option value="auto">تلقائي حسب تدرج اللائحة (1.25 ثم 1.5 ثم 2)</option>
+                </select>
+              </div>
+              <div class="col-span-2">
                 <label class="block font-bold text-amber-700 mb-1">غياب بإذن (أيام × 1.0 من الأساسي)</label>
                 <input type="number" id="att-excused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-bold" />
               </div>
@@ -1084,26 +1094,26 @@
       if (!fromStr || !toStr) return { workingDays: 1, weekendDays: 0, totalDays: 1 };
       const s = new Date(fromStr + 'T00:00:00');
       const e = new Date(toStr + 'T00:00:00');
-      if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return { workingDays: 0, weekendDays: 0, totalDays: 0 };
-      let workingDays = 0, weekendDays = 0, totalDays = 0;
-      const cur = new Date(s);
-      while (cur <= e) {
-        totalDays++;
-        const d = cur.getDay();
-        if (d === 4 || d === 5) weekendDays++;
-        else workingDays++;
-        cur.setDate(cur.getDate() + 1);
+    function calculateUnexcusedDeductionDays(days, rateMode = 'auto') {
+      const n = Math.max(0, Number(days) || 0);
+      if (n === 0) return 0;
+      if (rateMode !== 'auto' && !isNaN(Number(rateMode))) {
+        return n * Number(rateMode);
       }
-      return { workingDays, weekendDays, totalDays };
+      const whole = Math.floor(n);
+      if (whole === 0) return n * 1.25;
+      if (whole === 1) return 1.25;
+      if (whole === 2) return 2.75;
+      if (whole === 3) return 4.75;
+      return 4.75 + (whole - 3) * 1.5;
     }
 
-    function calculateUnexcusedDeductionDays(days) {
-      const n = Math.max(0, Math.floor(Number(days) || 0));
-      if (n === 0) return 0;
-      if (n === 1) return 1.25;
-      if (n === 2) return 2.75;
-      if (n === 3) return 4.75;
-      return 4.75 + (n - 3) * 1.5;
+    function getUnexcusedRateLabel(rateMode) {
+      if (rateMode === '1.25') return 'بخصم يوم وربع (1.25x)';
+      if (rateMode === '1.5') return 'بخصم يوم ونصف (1.5x)';
+      if (rateMode === '2') return 'بخصم يومين (2x)';
+      if (rateMode === '1') return 'بخصم يوم واحد (1x)';
+      return 'تدرج اللائحة التلقائي';
     }
 
     // --- DROPDOWNS & ORG STRUCTURE ---
@@ -1627,13 +1637,16 @@
       return attendanceLogs
         .filter(log => log.empId === empId && (!log.cycle || log.cycle === cycleVal) && String(log.id) !== String(excludeLogId))
         .reduce((acc, log) => {
+          const uDays = Number(log.unexcused || 0);
+          const uRate = log.unexcusedRate || 'auto';
           acc.otDay += Number(log.otDay || 0);
           acc.otNight += Number(log.otNight || 0);
-          acc.unexcused += Number(log.unexcused || 0);
+          acc.unexcused += uDays;
+          acc.unexcusedEffectiveDays += calculateUnexcusedDeductionDays(uDays, uRate);
           acc.excused += Number(log.excused || 0);
           acc.count += 1;
           return acc;
-        }, { otDay: 0, otNight: 0, unexcused: 0, excused: 0, count: 0 });
+        }, { otDay: 0, otNight: 0, unexcused: 0, unexcusedEffectiveDays: 0, excused: 0, count: 0 });
     }
 
     function saveAttendanceEntry() {
@@ -1647,6 +1660,7 @@
       const otDay = Number(document.getElementById('att-ot-day').value) || 0;
       const otNight = Number(document.getElementById('att-ot-night').value) || 0;
       const unexcused = Number(document.getElementById('att-unexcused').value) || 0;
+      const unexcusedRate = document.getElementById('att-unexcused-rate')?.value || '1.25';
       const excused = Number(document.getElementById('att-excused').value) || 0;
       const notes = document.getElementById('att-notes').value.trim() || 'حركة إضافي / حضور';
 
@@ -1661,7 +1675,7 @@
           attendanceLogs[idx] = {
             ...attendanceLogs[idx],
             cycle, date, empId: e.id, empName: e.name, dept: e.dept, section: e.section,
-            otDay, otNight, unexcused, excused, notes
+            otDay, otNight, unexcused, unexcusedRate, excused, notes
           };
           showToast('تم تعديل سجل الإضافي / الغياب بنجاح', '✏️');
         }
@@ -1677,6 +1691,7 @@
           otDay,
           otNight,
           unexcused,
+          unexcusedRate,
           excused,
           notes
         });
@@ -1700,6 +1715,8 @@
       document.getElementById('att-ot-day').value = log.otDay || 0;
       document.getElementById('att-ot-night').value = log.otNight || 0;
       document.getElementById('att-unexcused').value = log.unexcused || 0;
+      const rateSel = document.getElementById('att-unexcused-rate');
+      if (rateSel) rateSel.value = log.unexcusedRate || 'auto';
       document.getElementById('att-excused').value = log.excused || 0;
       document.getElementById('att-notes').value = log.notes || '';
       calcPayrollPreview();
@@ -1723,6 +1740,8 @@
       document.getElementById('att-ot-day').value = 0;
       document.getElementById('att-ot-night').value = 0;
       document.getElementById('att-unexcused').value = 0;
+      const rateSel = document.getElementById('att-unexcused-rate');
+      if (rateSel) rateSel.value = '1.25';
       document.getElementById('att-excused').value = 0;
       document.getElementById('att-notes').value = '';
       calcPayrollPreview();
@@ -1750,8 +1769,11 @@
             const basic = emp ? Number(emp.salary || 0) : 0;
             const dayRate = basic / 30;
             const hourRate = basic / 240;
+            const uDays = Number(log.unexcused || 0);
+            const uRate = log.unexcusedRate || 'auto';
+            const effectiveDedDays = calculateUnexcusedDeductionDays(uDays, uRate);
             const otAmount = ((Number(log.otDay) || 0) + (Number(log.otNight) || 0)) * hourRate * 1.5;
-            const dedAmount = (calculateUnexcusedDeductionDays(log.unexcused) + (Number(log.excused) || 0)) * dayRate;
+            const dedAmount = (effectiveDedDays + (Number(log.excused) || 0)) * dayRate;
             const netImpact = Math.round(otAmount - dedAmount);
             const impactBadge = netImpact >= 0
               ? `<span class="text-emerald-700 font-extrabold">+ ${netImpact.toLocaleString()} ج.م</span>`
@@ -1764,7 +1786,10 @@
                 <td class="p-3 text-slate-600">${log.dept} - ${log.section}</td>
                 <td class="p-3 font-bold text-emerald-800">${Number(log.otDay || 0)} س</td>
                 <td class="p-3 font-bold text-indigo-800">${Number(log.otNight || 0)} س</td>
-                <td class="p-3 font-bold text-rose-700">${Number(log.unexcused || 0)} يوم</td>
+                <td class="p-3">
+                  <div class="font-bold text-rose-700">${uDays} يوم (${effectiveDedDays} فعلي)</div>
+                  ${uDays > 0 ? `<div class="text-[10px] text-rose-600 font-semibold">${getUnexcusedRateLabel(uRate)}</div>` : ''}
+                </td>
                 <td class="p-3 font-bold text-amber-700">${Number(log.excused || 0)} يوم</td>
                 <td class="p-3">${impactBadge}</td>
                 <td class="p-3 text-slate-600">${log.notes || '-'}</td>
@@ -1804,6 +1829,7 @@
       const inputOtDay = Number(document.getElementById('att-ot-day').value) || 0;
       const inputOtNight = Number(document.getElementById('att-ot-night').value) || 0;
       const inputUnexcused = Number(document.getElementById('att-unexcused').value) || 0;
+      const inputUnexcusedRate = document.getElementById('att-unexcused-rate')?.value || '1.25';
       const inputExcused = Number(document.getElementById('att-excused').value) || 0;
 
       if (!e) {
@@ -1814,6 +1840,7 @@
         const totalOtDay = saved.otDay + inputOtDay;
         const totalOtNight = saved.otNight + inputOtNight;
         const totalUnexcused = saved.unexcused + inputUnexcused;
+        const unexcDays = saved.unexcusedEffectiveDays + calculateUnexcusedDeductionDays(inputUnexcused, inputUnexcusedRate);
         const totalExcused = saved.excused + inputExcused;
 
         // STRICT RULE: Overtime, bonuses, and absences are calculated ONLY on Basic Salary (e.salary), NOT on Gross Salary
@@ -1824,7 +1851,6 @@
         const hourRate = basic / 240;
 
         const otVal = (totalOtDay + totalOtNight) * hourRate * 1.5;
-        const unexcDays = calculateUnexcusedDeductionDays(totalUnexcused);
         const unexcVal = unexcDays * dayRate;
         const excVal = totalExcused * dayRate;
         const empBonuses = getEmployeeCycleBonuses(e.id, cycleVal);
@@ -1838,7 +1864,7 @@
           <div class="flex justify-between text-slate-300 border-b border-slate-700 pb-1"><span>الراتب الشامل (الأساسي + البدلات):</span><strong>${gross.toLocaleString()} ج.م</strong></div>
           <div class="flex justify-between text-emerald-400"><span>إجمالي الإضافي (محفوظ ${saved.otDay + saved.otNight} س + حالي ${inputOtDay + inputOtNight} س × 1.5x):</span><span>+ ${Math.round(otVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز المعتمدة خلال الشهر:</span><span>+ ${empBonuses.toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${totalUnexcused} يوم = ${unexcDays} من الأساسي):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${totalUnexcused} يوم = ${unexcDays} يوم خصم من الأساسي):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-amber-300"><span>غياب بإذن (${totalExcused} يوم من الأساسي):</span><span>- ${Math.round(excVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-amber-400"><span>قسط السُلفة الشهري:</span><span>- ${empLoan.toLocaleString()} ج.م</span></div>
           <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-extrabold text-emerald-300"><span>صافي المستحق النهائي:</span><span>${net.toLocaleString()} ج.م</span></div>
@@ -1856,7 +1882,7 @@
       const totalSavedAbsValue = scoped.reduce((s, x) => {
         const st = getEmployeeCycleAttendanceTotals(x.id, cycleVal);
         const dRate = Number(x.salary || 0) / 30;
-        return s + Math.round((calculateUnexcusedDeductionDays(st.unexcused) + st.excused) * dRate);
+        return s + Math.round((st.unexcusedEffectiveDays + st.excused) * dRate);
       }, 0);
       const totalInst = loans.reduce((s, x) => s + Number(x.installment || 0), 0);
       document.getElementById('payroll-totals-box').innerHTML = `
@@ -1881,7 +1907,7 @@
         const st = getEmployeeCycleAttendanceTotals(e.id, cycleVal);
         const totalOtHours = st.otDay + st.otNight;
         const otVal = Math.round(totalOtHours * (basic / 240) * 1.5);
-        const absDays = calculateUnexcusedDeductionDays(st.unexcused) + st.excused;
+        const absDays = st.unexcusedEffectiveDays + st.excused;
         const absVal = Math.round(absDays * (basic / 30));
         const bon = getEmployeeCycleBonuses(e.id, cycleVal);
         const inst = loans.filter(l => l.empId === e.id).reduce((s, l) => s + Number(l.installment || 0), 0);
