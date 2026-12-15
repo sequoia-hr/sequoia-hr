@@ -501,7 +501,11 @@
       <section id="tab-leaves" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">📝 تسجيل طلب إجازة (يستبعد الخميس والجمعة)</h3>
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 id="leave-form-title" class="font-extrabold text-sm text-slate-900">📝 تقديم طلب إجازة (يرفع للمدير المباشر ثم HR)</h3>
+              <button id="btn-cancel-leave-edit" onclick="resetLeaveForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
+            </div>
+            <input type="hidden" id="edit-leave-id" />
             <div>
               <label class="block font-bold mb-1">الموظف</label>
               <select id="leave-emp-select" onchange="updateLeaveEmpHint()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
@@ -510,7 +514,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block font-bold mb-1">نوع الإجازة</label>
-                <select id="leave-type" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+                <select id="leave-type" onchange="updateLeaveEmpHint()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
                   <option value="سنوية">اعتيادية (سنوية)</option>
                   <option value="عارضة">عارضة (من أصل 7)</option>
                   <option value="مرضية">مرضية</option>
@@ -519,7 +523,7 @@
               </div>
               <div>
                 <label class="block font-bold mb-1">صافي أيام العمل</label>
-                <input type="number" id="leave-days" value="1" min="0" max="45" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold text-emerald-800" />
+                <input type="number" id="leave-days" value="1" min="0" max="45" step="0.5" oninput="updateLeaveEmpHint()" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold text-emerald-800" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -537,13 +541,18 @@
               <label class="block font-bold mb-1">القائم بالعمل / ملاحظات</label>
               <input type="text" id="leave-notes" placeholder="مثال: ينوب عنه زميله بالقسم" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
-            <button onclick="submitLeaveRequest()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
-              حفظ وإرسال للاعتماد ✔️
+            <button id="btn-submit-leave" onclick="submitLeaveRequest()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
+              📤 رفع الطلب للمدير المباشر ✔️
             </button>
           </div>
 
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">سجل طلبات الإجازات والطباعة الرسمية</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">سجل طلبات الإجازات، مسار الاعتماد، والتعديل/الإلغاء</h3>
+                <p class="text-[11px] text-slate-500">المسار: 1️⃣ رفع الموظف ⬅️ 2️⃣ موافقة المدير المباشر ⬅️ 3️⃣ اعتماد HR (مع التحقق من الرصيد وإمكانية التعديل أو الإلغاء لحضور الموظف)</p>
+              </div>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-right text-xs">
                 <thead class="bg-slate-100 text-slate-700">
@@ -552,8 +561,8 @@
                     <th class="p-3">الإدارة / القسم</th>
                     <th class="p-3">النوع والمدة</th>
                     <th class="p-3">الفترة</th>
-                    <th class="p-3">الحالة</th>
-                    <th class="p-3 text-center">اعتماد / طباعة</th>
+                    <th class="p-3">مرحلة الاعتماد</th>
+                    <th class="p-3 text-center">إجراءات الاعتماد والتعديل</th>
                   </tr>
                 </thead>
                 <tbody id="leaves-tbody" class="divide-y"></tbody>
@@ -714,7 +723,8 @@
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" class="accent-emerald-600" /> إضافة وتعديل الموظفين والهيكل</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة والمكافآت</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" class="accent-emerald-600" /> إدارة السُلف والأقساط</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> إدارة الإجازات والطباعة</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> الإجازات (تقديم وموافقة المدير المباشر)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-approve-hr" class="accent-emerald-600" /> الاعتماد النهائي للإجازات (صلاحية HR / الإدارة العليا)</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" class="accent-emerald-600" /> إدارة العُهد ومهمات الوقاية</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-users" class="accent-emerald-600" /> إدارة المستخدمين والصلاحيات</label>
             </div>
@@ -921,7 +931,7 @@
         password: "123",
         deptScope: "",
         secScope: "",
-        perms: { dashboard: true, employees: true, editEmp: true, salary: true, loans: true, leaves: true, custody: true, users: true }
+        perms: { dashboard: true, employees: true, editEmp: true, salary: true, loans: true, leaves: true, approveHr: true, custody: true, users: true }
       }
     ];
 
@@ -1897,249 +1907,63 @@
       document.getElementById('att-form-title').innerText = `✏️ تعديل حركة محفوظة للموظف: ${log.empName}`;
       document.getElementById('btn-cancel-att-edit').classList.remove('hidden');
       document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ التعديلات على الحركة</span>';
-      document.getElementById('edit-att-id').value = log.id;
-      document.getElementById('att-emp-select').value = log.empId;
-      document.getElementById('att-date').value = log.date || new Date().toISOString().slice(0, 10);
-      const mode = log.otMode || 'hourly';
-      document.getElementById('att-ot-mode').value = mode;
-      onAttOtModeChange();
-      document.getElementById('att-ot-day').value = log.otDay || 0;
-      document.getElementById('att-ot-night').value = log.otNight || 0;
-      const fAmt = Number(log.fixedOtAmount) || 150;
-      document.getElementById('att-fixed-rate').value = ['150', '80', '50'].includes(String(fAmt)) ? String(fAmt) : 'custom';
-      document.getElementById('att-fixed-amount').value = fAmt;
-      document.getElementById('att-fixed-count').value = log.fixedOtCount || 1;
-      document.getElementById('att-unexcused').value = log.unexcused || 0;
-      const rateSel = document.getElementById('att-unexcused-rate');
-      if (rateSel) rateSel.value = log.unexcusedRate || 'auto';
-      document.getElementById('att-excused').value = log.excused || 0;
-      document.getElementById('att-notes').value = log.notes || '';
-      calcPayrollPreview();
-      document.getElementById('att-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // --- LEAVES (2-STAGE APPROVAL + BALANCE CHECK + EDIT/CANCEL AFTER APPROVAL) ---
+    function isLeaveFinalApproved(status) {
+      return status === 'معتمدة نهائياً (HR)' || status === 'معتمدة';
     }
 
-    function deleteAttendanceEntry(id) {
-      attendanceLogs = attendanceLogs.filter(x => String(x.id) !== String(id));
-      if (String(document.getElementById('edit-att-id').value) === String(id)) resetAttForm();
-      persistAll();
-      refreshAllViews();
-      showToast('تم حذف الحركة من سجل الموظف', '🗑️');
+    function canCurrentUserFinalApproveLeave() {
+      if (!currentUser) return false;
+      if (currentUser.id === 1) return true;
+      const p = currentUser.perms || {};
+      return Boolean(p.approveHr || p.editEmp || p.users);
     }
 
-    function resetAttForm() {
-      document.getElementById('att-form-title').innerText = '🧮 تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)';
-      document.getElementById('btn-cancel-att-edit').classList.add('hidden');
-      document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
-      document.getElementById('edit-att-id').value = '';
-      document.getElementById('att-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('att-ot-day').value = 0;
-      document.getElementById('att-ot-night').value = 0;
-      document.getElementById('att-fixed-count').value = 1;
-      document.getElementById('att-unexcused').value = 0;
-      const rateSel = document.getElementById('att-unexcused-rate');
-      if (rateSel) rateSel.value = '1.25';
-      document.getElementById('att-excused').value = 0;
-      document.getElementById('att-notes').value = '';
-      onAttEmpChange();
-    }
+    function getAvailableLeaveBalance(emp, leaveType, excludeLeaveId = null) {
+      if (!emp) return 0;
+      const ent = computeLeaveEntitlement(emp);
+      let bal = leaveType === 'سنوية'
+        ? (emp.annualBalance !== undefined ? Number(emp.annualBalance) : ent.regular)
+        : (leaveType === 'عارضة'
+          ? (emp.casualBalance !== undefined ? Number(emp.casualBalance) : ent.casual)
+          : 999);
 
-    function renderAttendanceLedger() {
-      const tbody = document.getElementById('attendance-ledger-tbody');
-      if (!tbody) return;
-      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
-      const q = (document.getElementById('att-ledger-search')?.value || '').trim().toLowerCase();
-      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
-      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
-
-      const list = attendanceLogs.filter(log => {
-        if (log.cycle && log.cycle !== cycleVal) return false;
-        if (scopeDept && log.dept !== scopeDept) return false;
-        if (scopeSec && log.section !== scopeSec) return false;
-        if (q && !`${log.empName} ${log.dept} ${log.section} ${log.notes}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      tbody.innerHTML = list.length
-        ? list.map(log => {
-            const emp = employees.find(x => x.id === log.empId);
-            const basic = emp ? Number(emp.salary || 0) : 0;
-            const dayRate = basic / 30;
-            const uDays = Number(log.unexcused || 0);
-            const uRate = log.unexcusedRate || 'auto';
-            const effectiveDedDays = calculateUnexcusedDeductionDays(uDays, uRate);
-            const otAmount = getAttendanceLogOtValue(log, basic);
-            const dedAmount = (effectiveDedDays + (Number(log.excused) || 0)) * dayRate;
-            const netImpact = Math.round(otAmount - dedAmount);
-            const impactBadge = netImpact >= 0
-              ? `<span class="text-emerald-700 font-extrabold">+ ${netImpact.toLocaleString()} ج.م</span>`
-              : `<span class="text-rose-700 font-extrabold">- ${Math.abs(netImpact).toLocaleString()} ج.م</span>`;
-
-            const otDetailsHtml = log.otMode === 'fixed'
-              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[11px]">سهرة ثابتة: ${Number(log.fixedOtAmount)} ج.م × ${Number(log.fixedOtCount)} = ${Math.round(otAmount)} ج.م</span>`
-              : `<span class="font-bold text-emerald-800">نهاري: ${Number(log.otDay || 0)} س • ليلي: ${Number(log.otNight || 0)} س</span>`;
-
-            return `
-              <tr class="hover:bg-slate-50">
-                <td class="p-3 font-bold text-slate-600">${log.date || '-'}</td>
-                <td class="p-3 font-extrabold text-slate-900">${log.empName}</td>
-                <td class="p-3 text-slate-600">${log.dept} - ${log.section}</td>
-                <td class="p-3">${otDetailsHtml}</td>
-                <td class="p-3">
-                  <div class="font-bold text-rose-700">${uDays} يوم (${effectiveDedDays} فعلي)</div>
-                  ${uDays > 0 ? `<div class="text-[10px] text-rose-600 font-semibold">${getUnexcusedRateLabel(uRate)}</div>` : ''}
-                </td>
-                <td class="p-3 font-bold text-amber-700">${Number(log.excused || 0)} يوم</td>
-                <td class="p-3">${impactBadge}</td>
-                <td class="p-3 text-slate-600">${log.notes || '-'}</td>
-                <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-                  <button onclick="editAttendanceEntry(${log.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">✏️ تعديل</button>
-                  <button onclick="deleteAttendanceEntry(${log.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">🗑️ حذف</button>
-                </td>
-              </tr>`;
-          }).join('')
-        : `<tr><td colspan="9" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات إضافي أو سهرات أو غياب محفوظة في هذه الدورة المالية بعد</td></tr>`;
-    }
-
-    function updateCycleSummary() {
-      const val = document.getElementById('cycle-select').value;
-      const [y, m] = val.split('-').map(Number);
-      const pm = m === 1 ? 12 : m - 1;
-      const py = m === 1 ? y - 1 : y;
-      const start = `${py}-${String(pm).padStart(2, '0')}-25`;
-      const end = `${y}-${String(m).padStart(2, '0')}-24`;
-      const info = countWorkingDaysBetween(start, end);
-      document.getElementById('cycle-badges').innerHTML = `
-        <span class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white font-bold">إجمالي: ${info.totalDays} يوم</span>
-        <span class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-bold">أيام عمل: ${info.workingDays}</span>
-        <span class="px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold">عطلة: ${info.weekendDays}</span>
-      `;
-      renderBonusesTable();
-      renderAttendanceLedger();
-      calcPayrollPreview();
-    }
-
-    function calcPayrollPreview() {
-      const scoped = getScopedEmployees();
-      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
-      const empId = Number(document.getElementById('att-emp-select').value);
-      const editId = document.getElementById('edit-att-id')?.value || null;
-      const e = scoped.find(x => x.id === empId) || scoped[0];
-      const otMode = document.getElementById('att-ot-mode')?.value || 'hourly';
-      const inputOtDay = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
-      const inputOtNight = otMode === 'hourly' ? (Number(document.getElementById('att-ot-night').value) || 0) : 0;
-      const inputFixedAmt = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-amount')?.value) || 0) : 0;
-      const inputFixedCnt = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-count')?.value) || 0) : 0;
-      const inputUnexcused = Number(document.getElementById('att-unexcused').value) || 0;
-      const inputUnexcusedRate = document.getElementById('att-unexcused-rate')?.value || '1.25';
-      const inputExcused = Number(document.getElementById('att-excused').value) || 0;
-
-      if (!e) {
-        document.getElementById('payroll-preview-box').innerHTML = '<div class="text-slate-400">أضف موظفين أولاً لعرض الحاسبة</div>';
-      } else {
-        // Saved cumulative ledger + current input preview
-        const saved = getEmployeeCycleAttendanceTotals(e.id, cycleVal, editId);
-        const totalUnexcused = saved.unexcused + inputUnexcused;
-        const unexcDays = saved.unexcusedEffectiveDays + calculateUnexcusedDeductionDays(inputUnexcused, inputUnexcusedRate);
-        const totalExcused = saved.excused + inputExcused;
-
-        const basic = Number(e.salary) || 0;
-        const allowances = getEmpAllowancesTotal(e);
-        const gross = basic + allowances;
-        const dayRate = basic / 30;
-        const hourRate = basic / 240;
-
-        const currentInputOtVal = otMode === 'fixed'
-          ? (inputFixedAmt * inputFixedCnt)
-          : ((inputOtDay + inputOtNight) * hourRate * 1.5);
-        const otVal = saved.otAmount + currentInputOtVal;
-        const otSummaryLabel = otMode === 'fixed'
-          ? `محفوظ ${Math.round(saved.otAmount)} ج.م + حالي (${inputFixedAmt} ج.م × ${inputFixedCnt})`
-          : `محفوظ ${Math.round(saved.otAmount)} ج.م + حالي (${inputOtDay + inputOtNight} س × 1.5x)`;
-
-        const unexcVal = unexcDays * dayRate;
-        const excVal = totalExcused * dayRate;
-        const empBonuses = getEmployeeCycleBonuses(e.id, cycleVal);
-        const empLoanStats = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
-        const empLoan = empLoanStats.totalDeduction;
-        const net = Math.max(0, Math.round(basic + allowances + otVal + empBonuses - unexcVal - excVal - empLoan));
-
-        document.getElementById('payroll-preview-box').innerHTML = `
-          <div class="flex justify-between"><span>الموظف:</span><strong>${e.name} (حركات محفوظة: ${saved.count})</strong></div>
-          <div class="flex justify-between"><span>الراتب الأساسي (أساس الحساب):</span><strong>${basic.toLocaleString()} ج.م</strong></div>
-          <div class="flex justify-between text-sky-300"><span>إجمالي البدلات الثابتة (${getEmpAllowancesSummary(e)}):</span><span>+ ${allowances.toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-slate-300 border-b border-slate-700 pb-1"><span>الراتب الشامل (الأساسي + البدلات):</span><strong>${gross.toLocaleString()} ج.م</strong></div>
-          <div class="flex justify-between text-emerald-400"><span>إجمالي الإضافي / السهرات (${otSummaryLabel}):</span><span>+ ${Math.round(otVal).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز المعتمدة خلال الشهر:</span><span>+ ${empBonuses.toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${totalUnexcused} يوم = ${unexcDays} يوم خصم من الأساسي):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-amber-300"><span>غياب بإذن (${totalExcused} يوم من الأساسي):</span><span>- ${Math.round(excVal).toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-amber-400"><span>السُلف الشهرية (تُخصم بالكامل آخر الشهر):</span><span>- ${empLoanStats.monthlyTotal.toLocaleString()} ج.م</span></div>
-          <div class="flex justify-between text-amber-300"><span>أقساط السُلف الدائمة المقسطة:</span><span>- ${empLoanStats.installmentTotal.toLocaleString()} ج.م</span></div>
-          <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-extrabold text-emerald-300"><span>صافي المستحق النهائي:</span><span>${net.toLocaleString()} ج.م</span></div>
-        `;
+      // If we are editing a currently approved leave for the same employee & type, add back its days virtually to check true available balance
+      if (excludeLeaveId) {
+        const prev = leaves.find(x => String(x.id) === String(excludeLeaveId));
+        if (prev && prev.empId === emp.id && prev.type === leaveType && isLeaveFinalApproved(prev.status)) {
+          bal += Number(prev.days) || 0;
+        }
       }
-
-      const totalBasic = scoped.reduce((s, x) => s + Number(x.salary || 0), 0);
-      const totalAllowances = scoped.reduce((s, x) => s + getEmpAllowancesTotal(x), 0);
-      const totalGross = totalBasic + totalAllowances;
-      const totalBonuses = scoped.reduce((s, x) => s + getEmployeeCycleBonuses(x.id, cycleVal), 0);
-      const totalSavedOtValue = scoped.reduce((s, x) => {
-        const st = getEmployeeCycleAttendanceTotals(x.id, cycleVal);
-        return s + Math.round(st.otAmount);
-      }, 0);
-      const totalSavedAbsValue = scoped.reduce((s, x) => {
-        const st = getEmployeeCycleAttendanceTotals(x.id, cycleVal);
-        const dRate = Number(x.salary || 0) / 30;
-        return s + Math.round((st.unexcusedEffectiveDays + st.excused) * dRate);
-      }, 0);
-      const totalMonthlyLoansAll = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).monthlyTotal, 0);
-      const totalInstLoansAll = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).installmentTotal, 0);
-      document.getElementById('payroll-totals-box').innerHTML = `
-        <div class="flex justify-between"><span>عدد الموظفين:</span><strong>${scoped.length} موظف</strong></div>
-        <div class="flex justify-between"><span>إجمالي الرواتب الأساسية:</span><strong>${totalBasic.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between"><span>إجمالي البدلات الثابتة:</span><strong>${totalAllowances.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between text-emerald-900"><span>إجمالي الرواتب الشاملة:</span><strong>${totalGross.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between text-emerald-700"><span>إجمالي الإضافي والسهرات المحفوظة:</span><strong>+ ${totalSavedOtValue.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between text-emerald-700"><span>إجمالي المكافآت والحوافز للدورة:</span><strong>+ ${totalBonuses.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between text-rose-700"><span>إجمالي خصومات الغياب المحفوظة:</span><strong>- ${totalSavedAbsValue.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between text-amber-800"><span>إجمالي السُلف الشهرية (تُخصم بالكامل آخر الشهر):</span><strong>- ${totalMonthlyLoansAll.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between"><span>إجمالي أقساط السلف الدائمة المقسطة:</span><strong class="text-rose-700">- ${totalInstLoansAll.toLocaleString()} ج.م</strong></div>
-      `;
+      return bal;
     }
 
-    function exportPayrollCSV() {
-      const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
-      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'نظام الإضافي', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'إجمالي ساعات الإضافي', 'عدد السهرات الثابتة', 'إجمالي قيمة الإضافي والسهرات', 'المكافآت والحوافز', 'أيام الغياب المحفوظة', 'قيمة خصم الغياب', 'السُلف الشهرية (تسوية آخر الشهر)', 'أقساط السُلف المقسطة', 'إجمالي السُلف المخصومة', 'صافي المستحق النهائي'];
-      const rows = getScopedEmployees().map(e => {
-        const basic = Number(e.salary || 0);
-        const allowTotal = getEmpAllowancesTotal(e);
-        const gross = getEmpGrossSalary(e);
-        const st = getEmployeeCycleAttendanceTotals(e.id, cycleVal);
-        const totalOtHours = st.otDay + st.otNight;
-        const otVal = Math.round(st.otAmount);
-        const otModeLabel = e.otType && e.otType !== 'hourly' ? `ثابت (${e.otFixedVal || 150} ج.م)` : 'ساعة × 1.5';
-        const absDays = st.unexcusedEffectiveDays + st.excused;
-        const absVal = Math.round(absDays * (basic / 30));
-        const bon = getEmployeeCycleBonuses(e.id, cycleVal);
-        const loanStats = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
-        const net = Math.max(0, gross + otVal + bon - absVal - loanStats.totalDeduction);
-        return [
-          cycleVal, e.code, e.name, e.dept, e.section, otModeLabel,
-          basic, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0,
-          allowTotal, gross, totalOtHours, st.fixedOtCount, otVal, bon, absDays, absVal,
-          loanStats.monthlyTotal, loanStats.installmentTotal, loanStats.totalDeduction, net
-        ];
-      });
-      downloadCSVFile(`sequoia_payroll_${cycleVal}.csv`, [headers, ...rows]);
-    }
-
-    // --- LEAVES ---
     function updateLeaveEmpHint() {
       const empId = Number(document.getElementById('leave-emp-select').value);
       const e = employees.find(x => x.id === empId);
       const hint = document.getElementById('leave-emp-hint');
       if (!e || !hint) { if (hint) hint.innerText = ''; return; }
       const ent = computeLeaveEntitlement(e);
-      hint.innerHTML = `الشريحة: <strong>${ent.label}</strong> • المتاح: <strong class="text-emerald-700">${e.annualBalance ?? ent.regular} اعتيادية</strong> | <strong class="text-amber-700">${e.casualBalance ?? ent.casual} عارضة</strong>`;
+      const type = document.getElementById('leave-type')?.value || 'سنوية';
+      const reqDays = Number(document.getElementById('leave-days')?.value) || 0;
+      const editId = document.getElementById('edit-leave-id')?.value || null;
+      const annAvail = getAvailableLeaveBalance(e, 'سنوية', editId);
+      const casAvail = getAvailableLeaveBalance(e, 'عارضة', editId);
+
+      let warningHtml = '';
+      if ((type === 'سنوية' || type === 'عارضة') && reqDays > 0) {
+        const targetBal = type === 'سنوية' ? annAvail : casAvail;
+        if (reqDays > targetBal) {
+          warningHtml = `<div class="mt-1 text-rose-700 font-extrabold">⚠️ تنبيه: الأيام المطلوبة (${reqDays}) أكبر من الرصيد المسموح (${targetBal} يوم)!</div>`;
+        } else {
+          warningHtml = `<div class="mt-1 text-emerald-800 font-bold">✔️ الرصيد يسمح (المتبقي بعد الاعتماد: ${targetBal - reqDays} يوم)</div>`;
+        }
+      }
+
+      hint.innerHTML = `
+        <div>الشريحة: <strong>${ent.label}</strong> • المتاح: <strong class="text-emerald-700">${annAvail} اعتيادية</strong> | <strong class="text-amber-700">${casAvail} عارضة</strong></div>
+        ${warningHtml}
+      `;
     }
 
     function recalcLeaveNetDays() {
@@ -2151,9 +1975,11 @@
       document.getElementById('leave-days').value = res.workingDays;
       msg.classList.remove('hidden');
       msg.innerText = `إجمالي الفترة ${res.totalDays} يوم: تم استبعاد ${res.weekendDays} يوم عطلة (خميس/جمعة) = ${res.workingDays} يوم عمل فعلي.`;
+      updateLeaveEmpHint();
     }
 
     function submitLeaveRequest() {
+      const editId = document.getElementById('edit-leave-id')?.value;
       const empId = Number(document.getElementById('leave-emp-select').value);
       const e = employees.find(x => x.id === empId);
       if (!e) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
@@ -2164,27 +1990,181 @@
       const notes = document.getElementById('leave-notes').value.trim();
       if (days <= 0) { showToast('الفترة المختارة تقع في العطلة الأسبوعية', '⚠️'); return; }
 
+      if (editId) {
+        const idx = leaves.findIndex(x => String(x.id) === String(editId));
+        if (idx === -1) return;
+        const oldLeave = leaves[idx];
+        const wasApproved = isLeaveFinalApproved(oldLeave.status);
+
+        // If previously approved, restore balance first before validating new days
+        if (wasApproved) {
+          const oldEmp = employees.find(x => x.id === oldLeave.empId);
+          if (oldEmp) {
+            if (oldLeave.type === 'سنوية') oldEmp.annualBalance = (Number(oldEmp.annualBalance) || 0) + Number(oldLeave.days);
+            if (oldLeave.type === 'عارضة') oldEmp.casualBalance = (Number(oldEmp.casualBalance) || 0) + Number(oldLeave.days);
+          }
+        }
+
+        // Validate new balance if it stays approved
+        if (wasApproved && (type === 'سنوية' || type === 'عارضة')) {
+          const avail = getAvailableLeaveBalance(e, type);
+          if (days > avail) {
+            // Re-deduct old leave so state stays consistent if validation fails
+            const oldEmp = employees.find(x => x.id === oldLeave.empId);
+            if (oldEmp) {
+              if (oldLeave.type === 'سنوية') oldEmp.annualBalance = Math.max(0, (Number(oldEmp.annualBalance) || 0) - Number(oldLeave.days));
+              if (oldLeave.type === 'عارضة') oldEmp.casualBalance = Math.max(0, (Number(oldEmp.casualBalance) || 0) - Number(oldLeave.days));
+            }
+            showToast(`لا يمكن التعديل: الرصيد المتاح (${avail} يوم) أقل من المدة الجديدة (${days} يوم)`, '⚠️');
+            return;
+          }
+          if (type === 'سنوية') e.annualBalance = Math.max(0, (Number(e.annualBalance) || 0) - days);
+          if (type === 'عارضة') e.casualBalance = Math.max(0, (Number(e.casualBalance) || 0) - days);
+        }
+
+        leaves[idx] = {
+          ...oldLeave,
+          empId: e.id,
+          empName: e.name,
+          dept: e.dept,
+          section: e.section,
+          type,
+          days,
+          from,
+          to,
+          notes: notes || oldLeave.notes
+        };
+        persistAll();
+        resetLeaveForm();
+        refreshAllViews();
+        showToast(wasApproved ? 'تم تعديل الإجازة المعتمدة وتحديث رصيد الموظف تلقائياً' : 'تم تعديل بيانات طلب الإجازة بنجاح', '✏️');
+        return;
+      }
+
       leaves.unshift({
-        id: Date.now(), empId: e.id, empName: e.name, dept: e.dept, section: e.section,
-        type, days, from, to, notes, status: 'بانتظار الاعتماد'
+        id: Date.now(),
+        empId: e.id,
+        empName: e.name,
+        dept: e.dept,
+        section: e.section,
+        type,
+        days,
+        from,
+        to,
+        notes,
+        submittedBy: currentUser ? currentUser.displayName : 'الموظف',
+        status: 'بانتظار موافقة المدير المباشر'
       });
       persistAll();
+      resetLeaveForm();
       refreshAllViews();
-      showToast('تم تسجيل طلب الإجازة بنجاح');
+      showToast('تم رفع طلب الإجازة للمدير المباشر بنجاح', '📤');
+    }
+
+    function managerApproveLeave(id) {
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      l.status = 'موافقة المدير المباشر - بانتظار HR';
+      l.managerApprovedBy = currentUser ? currentUser.displayName : 'المدير المباشر';
+      persistAll();
+      refreshAllViews();
+      showToast('تمت موافقة المدير المباشر ورُفع الطلب لاعتماد الموارد البشرية (HR)', '👍');
     }
 
     function approveLeaveRequest(id) {
-      const l = leaves.find(x => x.id === id);
-      if (!l) return;
-      l.status = 'معتمدة';
-      const e = employees.find(x => x.id === l.empId);
-      if (e) {
-        if (l.type === 'سنوية') e.annualBalance = Math.max(0, (e.annualBalance ?? 14) - l.days);
-        if (l.type === 'عارضة') e.casualBalance = Math.max(0, (e.casualBalance ?? 7) - l.days);
+      if (!canCurrentUserFinalApproveLeave()) {
+        showToast('الاعتماد النهائي وخصم الرصيد من صلاحية الموارد البشرية (HR) فقط', '🔒');
+        return;
       }
+      const l = leaves.find(x => x.id === id);
+      if (!l || isLeaveFinalApproved(l.status)) return;
+      const e = employees.find(x => x.id === l.empId);
+      if (!e) { showToast('لم يتم العثور على ملف الموظف', '⚠️'); return; }
+
+      if (l.type === 'سنوية' || l.type === 'عارضة') {
+        const avail = getAvailableLeaveBalance(e, l.type);
+        if (Number(l.days) > avail) {
+          showToast(`مرفوض: رصيد الموظف المسموح (${avail} يوم ${l.type}) لا يكفي لاعتماد (${l.days} يوم)`, '⚠️');
+          return;
+        }
+        if (l.type === 'سنوية') e.annualBalance = Math.max(0, avail - Number(l.days));
+        if (l.type === 'عارضة') e.casualBalance = Math.max(0, avail - Number(l.days));
+      }
+
+      l.status = 'معتمدة نهائياً (HR)';
+      l.hrApprovedBy = currentUser ? currentUser.displayName : 'HR';
       persistAll();
       refreshAllViews();
-      showToast('تم اعتماد الإجازة وخصم الرصيد');
+      showToast('تم الاعتماد النهائي للإجازة وخصم الأيام من رصيد الموظف', '✔️');
+    }
+
+    function editLeaveRequest(id) {
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('leave-form-title').innerText = `✏️ تعديل إجازة: ${l.empName}`;
+      document.getElementById('btn-cancel-leave-edit').classList.remove('hidden');
+      document.getElementById('btn-submit-leave').innerText = '💾 حفظ التعديلات وتحديث الرصيد ✔️';
+      document.getElementById('edit-leave-id').value = l.id;
+      document.getElementById('leave-emp-select').value = l.empId;
+      document.getElementById('leave-type').value = l.type;
+      document.getElementById('leave-days').value = l.days;
+      document.getElementById('leave-from').value = l.from;
+      document.getElementById('leave-to').value = l.to;
+      document.getElementById('leave-notes').value = l.notes || '';
+      updateLeaveEmpHint();
+      document.getElementById('leave-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelApprovedOrPendingLeave(id) {
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      if (l.status === 'ملغاة (حضر الموظف / خطأ)') return;
+
+      const wasApproved = isLeaveFinalApproved(l.status);
+      if (wasApproved) {
+        const e = employees.find(x => x.id === l.empId);
+        if (e) {
+          if (l.type === 'سنوية') e.annualBalance = (Number(e.annualBalance) || 0) + Number(l.days);
+          if (l.type === 'عارضة') e.casualBalance = (Number(e.casualBalance) || 0) + Number(l.days);
+        }
+      }
+
+      l.status = 'ملغاة (حضر الموظف / خطأ)';
+      l.notes = (l.notes ? l.notes + ' • ' : '') + 'تم إلغاء الإجازة واسترداد الرصيد';
+      if (String(document.getElementById('edit-leave-id')?.value) === String(id)) resetLeaveForm();
+      persistAll();
+      refreshAllViews();
+      showToast(wasApproved ? 'تم إلغاء الإجازة المعتمدة وردّ الأيام لرصيد الموظف تلقائياً' : 'تم إلغاء طلب الإجازة', '↩️');
+    }
+
+    function deleteLeaveRecord(id) {
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      if (isLeaveFinalApproved(l.status)) {
+        const e = employees.find(x => x.id === l.empId);
+        if (e) {
+          if (l.type === 'سنوية') e.annualBalance = (Number(e.annualBalance) || 0) + Number(l.days);
+          if (l.type === 'عارضة') e.casualBalance = (Number(e.casualBalance) || 0) + Number(l.days);
+        }
+      }
+      leaves = leaves.filter(x => x.id !== id);
+      if (String(document.getElementById('edit-leave-id')?.value) === String(id)) resetLeaveForm();
+      persistAll();
+      refreshAllViews();
+      showToast('تم حذف السجل واسترداد أي رصيد مخصوم', '🗑️');
+    }
+
+    function resetLeaveForm() {
+      document.getElementById('leave-form-title').innerText = '📝 تقديم طلب إجازة (يرفع للمدير المباشر ثم HR)';
+      document.getElementById('btn-cancel-leave-edit').classList.add('hidden');
+      document.getElementById('btn-submit-leave').innerText = '📤 رفع الطلب للمدير المباشر ✔️';
+      document.getElementById('edit-leave-id').value = '';
+      document.getElementById('leave-days').value = 1;
+      document.getElementById('leave-from').value = '';
+      document.getElementById('leave-to').value = '';
+      document.getElementById('leave-notes').value = '';
+      document.getElementById('leave-weekend-msg').classList.add('hidden');
+      updateLeaveEmpHint();
     }
 
     function printLeaveDoc(id) {
@@ -2208,12 +2188,14 @@
             <div><strong>عدد أيام العمل:</strong> ${l.days} يوم</div>
             <div><strong>من تاريخ:</strong> ${l.from}</div>
             <div><strong>إلى تاريخ:</strong> ${l.to}</div>
+            <div><strong>حالة الطلب:</strong> ${l.status}</div>
+            <div><strong>المدير المباشر:</strong> ${l.managerApprovedBy || '-'}</div>
             <div class="col-span-2"><strong>ملاحظات / القائم بالعمل:</strong> ${l.notes || '-'}</div>
           </div>
           <div class="grid grid-cols-3 gap-4 pt-12 text-center text-xs font-bold">
             <div>توقيع الموظف<br><br>....................</div>
-            <div>اعتماد مدير الإدارة<br><br>....................</div>
-            <div>اعتماد الموارد البشرية<br><br>....................</div>
+            <div>موافقة المدير المباشر<br><br>${l.managerApprovedBy || '....................'}</div>
+            <div>اعتماد الموارد البشرية (HR)<br><br>${l.hrApprovedBy || '....................'}</div>
           </div>
         </div>`;
       window.print();
@@ -2222,24 +2204,52 @@
     function renderLeavesTable() {
       const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
       const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+      const isHrApprover = canCurrentUserFinalApproveLeave();
       const scopedLeaves = leaves.filter(l => {
         if (scopeDept && l.dept !== scopeDept) return false;
         if (scopeSec && l.section !== scopeSec) return false;
         return true;
       });
       document.getElementById('leaves-tbody').innerHTML = scopedLeaves.length
-        ? scopedLeaves.map(l => `
-          <tr>
+        ? scopedLeaves.map(l => {
+          const isFinal = isLeaveFinalApproved(l.status);
+          const isCancelled = l.status.startsWith('ملغاة');
+          const isMgrDone = l.status.includes('موافقة المدير المباشر');
+
+          let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">1️⃣ بانتظار المدير المباشر</span>`;
+          if (isMgrDone) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-900">2️⃣ موافقة المدير - بانتظار HR</span>`;
+          if (isFinal) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">✔️ ${l.status}</span>`;
+          if (isCancelled) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">↩️ ${l.status}</span>`;
+
+          const mgrBtn = (!isFinal && !isCancelled && !isMgrDone)
+            ? `<button onclick="managerApproveLeave(${l.id})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">موافقة المدير</button>`
+            : '';
+          const hrBtn = (!isFinal && !isCancelled && isHrApprover)
+            ? `<button onclick="approveLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">اعتماد HR</button>`
+            : '';
+          const editBtn = (!isCancelled && (isHrApprover || !isFinal))
+            ? `<button onclick="editLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold">✏️ تعديل</button>`
+            : '';
+          const cancelBtn = (!isCancelled && (isHrApprover || !isFinal))
+            ? `<button onclick="cancelApprovedOrPendingLeave(${l.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold" title="إلغاء الإجازة واسترداد الرصيد إذا حضر الموظف">↩️ إلغاء/حضور</button>`
+            : '';
+
+          return `
+          <tr class="${isCancelled ? 'bg-slate-50 opacity-75' : 'hover:bg-slate-50'}">
             <td class="p-3 font-bold">${l.empName}</td>
             <td class="p-3">${l.dept} - ${l.section}</td>
             <td class="p-3 font-bold text-emerald-800">${l.type} (${l.days} يوم)</td>
             <td class="p-3">${l.from} ⬅️ ${l.to}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${l.status === 'معتمدة' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${l.status}</span></td>
+            <td class="p-3">${statusBadge}</td>
             <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-              ${l.status !== 'معتمدة' ? `<button onclick="approveLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">اعتماد</button>` : ''}
+              ${mgrBtn}
+              ${hrBtn}
+              ${editBtn}
+              ${cancelBtn}
               <button onclick="printLeaveDoc(${l.id})" class="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-bold">🖨️ طباعة</button>
             </td>
-          </tr>`).join('')
+          </tr>`;
+        }).join('')
         : `<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد طلبات إجازة مسجلة ضمن نطاق صلاحيتك</td></tr>`;
     }
 
@@ -2453,6 +2463,7 @@
         salary: document.getElementById('perm-salary').checked,
         loans: document.getElementById('perm-loans').checked,
         leaves: document.getElementById('perm-leaves').checked,
+        approveHr: document.getElementById('perm-approve-hr').checked,
         custody: document.getElementById('perm-custody').checked,
         users: document.getElementById('perm-users').checked
       };
@@ -2494,6 +2505,7 @@
       document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
       document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
       document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
+      document.getElementById('perm-approve-hr').checked = Boolean(u.perms.approveHr || u.perms.editEmp);
       document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
       document.getElementById('perm-users').checked = Boolean(u.perms.users);
     }
@@ -2522,7 +2534,7 @@
       if (!tbody) return;
       const permLabels = {
         dashboard: 'الرئيسية', employees: 'الموظفون', editEmp: 'تعديل الهيكل/الموظفين',
-        salary: 'الرواتب والبصمة', loans: 'السلف', leaves: 'الإجازات', custody: 'العهد', users: 'الصلاحيات'
+        salary: 'الرواتب والبصمة', loans: 'السلف', leaves: 'رفع/موافقة الإجازات', approveHr: 'اعتماد HR النهائي', custody: 'العهد', users: 'الصلاحيات'
       };
       tbody.innerHTML = systemUsers.map(u => {
         const activePerms = Object.entries(u.perms || {}).filter(([, v]) => v).map(([k]) => permLabels[k] || k).join(' • ');
@@ -2572,7 +2584,7 @@
       document.getElementById('kpi-insured').innerText = `${insured} مؤمن عليه`;
       document.getElementById('kpi-uninsured').innerText = `${scoped.length - insured} غير مؤمن / قيد التأمين`;
 
-      const pendingLvs = leaves.filter(l => l.status !== 'معتمدة').length;
+      const pendingLvs = leaves.filter(l => !isLeaveFinalApproved(l.status) && !l.status.startsWith('ملغاة')).length;
       document.getElementById('kpi-pending-leaves').innerText = `${pendingLvs} طلب`;
       const totalBonusesAll = monthlyBonuses.reduce((s, b) => s + Number(b.amount || 0), 0);
       const bonusKpiEl = document.getElementById('kpi-total-bonuses-kpi');
