@@ -550,8 +550,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <div>
                 <h3 class="font-extrabold text-sm text-slate-900">سجل طلبات الإجازات، مسار الاعتماد، والتعديل/الإلغاء</h3>
-                <p class="text-[11px] text-slate-500">المسار: 1️⃣ رفع الموظف ⬅️ 2️⃣ موافقة المدير المباشر ⬅️ 3️⃣ اعتماد HR (مع التحقق من الرصيد وإمكانية التعديل أو الإلغاء لحضور الموظف)</p>
+                <p class="text-[11px] text-slate-500">المسار الإلزامي: <strong>1️⃣ رفع الموظف</strong> ⬅️ <strong>2️⃣ دخول المدير المباشر بحسابه والموافقة</strong> ⬅️ <strong>3️⃣ اعتماد HR النهائي وخصم الرصيد</strong></p>
               </div>
+              <div id="leaves-workflow-summary" class="flex flex-wrap gap-1.5 text-[11px] font-extrabold"></div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-right text-xs">
@@ -561,7 +562,7 @@
                     <th class="p-3">الإدارة / القسم</th>
                     <th class="p-3">النوع والمدة</th>
                     <th class="p-3">الفترة</th>
-                    <th class="p-3">مرحلة الاعتماد</th>
+                    <th class="p-3">مسار التوقيعات (الموظف / المدير / HR)</th>
                     <th class="p-3 text-center">إجراءات الاعتماد والتعديل</th>
                   </tr>
                 </thead>
@@ -717,14 +718,18 @@
               </div>
             </div>
             <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border">
-              <div class="font-extrabold text-slate-800 mb-1">الأذونات والتبويبات المسموحة:</div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold text-slate-800">الأذونات والتبويبات المسموحة:</span>
+                <button type="button" onclick="applyManagerPresetPerms()" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">⚡ صلاحيات مدير إدارة/قسم</button>
+              </div>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked class="accent-emerald-600" /> الرئيسية والمؤشرات</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked class="accent-emerald-600" /> عرض سجل الموظفين</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" class="accent-emerald-600" /> إضافة وتعديل الموظفين والهيكل</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة والمكافآت</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" class="accent-emerald-600" /> إدارة السُلف والأقساط</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> الإجازات (تقديم وموافقة المدير المباشر)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-approve-hr" class="accent-emerald-600" /> الاعتماد النهائي للإجازات (صلاحية HR / الإدارة العليا)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> عرض وتقديم طلبات الإجازات (للموظفين)</label>
+              <label class="flex items-center gap-2 text-blue-900 font-extrabold"><input type="checkbox" id="perm-approve-mgr" class="accent-blue-600" /> ✔️ موافقة المدير المباشر على إجازات إدارته/قسمه</label>
+              <label class="flex items-center gap-2 text-emerald-900 font-extrabold"><input type="checkbox" id="perm-approve-hr" class="accent-emerald-600" /> ✅ الاعتماد النهائي للإجازات وخصم الرصيد (صلاحية HR)</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" class="accent-emerald-600" /> إدارة العُهد ومهمات الوقاية</label>
               <label class="flex items-center gap-2"><input type="checkbox" id="perm-users" class="accent-emerald-600" /> إدارة المستخدمين والصلاحيات</label>
             </div>
@@ -931,7 +936,7 @@
         password: "123",
         deptScope: "",
         secScope: "",
-        perms: { dashboard: true, employees: true, editEmp: true, salary: true, loans: true, leaves: true, approveHr: true, custody: true, users: true }
+        perms: { dashboard: true, employees: true, editEmp: true, salary: true, loans: true, leaves: true, approveMgr: true, approveHr: true, custody: true, users: true }
       }
     ];
 
@@ -1114,9 +1119,10 @@
       let firstAllowed = null;
       Object.entries(map).forEach(([permKey, navId]) => {
         const el = document.getElementById(navId);
+        const isAllowed = permKey === 'leaves' ? Boolean(p.leaves || p.approveMgr || p.approveHr) : Boolean(p[permKey]);
         if (el) {
-          el.classList.toggle('hidden', !p[permKey]);
-          if (p[permKey] && !firstAllowed) firstAllowed = permKey === 'salary' ? 'attendance' : permKey;
+          el.classList.toggle('hidden', !isAllowed);
+          if (isAllowed && !firstAllowed) firstAllowed = permKey === 'salary' ? 'attendance' : permKey;
         }
       });
       document.getElementById('btn-add-emp')?.classList.toggle('hidden', !p.editEmp);
@@ -1124,30 +1130,60 @@
       document.getElementById('btn-import-csv')?.classList.toggle('hidden', !p.editEmp);
       if (firstAllowed) switchTab(firstAllowed, true);
     }
+    // --- LEAVES (3-STAGE APPROVAL: EMPLOYEE -> DIRECT MANAGER -> HR) ---
+    function isLeaveFinalApproved(status) {
+      return status === 'معتمدة نهائياً (HR)' || status === 'معتمدة';
+    }
 
-    function switchTab(tabName, skipLoader = false) {
+    function canCurrentUserManagerApproveLeave() {
+      if (!currentUser) return false;
+      if (currentUser.id === 1) return true;
+      const p = currentUser.perms || {};
+      // Any user explicitly granted Manager Approval, or any scoped department/section supervisor with leaves access
+      return Boolean(p.approveMgr || ((currentUser.deptScope || currentUser.secScope) && p.leaves));
+    }
+
+    function canCurrentUserFinalApproveLeave() {
+      if (!currentUser) return false;
+      if (currentUser.id === 1) return true;
+      const p = currentUser.perms || {};
+      return Boolean(p.approveHr || p.editEmp || p.users);
+    }
+
+    function applyManagerPresetPerms() {
+      document.getElementById('perm-dashboard').checked = true;
+      document.getElementById('perm-employees').checked = true;
+      document.getElementById('perm-edit-emp').checked = false;
+      document.getElementById('perm-salary').checked = false;
+      document.getElementById('perm-loans').checked = false;
+      document.getElementById('perm-leaves').checked = true;
+      document.getElementById('perm-approve-mgr').checked = true;
+      document.getElementById('perm-approve-hr').checked = false;
+      document.getElementById('perm-custody').checked = false;
+      document.getElementById('perm-users').checked = false;
+      showToast('تم تفعيل صلاحيات المدير المباشر (يرى إدارته/قسمه ويوافق على إجازاتهم)', '⚡');
+    }
+
+    function switchTab(tabId, instant = false) {
       const titles = {
         dashboard: 'الرئيسية والمؤشرات العامة',
-        employees: 'سجل الموظفين والهيكل التنظيمي',
-        attendance: 'البصمة والمكافآت وحاسبة الرواتب (25 إلى 24)',
-        leaves: 'إدارة الإجازات والنماذج الرسمية',
-        loans: 'السُلف المالية والأقساط الشهرية',
+        employees: 'سجل الموظفين والهيكل التنظيمي والبدلات',
+        attendance: 'البصمة والإضافي والسهرات والمكافآت وكشف المرتبات',
+        leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ⬅️ المدير ⬅️ HR)',
+        loans: 'السُلف الشهرية والأقساط الدائمة',
         custody: 'العُهد ومهمات الوقاية الشخصية',
-        users: 'المستخدمون وصلاحيات الإدارات والأقسام'
+        users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
         ['dashboard', 'employees', 'attendance', 'leaves', 'loans', 'custody', 'users'].forEach(t => {
-          document.getElementById(`tab-${t}`)?.classList.add('hidden');
-          document.getElementById(`nav-${t}`)?.classList.remove('active');
+          document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tabId);
+          document.getElementById(`nav-${t}`)?.classList.toggle('active', t === tabId);
         });
-        document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
-        document.getElementById(`nav-${tabName}`)?.classList.add('active');
-        document.getElementById('header-title').innerText = titles[tabName] || 'سكويا اتش ار';
+        const titleEl = document.getElementById('header-title');
+        if (titleEl && titles[tabId]) titleEl.innerText = titles[tabId];
+        refreshAllViews();
       };
-      if (skipLoader) {
-        show();
-        return;
-      }
+      if (instant) { show(); return; }
       const loader = document.getElementById('section-loader');
       loader.classList.remove('hidden');
       setTimeout(() => {
@@ -2282,13 +2318,57 @@
         from,
         to,
         notes,
-        submittedBy: currentUser ? currentUser.displayName : 'الموظف',
+        submittedBy: currentUser ? currentUser.displayName : e.name,
+        submittedAt: new Date().toLocaleDateString('ar-EG'),
         status: 'بانتظار موافقة المدير المباشر'
       });
       persistAll();
       resetLeaveForm();
       refreshAllViews();
-      showToast('تم رفع طلب الإجازة للمدير المباشر بنجاح', '📤');
+      showToast('تم رفع طلب الإجازة من الموظف وبانتظار دخول المدير المباشر للموافقة', '📤');
+    }
+
+    function managerApproveLeave(id) {
+      if (!canCurrentUserManagerApproveLeave()) {
+        showToast('ليس لديك صلاحية موافقة المدير المباشر', '🔒');
+        return;
+      }
+      const l = leaves.find(x => x.id === id);
+      if (!l) return;
+      l.status = 'موافقة المدير المباشر - بانتظار HR';
+      l.managerApprovedBy = currentUser ? currentUser.displayName : 'المدير المباشر';
+      l.managerApprovedAt = new Date().toLocaleDateString('ar-EG');
+      persistAll();
+      refreshAllViews();
+      showToast(`تم تسجيل موافقة المدير (${l.managerApprovedBy}) وتحويل الطلب لاعتماد HR`, '👍');
+    }
+
+    function approveLeaveRequest(id) {
+      if (!canCurrentUserFinalApproveLeave()) {
+        showToast('الاعتماد النهائي وخصم الرصيد من صلاحية الموارد البشرية (HR) فقط', '🔒');
+        return;
+      }
+      const l = leaves.find(x => x.id === id);
+      if (!l || isLeaveFinalApproved(l.status)) return;
+      const e = employees.find(x => x.id === l.empId);
+      if (!e) { showToast('لم يتم العثور على ملف الموظف', '⚠️'); return; }
+
+      if (l.type === 'سنوية' || l.type === 'عارضة') {
+        const avail = getAvailableLeaveBalance(e, l.type);
+        if (Number(l.days) > avail) {
+          showToast(`مرفوض: رصيد الموظف المسموح (${avail} يوم ${l.type}) لا يكفي لاعتماد (${l.days} يوم)`, '⚠️');
+          return;
+        }
+        if (l.type === 'سنوية') e.annualBalance = Math.max(0, avail - Number(l.days));
+        if (l.type === 'عارضة') e.casualBalance = Math.max(0, avail - Number(l.days));
+      }
+
+      l.status = 'معتمدة نهائياً (HR)';
+      l.hrApprovedBy = currentUser ? currentUser.displayName : 'HR';
+      l.hrApprovedAt = new Date().toLocaleDateString('ar-EG');
+      persistAll();
+      refreshAllViews();
+      showToast('تم الاعتماد النهائي من HR بعد موافقة الموظف والمدير وخصم الرصيد', '✅');
     }
 
     function managerApproveLeave(id) {
@@ -2434,28 +2514,49 @@
     function renderLeavesTable() {
       const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
       const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+      const isMgrApprover = canCurrentUserManagerApproveLeave();
       const isHrApprover = canCurrentUserFinalApproveLeave();
       const scopedLeaves = leaves.filter(l => {
         if (scopeDept && l.dept !== scopeDept) return false;
         if (scopeSec && l.section !== scopeSec) return false;
         return true;
       });
+
+      const summaryEl = document.getElementById('leaves-workflow-summary');
+      if (summaryEl) {
+        const waitMgr = scopedLeaves.filter(l => !isLeaveFinalApproved(l.status) && !l.status.startsWith('ملغاة') && !l.status.includes('موافقة المدير المباشر')).length;
+        const waitHr = scopedLeaves.filter(l => l.status.includes('موافقة المدير المباشر')).length;
+        summaryEl.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">بانتظار المدير: ${waitMgr}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900">وافق المدير وبانتظار HR: ${waitHr}</span>
+        `;
+      }
+
       document.getElementById('leaves-tbody').innerHTML = scopedLeaves.length
         ? scopedLeaves.map(l => {
           const isFinal = isLeaveFinalApproved(l.status);
           const isCancelled = l.status.startsWith('ملغاة');
-          const isMgrDone = l.status.includes('موافقة المدير المباشر');
+          const isMgrDone = l.status.includes('موافقة المدير المباشر') || Boolean(l.managerApprovedBy);
 
-          let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">1️⃣ بانتظار المدير المباشر</span>`;
-          if (isMgrDone) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-900">2️⃣ موافقة المدير - بانتظار HR</span>`;
-          if (isFinal) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">✔️ ${l.status}</span>`;
-          if (isCancelled) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">↩️ ${l.status}</span>`;
+          const step1 = `<div class="text-[11px] text-slate-700">1️⃣ <strong>الموظف:</strong> ${l.empName} <span class="text-slate-400">(${l.submittedAt || 'مرفوع'})</span></div>`;
+          const step2 = isMgrDone
+            ? `<div class="text-[11px] text-blue-800 font-extrabold">2️⃣ ✔️ موافقة المدير: ${l.managerApprovedBy || 'تمت الموافقة'} ${l.managerApprovedAt ? `(${l.managerApprovedAt})` : ''}</div>`
+            : `<div class="text-[11px] text-amber-700 font-bold">2️⃣ ⏳ بانتظار دخول المدير المباشر للموافقة</div>`;
+          const step3 = isFinal
+            ? `<div class="text-[11px] text-emerald-800 font-black">3️⃣ ✅ اعتماد HR النهائي: ${l.hrApprovedBy || 'HR'}</div>`
+            : (isMgrDone
+              ? `<div class="text-[11px] text-emerald-700 font-extrabold">3️⃣ 🔔 جاهز لاعتماد HR النهائي الآن</div>`
+              : `<div class="text-[11px] text-slate-400">3️⃣ اعتماد HR (بعد موافقة المدير)</div>`);
 
-          const mgrBtn = (!isFinal && !isCancelled && !isMgrDone)
-            ? `<button onclick="managerApproveLeave(${l.id})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">موافقة المدير</button>`
+          let statusBlock = isCancelled
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">↩️ ${l.status}</span>`
+            : `<div class="space-y-0.5">${step1}${step2}${step3}</div>`;
+
+          const mgrBtn = (!isFinal && !isCancelled && !isMgrDone && isMgrApprover)
+            ? `<button onclick="managerApproveLeave(${l.id})" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold shadow-sm">✔️ موافقة المدير المباشر</button>`
             : '';
           const hrBtn = (!isFinal && !isCancelled && isHrApprover)
-            ? `<button onclick="approveLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">اعتماد HR</button>`
+            ? `<button onclick="approveLeaveRequest(${l.id})" class="px-2.5 py-1 rounded ${isMgrDone ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-300' : 'bg-slate-600 hover:bg-slate-700'} text-white text-[11px] font-extrabold shadow-sm">${isMgrDone ? '✅ اعتماد HR النهائي' : 'اعتماد HR (تجاوز المدير)'}</button>`
             : '';
           const editBtn = (!isCancelled && (isHrApprover || !isFinal))
             ? `<button onclick="editLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold">✏️ تعديل</button>`
@@ -2465,12 +2566,12 @@
             : '';
 
           return `
-          <tr class="${isCancelled ? 'bg-slate-50 opacity-75' : 'hover:bg-slate-50'}">
+          <tr class="${isCancelled ? 'bg-slate-50 opacity-75' : (isMgrDone && !isFinal ? 'bg-blue-50/40' : 'hover:bg-slate-50')}">
             <td class="p-3 font-bold">${l.empName}</td>
             <td class="p-3">${l.dept} - ${l.section}</td>
             <td class="p-3 font-bold text-emerald-800">${l.type} (${l.days} يوم)</td>
             <td class="p-3">${l.from} ⬅️ ${l.to}</td>
-            <td class="p-3">${statusBadge}</td>
+            <td class="p-3">${statusBlock}</td>
             <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
               ${mgrBtn}
               ${hrBtn}
@@ -2693,6 +2794,7 @@
         salary: document.getElementById('perm-salary').checked,
         loans: document.getElementById('perm-loans').checked,
         leaves: document.getElementById('perm-leaves').checked,
+        approveMgr: document.getElementById('perm-approve-mgr').checked,
         approveHr: document.getElementById('perm-approve-hr').checked,
         custody: document.getElementById('perm-custody').checked,
         users: document.getElementById('perm-users').checked
@@ -2735,6 +2837,7 @@
       document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
       document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
       document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
+      document.getElementById('perm-approve-mgr').checked = Boolean(u.perms.approveMgr || u.deptScope);
       document.getElementById('perm-approve-hr').checked = Boolean(u.perms.approveHr || u.perms.editEmp);
       document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
       document.getElementById('perm-users').checked = Boolean(u.perms.users);
@@ -2764,7 +2867,7 @@
       if (!tbody) return;
       const permLabels = {
         dashboard: 'الرئيسية', employees: 'الموظفون', editEmp: 'تعديل الهيكل/الموظفين',
-        salary: 'الرواتب والبصمة', loans: 'السلف', leaves: 'رفع/موافقة الإجازات', approveHr: 'اعتماد HR النهائي', custody: 'العهد', users: 'الصلاحيات'
+        salary: 'الرواتب والبصمة', loans: 'السلف', leaves: 'تقديم الإجازات', approveMgr: 'موافقة المدير المباشر', approveHr: 'اعتماد HR النهائي', custody: 'العهد', users: 'الصلاحيات'
       };
       tbody.innerHTML = systemUsers.map(u => {
         const activePerms = Object.entries(u.perms || {}).filter(([, v]) => v).map(([k]) => permLabels[k] || k).join(' • ');
