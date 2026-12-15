@@ -266,6 +266,7 @@
                   <th class="p-3">الراتب الأساسي</th>
                   <th class="p-3">إجمالي البدلات</th>
                   <th class="p-3">الراتب الشامل</th>
+                  <th class="p-3">نظام الإضافي</th>
                   <th class="p-3">شريحة ورصيد الإجازات</th>
                   <th class="p-3 text-center">إجراءات</th>
                 </tr>
@@ -376,22 +377,57 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div class="sm:col-span-2">
                 <label class="block font-bold mb-1">اختر الموظف</label>
-                <select id="att-emp-select" onchange="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+                <select id="att-emp-select" onchange="onAttEmpChange()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
               </div>
               <div>
                 <label class="block font-bold mb-1">تاريخ الحركة</label>
                 <input type="date" id="att-date" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
             </div>
+
+            <!-- OVERTIME MODE SELECTOR (HOURLY 1.5x OR FIXED SHIFT/SAHRA 150/80/50) -->
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="font-extrabold text-emerald-950">⏱️ طريقة احتساب الإضافي / السهرة لهذه الحركة:</label>
+                <select id="att-ot-mode" onchange="onAttOtModeChange()" class="border border-emerald-400 bg-white rounded-lg px-2.5 py-1.5 font-extrabold text-emerald-900">
+                  <option value="hourly">بالساعات (ساعة × 1.5 من الأساسي)</option>
+                  <option value="fixed">سهرة / إضافي ثابت (150ج / 80ج / 50ج / مخصص)</option>
+                </select>
+              </div>
+
+              <div id="att-hourly-inputs" class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold mb-1">إضافي نهاري (ساعات × 1.5)</label>
+                  <input type="number" id="att-ot-day" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">إضافي ليلي (ساعات × 1.5)</label>
+                  <input type="number" id="att-ot-night" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold" />
+                </div>
+              </div>
+
+              <div id="att-fixed-inputs" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block font-bold text-emerald-900 mb-1">فئة السهرة / الإضافي الثابت</label>
+                  <select id="att-fixed-rate" onchange="onAttFixedRateChange()" class="w-full border border-emerald-300 bg-white rounded-xl p-2.5 font-extrabold text-emerald-900">
+                    <option value="150">150 ج.م (سهرة / إضافي فئة أ)</option>
+                    <option value="80">80 ج.م (سهرة / إضافي فئة ب)</option>
+                    <option value="50">50 ج.م (سهرة / إضافي فئة ج)</option>
+                    <option value="custom">مبلغ مخصص آخر...</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-emerald-900 mb-1">قيمة المرة الواحدة (ج.م)</label>
+                  <input type="number" id="att-fixed-amount" value="150" min="0" step="5" oninput="calcPayrollPreview()" class="w-full border border-emerald-300 bg-white rounded-xl p-2.5 font-extrabold text-emerald-900" />
+                </div>
+                <div>
+                  <label class="block font-bold text-emerald-900 mb-1">عدد السهرات / المرات</label>
+                  <input type="number" id="att-fixed-count" value="1" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-emerald-300 bg-white rounded-xl p-2.5 font-extrabold text-emerald-900" />
+                </div>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block font-bold mb-1">إضافي نهاري (ساعات × 1.5 على الأساسي)</label>
-                <input type="number" id="att-ot-day" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">إضافي ليلي (ساعات × 1.5 على الأساسي)</label>
-                <input type="number" id="att-ot-night" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
-              </div>
               <div>
                 <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (عدد الأيام)</label>
                 <input type="number" id="att-unexcused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
@@ -413,7 +449,7 @@
             </div>
             <div>
               <label class="block font-bold mb-1">ملاحظات الحركة / سبب الإضافي أو الغياب</label>
-              <input type="text" id="att-notes" placeholder="مثال: وردية إضافية لصب دفعة عاجلة أو غياب بعذر" class="w-full border border-slate-300 rounded-xl p-2.5" />
+              <input type="text" id="att-notes" placeholder="مثال: سهرة تشغيل إضافية أو وردية ليلية ثابتة" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
             <button id="btn-save-att" onclick="saveAttendanceEntry()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shadow-sm flex items-center justify-center gap-2 transition">
               <span>💾</span> <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>
@@ -423,7 +459,7 @@
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">📑 تصدير كشف المرتبات والأجور الشهري لقسم الحسابات</h3>
-            <p class="text-slate-600">يتم احتساب كشف المرتبات عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، إجمالي الساعات الإضافية المحفوظة، المكافآت والحوافز، خصومات الغياب المحفوظة، وأقساط السلف).</p>
+            <p class="text-slate-600">يتم احتساب كشف المرتبات عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، إجمالي الإضافي سواء بالساعة 1.5x أو السهرة الثابتة 150/80/50ج، المكافآت والحوافز، خصومات الغياب المحفوظة، وأقساط السلف).</p>
             <div id="payroll-totals-box" class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2"></div>
             <button onclick="exportPayrollCSV()" class="w-full py-3 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
               📥 تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات (Excel / CSV)
@@ -435,7 +471,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <div>
-              <h3 class="font-extrabold text-sm text-slate-900">🕒 سجل حركات الساعات الإضافية والغيابات المحفوظة للموظفين</h3>
+              <h3 class="font-extrabold text-sm text-slate-900">🕒 سجل حركات الساعات الإضافية والسهرات والغيابات المحفوظة للموظفين</h3>
               <p class="text-[11px] text-slate-500">كل حركة تُضاف بشكل مستقل وتُجمع تلقائياً في رصيد الموظف، ويمكنك تعديل أو حذف أي سجل قديم عند المراجعة</p>
             </div>
             <input type="text" id="att-ledger-search" oninput="renderAttendanceLedger()" placeholder="🔍 بحث باسم الموظف في السجل..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-60 font-bold" />
@@ -447,11 +483,10 @@
                   <th class="p-3">التاريخ</th>
                   <th class="p-3">الموظف</th>
                   <th class="p-3">الإدارة / القسم</th>
-                  <th class="p-3">إضافي نهاري</th>
-                  <th class="p-3">إضافي ليلي</th>
+                  <th class="p-3">تفاصيل الإضافي / السهرة</th>
                   <th class="p-3">غياب بدون إذن</th>
                   <th class="p-3">غياب بإذن</th>
-                  <th class="p-3">صافي أثر الحركة (على الأساسي)</th>
+                  <th class="p-3">صافي أثر الحركة</th>
                   <th class="p-3">ملاحظات</th>
                   <th class="p-3 text-center">تعديل / حذف</th>
                 </tr>
@@ -748,6 +783,30 @@
         <div>
           <label class="block font-bold text-emerald-900 mb-1">الراتب الأساسي الشهري (ج.م) *</label>
           <input type="number" id="m-salary" value="6500" oninput="previewModalGrossSalary()" class="w-full border border-emerald-400 bg-emerald-50/30 rounded-xl p-2.5 font-extrabold" />
+        </div>
+
+        <!-- DEFAULT OVERTIME POLICY FOR EMPLOYEE -->
+        <div class="sm:col-span-2 bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-emerald-950">⏱️ نظام احتساب الإضافي / السهرة الافتراضي للموظف</span>
+            <span class="text-[11px] text-emerald-800 font-bold">يُطبَّق تلقائياً عند تسجيل الإضافي</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">نظام الإضافي المعتمد</label>
+              <select id="m-ot-type" onchange="onModalOtTypeChange()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+                <option value="hourly">ساعة بساعة ونصف (1.5x من الأساسي)</option>
+                <option value="fixed_150">سهرة / إضافي ثابت (150 ج.م)</option>
+                <option value="fixed_80">سهرة / إضافي ثابت (80 ج.م)</option>
+                <option value="fixed_50">سهرة / إضافي ثابت (50 ج.م)</option>
+                <option value="fixed_custom">سهرة / إضافي بمبلغ ثابت مخصص</option>
+              </select>
+            </div>
+            <div id="m-ot-custom-wrap" class="hidden">
+              <label class="block font-bold text-slate-700 mb-1">قيمة السهرة الثابتة المخصصة (ج.م)</label>
+              <input type="number" id="m-ot-fixed-val" value="150" min="0" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-extrabold text-emerald-900" />
+            </div>
+          </div>
         </div>
 
         <!-- ALLOWANCES SECTION PER LABOR LAW -->
@@ -1332,6 +1391,9 @@
             const totalAllow = getEmpAllowancesTotal(e);
             const grossSalary = getEmpGrossSalary(e);
             const allowDetails = getEmpAllowancesSummary(e);
+            const otBadge = e.otType && e.otType !== 'hourly'
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[11px]">ثابت ${Number(e.otFixedVal || 150)} ج.م</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[11px]">ساعة × 1.5</span>`;
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-extrabold text-slate-700">${e.code}</td>
@@ -1345,6 +1407,7 @@
                   ${canSeeSalary ? `<div class="font-bold text-amber-800">${totalAllow.toLocaleString()} ج.م</div><div class="text-[10px] text-slate-500">${allowDetails}</div>` : '***'}
                 </td>
                 <td class="p-3 font-black text-emerald-900">${canSeeSalary ? grossSalary.toLocaleString() + ' ج.م' : '***'}</td>
+                <td class="p-3">${otBadge}</td>
                 <td class="p-3"><span class="font-bold text-slate-800">${ent.total} يوم</span> <span class="text-[11px] text-slate-500">(${ann} اعتيادي / ${cas} عارضة)</span></td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${canEdit ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
@@ -1352,7 +1415,22 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="11" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
+        : `<tr><td colspan="12" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
+    }
+
+    function onModalOtTypeChange() {
+      const val = document.getElementById('m-ot-type')?.value || 'hourly';
+      const wrap = document.getElementById('m-ot-custom-wrap');
+      const inp = document.getElementById('m-ot-fixed-val');
+      if (!wrap || !inp) return;
+      if (val === 'hourly') {
+        wrap.classList.add('hidden');
+      } else {
+        wrap.classList.remove('hidden');
+        if (val === 'fixed_150') inp.value = 150;
+        else if (val === 'fixed_80') inp.value = 80;
+        else if (val === 'fixed_50') inp.value = 50;
+      }
     }
 
     function previewModalGrossSalary() {
@@ -1395,6 +1473,9 @@
         onModalDeptChange(e.section);
         document.getElementById('m-title').value = e.title;
         document.getElementById('m-salary').value = e.salary;
+        document.getElementById('m-ot-type').value = e.otType || 'hourly';
+        document.getElementById('m-ot-fixed-val').value = e.otFixedVal || 150;
+        onModalOtTypeChange();
         document.getElementById('m-allow-transport').value = e.allowTransport || 0;
         document.getElementById('m-allow-housing').value = e.allowHousing || 0;
         document.getElementById('m-allow-nature').value = e.allowNature || 0;
@@ -1412,6 +1493,9 @@
         document.getElementById('m-name').value = '';
         document.getElementById('m-title').value = '';
         document.getElementById('m-salary').value = 6500;
+        document.getElementById('m-ot-type').value = 'hourly';
+        document.getElementById('m-ot-fixed-val').value = 150;
+        onModalOtTypeChange();
         document.getElementById('m-allow-transport').value = 0;
         document.getElementById('m-allow-housing').value = 0;
         document.getElementById('m-allow-nature').value = 0;
@@ -1437,6 +1521,8 @@
       const section = document.getElementById('m-section').value;
       const title = document.getElementById('m-title').value.trim();
       const salary = Number(document.getElementById('m-salary').value) || 0;
+      const otType = document.getElementById('m-ot-type')?.value || 'hourly';
+      const otFixedVal = otType === 'hourly' ? 0 : (Number(document.getElementById('m-ot-fixed-val')?.value) || 150);
       const allowTransport = Number(document.getElementById('m-allow-transport').value) || 0;
       const allowHousing = Number(document.getElementById('m-allow-housing').value) || 0;
       const allowNature = Number(document.getElementById('m-allow-nature').value) || 0;
@@ -1460,7 +1546,7 @@
         if (idx > -1) {
           employees[idx] = {
             ...employees[idx],
-            code, name, dept, section, title, salary,
+            code, name, dept, section, title, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
             hireDate, birthDate, insuranceYears, is5Percent, socStatus, healthStatus,
             annualBalance: ent.regular, casualBalance: ent.casual
@@ -1469,7 +1555,7 @@
       } else {
         const newId = employees.length ? Math.max(...employees.map(x => Number(x.id) || 0)) + 1 : 1;
         employees.unshift({
-          id: newId, code, name, dept, section, title, salary,
+          id: newId, code, name, dept, section, title, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
           hireDate, birthDate, insuranceYears, is5Percent, socStatus, healthStatus,
           annualBalance: ent.regular, casualBalance: ent.casual
@@ -1599,14 +1685,17 @@
       const type = document.getElementById('bonus-type').value;
       const mode = document.getElementById('bonus-calc-mode').value;
       const rawVal = Number(document.getElementById('bonus-input-val').value) || 0;
-      const amount = calcBonusPreview() || 0;
+      const amount = calcBonusPreview();
       const notes = document.getElementById('bonus-notes').value.trim() || type;
 
-      if (amount <= 0) { showToast('أدخل قيمة صحيحة للمكافأة أو الحافز', '⚠️'); return; }
+      if (amount <= 0) {
+        showToast('أدخل قيمة صحيحة للمكافأة أو الحافز', '⚠️');
+        return;
+      }
 
       const formulaLabel = mode === 'days'
-        ? `${type} (${rawVal} يوم من الأساسي)`
-        : (mode === 'percent' ? `${type} (${rawVal}% من الأساسي)` : `${type} (مبلغ مقطوع)`);
+        ? `${rawVal} يوم من الأساسي`
+        : (mode === 'percent' ? `${rawVal}% من الأساسي` : 'مبلغ مقطوع');
 
       monthlyBonuses.unshift({
         id: Date.now(),
@@ -1615,28 +1704,31 @@
         empName: e.name,
         dept: e.dept,
         section: e.section,
+        type,
+        mode,
+        rawVal,
         formulaLabel,
-        notes,
-        amount
+        amount,
+        notes
       });
 
       document.getElementById('bonus-notes').value = '';
       persistAll();
       refreshAllViews();
-      showToast('تم اعتماد المكافأة / الحافز وإضافته للدورة المالية', '🏆');
+      showToast('تم اعتماد وإضافة المكافأة / الحافز للشهر بنجاح', '🏆');
     }
 
     function deleteBonusRecord(id) {
       monthlyBonuses = monthlyBonuses.filter(b => b.id !== id);
       persistAll();
       refreshAllViews();
-      showToast('تم حذف المكافأة من السجل', '🗑️');
+      showToast('تم حذف المكافأة / الحافز', '🗑️');
     }
 
     function getEmployeeCycleBonuses(empId, cycleVal) {
       return monthlyBonuses
         .filter(b => b.empId === empId && (!b.cycle || b.cycle === cycleVal))
-        .reduce((sum, b) => sum + Number(b.amount || 0), 0);
+        .reduce((s, b) => s + Number(b.amount || 0), 0);
     }
 
     function renderBonusesTable() {
@@ -1656,18 +1748,70 @@
       tbody.innerHTML = list.length
         ? list.map(b => `
           <tr class="hover:bg-slate-50">
-            <td class="p-3 font-bold text-slate-900">${b.empName}</td>
+            <td class="p-3 font-extrabold text-slate-900">${b.empName}</td>
             <td class="p-3 text-slate-600">${b.dept} - ${b.section}</td>
-            <td class="p-3 font-bold text-emerald-800">${b.formulaLabel}</td>
+            <td class="p-3">
+              <div class="font-bold text-emerald-800">${b.type}</div>
+              <div class="text-[11px] text-slate-500">${b.formulaLabel || ''}</div>
+            </td>
             <td class="p-3 text-slate-600">${b.notes || '-'}</td>
-            <td class="p-3 font-black text-emerald-700">+ ${Number(b.amount).toLocaleString()} ج.م</td>
-            <td class="p-3 text-center"><button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button></td>
+            <td class="p-3 font-black text-emerald-700">+ ${Number(b.amount || 0).toLocaleString()} ج.م</td>
+            <td class="p-3 text-center">
+              <button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>
+            </td>
           </tr>`).join('')
         : `<tr><td colspan="6" class="p-5 text-center text-slate-400 font-bold">لا توجد مكافآت أو حوافز مسجلة في هذه الدورة المالية بعد</td></tr>`;
     }
 
-    // --- ATTENDANCE & PAYROLL (CUMULATIVE LEDGER + BASIC SALARY CALCULATION) ---
+    // --- ATTENDANCE & PAYROLL (CUMULATIVE LEDGER + BASIC SALARY OR FIXED OVERTIME) ---
+    function onAttEmpChange() {
+      const empId = Number(document.getElementById('att-emp-select')?.value);
+      const e = employees.find(x => x.id === empId);
+      const modeSel = document.getElementById('att-ot-mode');
+      const rateSel = document.getElementById('att-fixed-rate');
+      const amtInp = document.getElementById('att-fixed-amount');
+      if (e && modeSel) {
+        if (e.otType && e.otType !== 'hourly') {
+          modeSel.value = 'fixed';
+          const fixedAmt = Number(e.otFixedVal) || 150;
+          if (rateSel) rateSel.value = ['150', '80', '50'].includes(String(fixedAmt)) ? String(fixedAmt) : 'custom';
+          if (amtInp) amtInp.value = fixedAmt;
+        } else {
+          modeSel.value = 'hourly';
+        }
+        onAttOtModeChange();
+      } else {
+        calcPayrollPreview();
+      }
+    }
+
+    function onAttOtModeChange() {
+      const mode = document.getElementById('att-ot-mode')?.value || 'hourly';
+      document.getElementById('att-hourly-inputs')?.classList.toggle('hidden', mode !== 'hourly');
+      document.getElementById('att-fixed-inputs')?.classList.toggle('hidden', mode !== 'fixed');
+      calcPayrollPreview();
+    }
+
+    function onAttFixedRateChange() {
+      const rate = document.getElementById('att-fixed-rate')?.value || '150';
+      const amtInp = document.getElementById('att-fixed-amount');
+      if (amtInp && rate !== 'custom') {
+        amtInp.value = Number(rate);
+      }
+      calcPayrollPreview();
+    }
+
+    function getAttendanceLogOtValue(log, basicSalary) {
+      if (log.otMode === 'fixed') {
+        return (Number(log.fixedOtAmount) || 0) * (Number(log.fixedOtCount) || 0);
+      }
+      const hourRate = (Number(basicSalary) || 0) / 240;
+      return ((Number(log.otDay) || 0) + (Number(log.otNight) || 0)) * hourRate * 1.5;
+    }
+
     function getEmployeeCycleAttendanceTotals(empId, cycleVal, excludeLogId = null) {
+      const emp = employees.find(x => x.id === empId);
+      const basic = emp ? Number(emp.salary || 0) : 0;
       return attendanceLogs
         .filter(log => log.empId === empId && (!log.cycle || log.cycle === cycleVal) && String(log.id) !== String(excludeLogId))
         .reduce((acc, log) => {
@@ -1675,12 +1819,14 @@
           const uRate = log.unexcusedRate || 'auto';
           acc.otDay += Number(log.otDay || 0);
           acc.otNight += Number(log.otNight || 0);
+          acc.fixedOtCount += Number(log.fixedOtCount || 0);
+          acc.otAmount += getAttendanceLogOtValue(log, basic);
           acc.unexcused += uDays;
           acc.unexcusedEffectiveDays += calculateUnexcusedDeductionDays(uDays, uRate);
           acc.excused += Number(log.excused || 0);
           acc.count += 1;
           return acc;
-        }, { otDay: 0, otNight: 0, unexcused: 0, unexcusedEffectiveDays: 0, excused: 0, count: 0 });
+        }, { otDay: 0, otNight: 0, fixedOtCount: 0, otAmount: 0, unexcused: 0, unexcusedEffectiveDays: 0, excused: 0, count: 0 });
     }
 
     function saveAttendanceEntry() {
@@ -1691,15 +1837,20 @@
 
       const cycle = document.getElementById('cycle-select').value;
       const date = document.getElementById('att-date').value || new Date().toISOString().slice(0, 10);
-      const otDay = Number(document.getElementById('att-ot-day').value) || 0;
-      const otNight = Number(document.getElementById('att-ot-night').value) || 0;
+      const otMode = document.getElementById('att-ot-mode')?.value || 'hourly';
+      const otDay = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
+      const otNight = otMode === 'hourly' ? (Number(document.getElementById('att-ot-night').value) || 0) : 0;
+      const fixedOtAmount = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-amount').value) || 0) : 0;
+      const fixedOtCount = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-count').value) || 0) : 0;
       const unexcused = Number(document.getElementById('att-unexcused').value) || 0;
       const unexcusedRate = document.getElementById('att-unexcused-rate')?.value || '1.25';
       const excused = Number(document.getElementById('att-excused').value) || 0;
-      const notes = document.getElementById('att-notes').value.trim() || 'حركة إضافي / حضور';
+      const defaultNote = otMode === 'fixed' ? `سهرة / إضافي ثابت (${fixedOtAmount} ج.م × ${fixedOtCount})` : 'حركة إضافي / حضور';
+      const notes = document.getElementById('att-notes').value.trim() || defaultNote;
 
-      if (otDay === 0 && otNight === 0 && unexcused === 0 && excused === 0) {
-        showToast('أدخل عدد ساعات إضافي أو أيام غياب لحفظها', '⚠️');
+      const hasOt = otMode === 'hourly' ? (otDay > 0 || otNight > 0) : (fixedOtAmount > 0 && fixedOtCount > 0);
+      if (!hasOt && unexcused === 0 && excused === 0) {
+        showToast('أدخل ساعات إضافي أو سهرة ثابتة أو أيام غياب لحفظها', '⚠️');
         return;
       }
 
@@ -1709,7 +1860,7 @@
           attendanceLogs[idx] = {
             ...attendanceLogs[idx],
             cycle, date, empId: e.id, empName: e.name, dept: e.dept, section: e.section,
-            otDay, otNight, unexcused, unexcusedRate, excused, notes
+            otMode, otDay, otNight, fixedOtAmount, fixedOtCount, unexcused, unexcusedRate, excused, notes
           };
           showToast('تم تعديل سجل الإضافي / الغياب بنجاح', '✏️');
         }
@@ -1722,14 +1873,17 @@
           empName: e.name,
           dept: e.dept,
           section: e.section,
+          otMode,
           otDay,
           otNight,
+          fixedOtAmount,
+          fixedOtCount,
           unexcused,
           unexcusedRate,
           excused,
           notes
         });
-        showToast('تم حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف', '💾');
+        showToast('تم حفظ الحركة في سجل الساعات الإضافية والسهرات للموظف', '💾');
       }
 
       persistAll();
@@ -1746,8 +1900,15 @@
       document.getElementById('edit-att-id').value = log.id;
       document.getElementById('att-emp-select').value = log.empId;
       document.getElementById('att-date').value = log.date || new Date().toISOString().slice(0, 10);
+      const mode = log.otMode || 'hourly';
+      document.getElementById('att-ot-mode').value = mode;
+      onAttOtModeChange();
       document.getElementById('att-ot-day').value = log.otDay || 0;
       document.getElementById('att-ot-night').value = log.otNight || 0;
+      const fAmt = Number(log.fixedOtAmount) || 150;
+      document.getElementById('att-fixed-rate').value = ['150', '80', '50'].includes(String(fAmt)) ? String(fAmt) : 'custom';
+      document.getElementById('att-fixed-amount').value = fAmt;
+      document.getElementById('att-fixed-count').value = log.fixedOtCount || 1;
       document.getElementById('att-unexcused').value = log.unexcused || 0;
       const rateSel = document.getElementById('att-unexcused-rate');
       if (rateSel) rateSel.value = log.unexcusedRate || 'auto';
@@ -1773,12 +1934,13 @@
       document.getElementById('att-date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('att-ot-day').value = 0;
       document.getElementById('att-ot-night').value = 0;
+      document.getElementById('att-fixed-count').value = 1;
       document.getElementById('att-unexcused').value = 0;
       const rateSel = document.getElementById('att-unexcused-rate');
       if (rateSel) rateSel.value = '1.25';
       document.getElementById('att-excused').value = 0;
       document.getElementById('att-notes').value = '';
-      calcPayrollPreview();
+      onAttEmpChange();
     }
 
     function renderAttendanceLedger() {
@@ -1802,24 +1964,26 @@
             const emp = employees.find(x => x.id === log.empId);
             const basic = emp ? Number(emp.salary || 0) : 0;
             const dayRate = basic / 30;
-            const hourRate = basic / 240;
             const uDays = Number(log.unexcused || 0);
             const uRate = log.unexcusedRate || 'auto';
             const effectiveDedDays = calculateUnexcusedDeductionDays(uDays, uRate);
-            const otAmount = ((Number(log.otDay) || 0) + (Number(log.otNight) || 0)) * hourRate * 1.5;
+            const otAmount = getAttendanceLogOtValue(log, basic);
             const dedAmount = (effectiveDedDays + (Number(log.excused) || 0)) * dayRate;
             const netImpact = Math.round(otAmount - dedAmount);
             const impactBadge = netImpact >= 0
               ? `<span class="text-emerald-700 font-extrabold">+ ${netImpact.toLocaleString()} ج.م</span>`
               : `<span class="text-rose-700 font-extrabold">- ${Math.abs(netImpact).toLocaleString()} ج.م</span>`;
 
+            const otDetailsHtml = log.otMode === 'fixed'
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[11px]">سهرة ثابتة: ${Number(log.fixedOtAmount)} ج.م × ${Number(log.fixedOtCount)} = ${Math.round(otAmount)} ج.م</span>`
+              : `<span class="font-bold text-emerald-800">نهاري: ${Number(log.otDay || 0)} س • ليلي: ${Number(log.otNight || 0)} س</span>`;
+
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-bold text-slate-600">${log.date || '-'}</td>
                 <td class="p-3 font-extrabold text-slate-900">${log.empName}</td>
                 <td class="p-3 text-slate-600">${log.dept} - ${log.section}</td>
-                <td class="p-3 font-bold text-emerald-800">${Number(log.otDay || 0)} س</td>
-                <td class="p-3 font-bold text-indigo-800">${Number(log.otNight || 0)} س</td>
+                <td class="p-3">${otDetailsHtml}</td>
                 <td class="p-3">
                   <div class="font-bold text-rose-700">${uDays} يوم (${effectiveDedDays} فعلي)</div>
                   ${uDays > 0 ? `<div class="text-[10px] text-rose-600 font-semibold">${getUnexcusedRateLabel(uRate)}</div>` : ''}
@@ -1833,7 +1997,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="10" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات إضافي أو غياب محفوظة في هذه الدورة المالية بعد — أدخل الساعات بالأعلى واضغط "💾 حفظ الحركة"</td></tr>`;
+        : `<tr><td colspan="9" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات إضافي أو سهرات أو غياب محفوظة في هذه الدورة المالية بعد</td></tr>`;
     }
 
     function updateCycleSummary() {
@@ -1860,8 +2024,11 @@
       const empId = Number(document.getElementById('att-emp-select').value);
       const editId = document.getElementById('edit-att-id')?.value || null;
       const e = scoped.find(x => x.id === empId) || scoped[0];
-      const inputOtDay = Number(document.getElementById('att-ot-day').value) || 0;
-      const inputOtNight = Number(document.getElementById('att-ot-night').value) || 0;
+      const otMode = document.getElementById('att-ot-mode')?.value || 'hourly';
+      const inputOtDay = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
+      const inputOtNight = otMode === 'hourly' ? (Number(document.getElementById('att-ot-night').value) || 0) : 0;
+      const inputFixedAmt = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-amount')?.value) || 0) : 0;
+      const inputFixedCnt = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-count')?.value) || 0) : 0;
       const inputUnexcused = Number(document.getElementById('att-unexcused').value) || 0;
       const inputUnexcusedRate = document.getElementById('att-unexcused-rate')?.value || '1.25';
       const inputExcused = Number(document.getElementById('att-excused').value) || 0;
@@ -1871,20 +2038,24 @@
       } else {
         // Saved cumulative ledger + current input preview
         const saved = getEmployeeCycleAttendanceTotals(e.id, cycleVal, editId);
-        const totalOtDay = saved.otDay + inputOtDay;
-        const totalOtNight = saved.otNight + inputOtNight;
         const totalUnexcused = saved.unexcused + inputUnexcused;
         const unexcDays = saved.unexcusedEffectiveDays + calculateUnexcusedDeductionDays(inputUnexcused, inputUnexcusedRate);
         const totalExcused = saved.excused + inputExcused;
 
-        // STRICT RULE: Overtime, bonuses, and absences are calculated ONLY on Basic Salary (e.salary), NOT on Gross Salary
         const basic = Number(e.salary) || 0;
         const allowances = getEmpAllowancesTotal(e);
         const gross = basic + allowances;
         const dayRate = basic / 30;
         const hourRate = basic / 240;
 
-        const otVal = (totalOtDay + totalOtNight) * hourRate * 1.5;
+        const currentInputOtVal = otMode === 'fixed'
+          ? (inputFixedAmt * inputFixedCnt)
+          : ((inputOtDay + inputOtNight) * hourRate * 1.5);
+        const otVal = saved.otAmount + currentInputOtVal;
+        const otSummaryLabel = otMode === 'fixed'
+          ? `محفوظ ${Math.round(saved.otAmount)} ج.م + حالي (${inputFixedAmt} ج.م × ${inputFixedCnt})`
+          : `محفوظ ${Math.round(saved.otAmount)} ج.م + حالي (${inputOtDay + inputOtNight} س × 1.5x)`;
+
         const unexcVal = unexcDays * dayRate;
         const excVal = totalExcused * dayRate;
         const empBonuses = getEmployeeCycleBonuses(e.id, cycleVal);
@@ -1897,7 +2068,7 @@
           <div class="flex justify-between"><span>الراتب الأساسي (أساس الحساب):</span><strong>${basic.toLocaleString()} ج.م</strong></div>
           <div class="flex justify-between text-sky-300"><span>إجمالي البدلات الثابتة (${getEmpAllowancesSummary(e)}):</span><span>+ ${allowances.toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-slate-300 border-b border-slate-700 pb-1"><span>الراتب الشامل (الأساسي + البدلات):</span><strong>${gross.toLocaleString()} ج.م</strong></div>
-          <div class="flex justify-between text-emerald-400"><span>إجمالي الإضافي (محفوظ ${saved.otDay + saved.otNight} س + حالي ${inputOtDay + inputOtNight} س × 1.5x):</span><span>+ ${Math.round(otVal).toLocaleString()} ج.م</span></div>
+          <div class="flex justify-between text-emerald-400"><span>إجمالي الإضافي / السهرات (${otSummaryLabel}):</span><span>+ ${Math.round(otVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز المعتمدة خلال الشهر:</span><span>+ ${empBonuses.toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-rose-400"><span>غياب بدون إذن (${totalUnexcused} يوم = ${unexcDays} يوم خصم من الأساسي):</span><span>- ${Math.round(unexcVal).toLocaleString()} ج.م</span></div>
           <div class="flex justify-between text-amber-300"><span>غياب بإذن (${totalExcused} يوم من الأساسي):</span><span>- ${Math.round(excVal).toLocaleString()} ج.م</span></div>
@@ -1913,7 +2084,7 @@
       const totalBonuses = scoped.reduce((s, x) => s + getEmployeeCycleBonuses(x.id, cycleVal), 0);
       const totalSavedOtValue = scoped.reduce((s, x) => {
         const st = getEmployeeCycleAttendanceTotals(x.id, cycleVal);
-        return s + Math.round(((st.otDay + st.otNight) * (Number(x.salary || 0) / 240) * 1.5));
+        return s + Math.round(st.otAmount);
       }, 0);
       const totalSavedAbsValue = scoped.reduce((s, x) => {
         const st = getEmployeeCycleAttendanceTotals(x.id, cycleVal);
@@ -1927,7 +2098,7 @@
         <div class="flex justify-between"><span>إجمالي الرواتب الأساسية:</span><strong>${totalBasic.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between"><span>إجمالي البدلات الثابتة:</span><strong>${totalAllowances.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between text-emerald-900"><span>إجمالي الرواتب الشاملة:</span><strong>${totalGross.toLocaleString()} ج.م</strong></div>
-        <div class="flex justify-between text-emerald-700"><span>إجمالي الساعات الإضافية المحفوظة (1.5x):</span><strong>+ ${totalSavedOtValue.toLocaleString()} ج.م</strong></div>
+        <div class="flex justify-between text-emerald-700"><span>إجمالي الإضافي والسهرات المحفوظة:</span><strong>+ ${totalSavedOtValue.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between text-emerald-700"><span>إجمالي المكافآت والحوافز للدورة:</span><strong>+ ${totalBonuses.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between text-rose-700"><span>إجمالي خصومات الغياب المحفوظة:</span><strong>- ${totalSavedAbsValue.toLocaleString()} ج.م</strong></div>
         <div class="flex justify-between text-amber-800"><span>إجمالي السُلف الشهرية (تُخصم بالكامل آخر الشهر):</span><strong>- ${totalMonthlyLoansAll.toLocaleString()} ج.م</strong></div>
@@ -1937,23 +2108,24 @@
 
     function exportPayrollCSV() {
       const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
-      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'إجمالي ساعات الإضافي', 'قيمة الإضافي (1.5x)', 'المكافآت والحوافز', 'أيام الغياب المحفوظة', 'قيمة خصم الغياب', 'السُلف الشهرية (تسوية آخر الشهر)', 'أقساط السُلف المقسطة', 'إجمالي السُلف المخصومة', 'صافي المستحق النهائي'];
+      const headers = ['الدورة المالية', 'الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'نظام الإضافي', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'إجمالي ساعات الإضافي', 'عدد السهرات الثابتة', 'إجمالي قيمة الإضافي والسهرات', 'المكافآت والحوافز', 'أيام الغياب المحفوظة', 'قيمة خصم الغياب', 'السُلف الشهرية (تسوية آخر الشهر)', 'أقساط السُلف المقسطة', 'إجمالي السُلف المخصومة', 'صافي المستحق النهائي'];
       const rows = getScopedEmployees().map(e => {
         const basic = Number(e.salary || 0);
         const allowTotal = getEmpAllowancesTotal(e);
         const gross = getEmpGrossSalary(e);
         const st = getEmployeeCycleAttendanceTotals(e.id, cycleVal);
         const totalOtHours = st.otDay + st.otNight;
-        const otVal = Math.round(totalOtHours * (basic / 240) * 1.5);
+        const otVal = Math.round(st.otAmount);
+        const otModeLabel = e.otType && e.otType !== 'hourly' ? `ثابت (${e.otFixedVal || 150} ج.م)` : 'ساعة × 1.5';
         const absDays = st.unexcusedEffectiveDays + st.excused;
         const absVal = Math.round(absDays * (basic / 30));
         const bon = getEmployeeCycleBonuses(e.id, cycleVal);
         const loanStats = getEmployeeLoanDeductionBreakdown(e.id, cycleVal);
         const net = Math.max(0, gross + otVal + bon - absVal - loanStats.totalDeduction);
         return [
-          cycleVal, e.code, e.name, e.dept, e.section,
+          cycleVal, e.code, e.name, e.dept, e.section, otModeLabel,
           basic, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0,
-          allowTotal, gross, totalOtHours, otVal, bon, absDays, absVal,
+          allowTotal, gross, totalOtHours, st.fixedOtCount, otVal, bon, absDays, absVal,
           loanStats.monthlyTotal, loanStats.installmentTotal, loanStats.totalDeduction, net
         ];
       });
@@ -2386,6 +2558,7 @@
       });
       updateLeaveEmpHint();
       calcBonusPreview();
+      onAttEmpChange();
     }
 
     function renderDashboard() {
