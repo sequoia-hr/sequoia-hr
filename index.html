@@ -1094,6 +1094,23 @@
       if (!fromStr || !toStr) return { workingDays: 1, weekendDays: 0, totalDays: 1 };
       const s = new Date(fromStr + 'T00:00:00');
       const e = new Date(toStr + 'T00:00:00');
+      if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) {
+        return { workingDays: 0, weekendDays: 0, totalDays: 0 };
+      }
+      let workingDays = 0;
+      let weekendDays = 0;
+      let totalDays = 0;
+      const cur = new Date(s);
+      while (cur <= e) {
+        totalDays++;
+        const day = cur.getDay(); // 4 = Thursday, 5 = Friday
+        if (day === 4 || day === 5) weekendDays++;
+        else workingDays++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      return { workingDays, weekendDays, totalDays };
+    }
+
     function calculateUnexcusedDeductionDays(days, rateMode = 'auto') {
       const n = Math.max(0, Number(days) || 0);
       if (n === 0) return 0;
