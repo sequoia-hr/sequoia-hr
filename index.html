@@ -1076,12 +1076,16 @@
       }
       try {
         const app = mod.initializeApp(cfg);
-        const auth = mod.getAuth(app);
         const db = mod.getFirestore(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await mod.signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await mod.signInAnonymously(auth);
+        try {
+          const auth = mod.getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await mod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await mod.signInAnonymously(auth);
+          }
+        } catch (authErr) {
+          console.warn('Auth skipped, continuing with direct Firestore connection:', authErr?.code || authErr);
         }
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'sequoia-hr-prod';
         _cloudDb = db;
@@ -1119,11 +1123,16 @@
           _isApplyingRemoteUpdate = false;
         }, (err) => {
           console.error('Cloud sync error:', err);
-          updateCloudBadge('⚠️ تعذر الاتصال بالسحابة (حفظ محلي نشط)', false);
+          const code = err?.code || '';
+          if (code === 'permission-denied') {
+            updateCloudBadge('⚠️ فعّل Start in test mode في قواعد Firestore', false);
+          } else {
+            updateCloudBadge(`⚠️ تعذر الاتصال بالسحابة (${code || 'تأكد من إنشاء Firestore'})`, false);
+          }
         });
       } catch (err) {
         console.error('Firebase init error:', err);
-        updateCloudBadge('⚠️ إعدادات السحابة غير مكتملة', false);
+        updateCloudBadge(`⚠️ خطأ تهيئة السحابة: ${err?.message || ''}`, false);
       }
     };
 
