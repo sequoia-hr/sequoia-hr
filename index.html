@@ -135,13 +135,16 @@
       <div class="p-4 border-t border-white/10 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="truncate">
-            <div class="text-[10px] text-emerald-300 font-bold" id="cloud-status-badge">💾 حفظ تلقائي نشط</div>
+            <div class="text-[10px] text-emerald-300 font-bold" id="cloud-status-badge">⏳ جارٍ الاتصال بالسحابة...</div>
             <div id="active-user-label" class="font-extrabold text-white truncate">Admin</div>
           </div>
           <button onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-white text-[#153e2e] hover:bg-emerald-50 font-extrabold text-xs shadow-sm shrink-0">
             خروج
           </button>
         </div>
+        <button onclick="openCloudConfigModal()" class="w-full py-1.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition">
+          <span>☁️</span> إعدادات المزامنة السحابية (كمبيوتر / موبايل)
+        </button>
         <button onclick="openMyAccountSettings()" class="w-full py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
           <span>🔑</span> تعديل اسم المستخدم وكلمة المرور
         </button>
@@ -915,6 +918,48 @@
   <!-- PRINTABLE A4 DOCUMENT -->
   <div id="print-area" class="hidden p-8 text-slate-900"></div>
 
+  <!-- CLOUD SYNC CONFIG MODAL -->
+  <div id="cloud-config-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">☁️ ربط قاعدة البيانات السحابية لمزامنة الكمبيوتر والموبايل لحظياً</h3>
+        <button onclick="document.getElementById('cloud-config-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl space-y-1.5 text-emerald-950">
+        <div class="font-extrabold">كيف تربط موقعك على Railway ليعمل بنفس البيانات على كل الأجهزة؟</div>
+        <ol class="list-decimal list-inside space-y-1 text-[11px]">
+          <li>افتح <strong>console.firebase.google.com</strong> بحساب Gmail وأنشئ مشروعاً مجانياً باسم <strong>sequoia-hr</strong>.</li>
+          <li>من القائمة الجانبية اختر <strong>Build ⬅️ Firestore Database</strong> واضغط <strong>Create database</strong> (اختر Start in test mode).</li>
+          <li>من <strong>Project Settings (⚙️)</strong> أضف تطبيق Web (`&lt;/&gt;`) وانسخ كود <code>firebaseConfig</code> الصغير والصقه بالأسفل ثم اضغط <strong>حفظ وتفعيل المزامنة السحابية</strong>.</li>
+        </ol>
+      </div>
+      <div>
+        <label class="block font-extrabold text-slate-800 mb-1">كود إعدادات Firebase (firebaseConfig JSON):</label>
+        <textarea id="custom-firebase-config-input" rows="6" placeholder='{"apiKey": "AIzaSy...", "authDomain": "sequoia-hr.firebaseapp.com", "projectId": "sequoia-hr", ...}' class="w-full border border-slate-300 rounded-xl p-3 font-mono text-[11px] text-left dir-ltr bg-slate-50 focus:outline-none focus:border-emerald-600"></textarea>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+        <button onclick="forcePushLocalToCloud()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold">
+          ⬆️ رفع بيانات هذا الجهاز للسحابة الآن
+        </button>
+        <div class="flex gap-2">
+          <button onclick="document.getElementById('cloud-config-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إغلاق</button>
+          <button onclick="saveCustomFirebaseConfig()" class="px-5 py-2 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">حفظ وتفعيل المزامنة ☁️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window._fbModule = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, setDoc, onSnapshot };
+    if (typeof window.initCloudSync === 'function') {
+      window.initCloudSync();
+    }
+  </script>
+
   <script>
     // --- DEFAULT DATA & STORAGE KEYS ---
     const DEFAULT_ORG = {
@@ -990,8 +1035,89 @@
     let monthlyBonuses = loaded.bons;
     let attendanceLogs = loaded.attLogs;
     let currentUser = null;
+    let _cloudDb = null;
+    let _cloudDocRef = null;
+    let _isApplyingRemoteUpdate = false;
 
-    function persistAll() {
+    function getResolvedFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (e) {}
+      }
+      const savedCustom = localStorage.getItem('sq_custom_fb_config_v1');
+      if (savedCustom) {
+        try { return JSON.parse(savedCustom); } catch (e) {}
+      }
+      return null;
+    }
+
+    function updateCloudBadge(text, ok = true) {
+      const el = document.getElementById('cloud-status-badge');
+      if (!el) return;
+      el.innerText = text;
+      el.className = ok ? 'text-[10px] text-emerald-300 font-bold' : 'text-[10px] text-amber-300 font-bold';
+    }
+
+    window.initCloudSync = async function() {
+      const mod = window._fbModule;
+      const cfg = getResolvedFirebaseConfig();
+      if (!mod || !cfg || !cfg.apiKey) {
+        updateCloudBadge('💾 حفظ محلي (اضغط إعدادات السحابة للمزامنة)', false);
+        return;
+      }
+      try {
+        const app = mod.initializeApp(cfg);
+        const auth = mod.getAuth(app);
+        const db = mod.getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await mod.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await mod.signInAnonymously(auth);
+        }
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sequoia-hr-prod';
+        _cloudDb = db;
+        _cloudDocRef = mod.doc(db, 'artifacts', appId, 'public', 'data', 'sequoia_state', 'master_v1');
+
+        mod.onSnapshot(_cloudDocRef, (snap) => {
+          updateCloudBadge('☁️ متصل بالسحابة ومُزامَن لحظياً', true);
+          if (!snap.exists()) {
+            pushStateToCloud();
+            return;
+          }
+          const data = snap.data();
+          if (!data) return;
+          _isApplyingRemoteUpdate = true;
+          if (data.ORG_STRUCTURE) ORG_STRUCTURE = data.ORG_STRUCTURE;
+          if (Array.isArray(data.employees)) employees = data.employees;
+          if (Array.isArray(data.leaves)) leaves = data.leaves;
+          if (Array.isArray(data.loans)) loans = data.loans;
+          if (Array.isArray(data.custodyList)) custodyList = data.custodyList;
+          if (Array.isArray(data.systemUsers) && data.systemUsers.length) {
+            systemUsers = data.systemUsers;
+            if (currentUser) {
+              const refreshedMe = systemUsers.find(u => u.id === currentUser.id);
+              if (refreshedMe) {
+                currentUser = refreshedMe;
+                const lbl = document.getElementById('active-user-label');
+                if (lbl) lbl.innerText = currentUser.displayName;
+              }
+            }
+          }
+          if (Array.isArray(data.monthlyBonuses)) monthlyBonuses = data.monthlyBonuses;
+          if (Array.isArray(data.attendanceLogs)) attendanceLogs = data.attendanceLogs;
+          saveToLocalCacheOnly();
+          refreshAllViews();
+          _isApplyingRemoteUpdate = false;
+        }, (err) => {
+          console.error('Cloud sync error:', err);
+          updateCloudBadge('⚠️ تعذر الاتصال بالسحابة (حفظ محلي نشط)', false);
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        updateCloudBadge('⚠️ إعدادات السحابة غير مكتملة', false);
+      }
+    };
+
+    function saveToLocalCacheOnly() {
       localStorage.setItem('sq_org_v1', JSON.stringify(ORG_STRUCTURE));
       localStorage.setItem('sq_emp_v1', JSON.stringify(employees));
       localStorage.setItem('sq_leaves_v1', JSON.stringify(leaves));
@@ -1000,6 +1126,78 @@
       localStorage.setItem('sq_users_v1', JSON.stringify(systemUsers));
       localStorage.setItem('sq_bonuses_v1', JSON.stringify(monthlyBonuses));
       localStorage.setItem('sq_att_logs_v1', JSON.stringify(attendanceLogs));
+    }
+
+    async function pushStateToCloud() {
+      if (!_cloudDocRef || !window._fbModule || _isApplyingRemoteUpdate) return;
+      try {
+        await window._fbModule.setDoc(_cloudDocRef, {
+          updatedAt: new Date().toISOString(),
+          ORG_STRUCTURE,
+          employees,
+          leaves,
+          loans,
+          custodyList,
+          systemUsers,
+          monthlyBonuses,
+          attendanceLogs
+        });
+        updateCloudBadge('☁️ تم الحفظ والمزامنة السحابية', true);
+      } catch (e) {
+        console.error('Cloud write failed:', e);
+      }
+    }
+
+    function persistAll() {
+      saveToLocalCacheOnly();
+      pushStateToCloud();
+    }
+
+    function openCloudConfigModal() {
+      const inp = document.getElementById('custom-firebase-config-input');
+      if (inp) {
+        inp.value = localStorage.getItem('sq_custom_fb_config_v1') || '';
+      }
+      document.getElementById('cloud-config-modal').classList.remove('hidden');
+    }
+
+    function saveCustomFirebaseConfig() {
+      let raw = (document.getElementById('custom-firebase-config-input').value || '').trim();
+      if (!raw) {
+        localStorage.removeItem('sq_custom_fb_config_v1');
+        showToast('تم مسح الإعدادات السحابية المخصصة', 'ℹ️');
+        return;
+      }
+      try {
+        // Support pasting full JS snippet `const firebaseConfig = { ... };` or pure JSON
+        const firstBrace = raw.indexOf('{');
+        const lastBrace = raw.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1) {
+          raw = raw.slice(firstBrace, lastBrace + 1);
+        }
+        // Convert unquoted JS object keys to valid JSON
+        const normalizedJson = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        const parsed = JSON.parse(normalizedJson);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('تأكد من نسخ كود firebaseConfig كاملاً (يحتوي على apiKey و projectId)', '⚠️');
+          return;
+        }
+        localStorage.setItem('sq_custom_fb_config_v1', JSON.stringify(parsed));
+        document.getElementById('cloud-config-modal').classList.add('hidden');
+        showToast('تم حفظ إعدادات السحابة وجارٍ الاتصال...', '☁️');
+        if (typeof window.initCloudSync === 'function') window.initCloudSync();
+      } catch (e) {
+        showToast('صيغة الكود غير صحيحة، انسخ الجزء بين القوسين { ... }', '⚠️');
+      }
+    }
+
+    async function forcePushLocalToCloud() {
+      if (!_cloudDocRef) {
+        showToast('فعّل إعدادات السحابة أولاً ثم اضغط رفع البيانات', '⚠️');
+        return;
+      }
+      await pushStateToCloud();
+      showToast('تم رفع جميع بيانات هذا الجهاز إلى السحابة بنجاح', '⬆️');
     }
 
     function showToast(msg, icon = '✔️') {
