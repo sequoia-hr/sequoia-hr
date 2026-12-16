@@ -142,9 +142,6 @@
             خروج
           </button>
         </div>
-        <button onclick="openCloudConfigModal()" class="w-full py-1.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition">
-          <span>☁️</span> إعدادات المزامنة السحابية (كمبيوتر / موبايل)
-        </button>
         <button onclick="openMyAccountSettings()" class="w-full py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
           <span>🔑</span> تعديل اسم المستخدم وكلمة المرور
         </button>
@@ -926,16 +923,15 @@
         <button onclick="document.getElementById('cloud-config-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
       </div>
       <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl space-y-1.5 text-emerald-950">
-        <div class="font-extrabold">كيف تربط موقعك على Railway ليعمل بنفس البيانات على كل الأجهزة؟</div>
+        <div class="font-extrabold">تم ربط مشروعك السحابي (sequoia-hr-f5a4a) تلقائياً في الكود!</div>
         <ol class="list-decimal list-inside space-y-1 text-[11px]">
-          <li>افتح <strong>console.firebase.google.com</strong> بحساب Gmail وأنشئ مشروعاً مجانياً باسم <strong>sequoia-hr</strong>.</li>
-          <li>من القائمة الجانبية اختر <strong>Build ⬅️ Firestore Database</strong> واضغط <strong>Create database</strong> (اختر Start in test mode).</li>
-          <li>من <strong>Project Settings (⚙️)</strong> أضف تطبيق Web (`&lt;/&gt;`) وانسخ كود <code>firebaseConfig</code> الصغير والصقه بالأسفل ثم اضغط <strong>حفظ وتفعيل المزامنة السحابية</strong>.</li>
+          <li>تأكد في لوحة <strong>console.firebase.google.com</strong> من إنشاء <strong>Firestore Database</strong> واختيار <strong>Start in test mode</strong>.</li>
+          <li>اضغط زر <strong>⬆️ رفع بيانات هذا الجهاز للسحابة الآن</strong> من الكمبيوتر لإرسال بياناتك المحدثة، وستظهر تلقائياً على أي موبايل تفتح منه الرابط.</li>
         </ol>
       </div>
       <div>
-        <label class="block font-extrabold text-slate-800 mb-1">كود إعدادات Firebase (firebaseConfig JSON):</label>
-        <textarea id="custom-firebase-config-input" rows="6" placeholder='{"apiKey": "AIzaSy...", "authDomain": "sequoia-hr.firebaseapp.com", "projectId": "sequoia-hr", ...}' class="w-full border border-slate-300 rounded-xl p-3 font-mono text-[11px] text-left dir-ltr bg-slate-50 focus:outline-none focus:border-emerald-600"></textarea>
+        <label class="block font-extrabold text-slate-800 mb-1">كود إعدادات Firebase (اختياري في حال الرغبة في التغيير):</label>
+        <textarea id="custom-firebase-config-input" rows="5" placeholder='{"apiKey": "AIzaSy...", "authDomain": "sequoia-hr-f5a4a.firebaseapp.com", "projectId": "sequoia-hr-f5a4a", ...}' class="w-full border border-slate-300 rounded-xl p-3 font-mono text-[11px] text-left dir-ltr bg-slate-50 focus:outline-none focus:border-emerald-600"></textarea>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
         <button onclick="forcePushLocalToCloud()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold">
@@ -998,7 +994,6 @@
       let bons = JSON.parse(localStorage.getItem('sq_bonuses_v1') || 'null');
       let attLogs = JSON.parse(localStorage.getItem('sq_att_logs_v1') || 'null');
 
-      // Auto-migrate from legacy keys if present
       if (!emps) {
         const legacyEmps = JSON.parse(localStorage.getItem('sequoia_hr_employees_v4') || 'null');
         if (Array.isArray(legacyEmps) && legacyEmps.length) {
@@ -1014,7 +1009,6 @@
       if (!bons) bons = [];
       if (!attLogs) attLogs = [];
 
-      // Ensure org includes any departments/sections used by existing employees
       emps.forEach(e => {
         if (e.dept) {
           if (!org[e.dept]) org[e.dept] = [];
@@ -1184,17 +1178,16 @@
       let raw = (document.getElementById('custom-firebase-config-input').value || '').trim();
       if (!raw) {
         localStorage.removeItem('sq_custom_fb_config_v1');
-        showToast('تم مسح الإعدادات السحابية المخصصة', 'ℹ️');
+        showToast('تم تفعيل الإعدادات السحابية الافتراضية للمشروع', '☁️');
+        if (typeof window.initCloudSync === 'function') window.initCloudSync();
         return;
       }
       try {
-        // Support pasting full JS snippet `const firebaseConfig = { ... };` or pure JSON
         const firstBrace = raw.indexOf('{');
         const lastBrace = raw.lastIndexOf('}');
         if (firstBrace !== -1 && lastBrace !== -1) {
           raw = raw.slice(firstBrace, lastBrace + 1);
         }
-        // Convert unquoted JS object keys to valid JSON
         const normalizedJson = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
         const parsed = JSON.parse(normalizedJson);
         if (!parsed.apiKey || !parsed.projectId) {
@@ -1212,7 +1205,7 @@
 
     async function forcePushLocalToCloud() {
       if (!_cloudDocRef) {
-        showToast('فعّل إعدادات السحابة أولاً ثم اضغط رفع البيانات', '⚠️');
+        showToast('تأكد من إنشاء Firestore Database في Firebase أولاً', '⚠️');
         return;
       }
       await pushStateToCloud();
@@ -1350,6 +1343,7 @@
       document.getElementById('btn-import-csv')?.classList.toggle('hidden', !p.editEmp);
       if (firstAllowed) switchTab(firstAllowed, true);
     }
+
     // --- LEAVES (3-STAGE APPROVAL: EMPLOYEE -> DIRECT MANAGER -> HR) ---
     function isLeaveFinalApproved(status) {
       return status === 'معتمدة نهائياً (HR)' || status === 'معتمدة';
@@ -1458,7 +1452,7 @@
       const cur = new Date(s);
       while (cur <= e) {
         totalDays++;
-        const day = cur.getDay(); // 4 = Thursday, 5 = Friday
+        const day = cur.getDay();
         if (day === 4 || day === 5) weekendDays++;
         else workingDays++;
         cur.setDate(cur.getDate() + 1);
@@ -2042,7 +2036,7 @@
         : `<tr><td colspan="6" class="p-5 text-center text-slate-400 font-bold">لا توجد مكافآت أو حوافز مسجلة في هذه الدورة المالية بعد</td></tr>`;
     }
 
-    // --- ATTENDANCE & PAYROLL (CUMULATIVE LEDGER + BASIC SALARY OR FIXED OVERTIME) ---
+    // --- ATTENDANCE & PAYROLL ---
     function onAttEmpChange() {
       const empId = Number(document.getElementById('att-emp-select')?.value);
       const e = employees.find(x => x.id === empId);
@@ -2406,18 +2400,7 @@
       showToast('تم تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات بنجاح', '📥');
     }
 
-    // --- LEAVES (2-STAGE APPROVAL + BALANCE CHECK + EDIT/CANCEL AFTER APPROVAL) ---
-    function isLeaveFinalApproved(status) {
-      return status === 'معتمدة نهائياً (HR)' || status === 'معتمدة';
-    }
-
-    function canCurrentUserFinalApproveLeave() {
-      if (!currentUser) return false;
-      if (currentUser.id === 1) return true;
-      const p = currentUser.perms || {};
-      return Boolean(p.approveHr || p.editEmp || p.users);
-    }
-
+    // --- LEAVES ---
     function getAvailableLeaveBalance(emp, leaveType, excludeLeaveId = null) {
       if (!emp) return 0;
       const ent = computeLeaveEntitlement(emp);
@@ -2427,7 +2410,6 @@
           ? (emp.casualBalance !== undefined ? Number(emp.casualBalance) : ent.casual)
           : 999);
 
-      // If we are editing a currently approved leave for the same employee & type, add back its days virtually to check true available balance
       if (excludeLeaveId) {
         const prev = leaves.find(x => String(x.id) === String(excludeLeaveId));
         if (prev && prev.empId === emp.id && prev.type === leaveType && isLeaveFinalApproved(prev.status)) {
@@ -2495,7 +2477,6 @@
         const oldLeave = leaves[idx];
         const wasApproved = isLeaveFinalApproved(oldLeave.status);
 
-        // If previously approved, restore balance first before validating new days
         if (wasApproved) {
           const oldEmp = employees.find(x => x.id === oldLeave.empId);
           if (oldEmp) {
@@ -2504,11 +2485,9 @@
           }
         }
 
-        // Validate new balance if it stays approved
         if (wasApproved && (type === 'سنوية' || type === 'عارضة')) {
           const avail = getAvailableLeaveBalance(e, type);
           if (days > avail) {
-            // Re-deduct old leave so state stays consistent if validation fails
             const oldEmp = employees.find(x => x.id === oldLeave.empId);
             if (oldEmp) {
               if (oldLeave.type === 'سنوية') oldEmp.annualBalance = Math.max(0, (Number(oldEmp.annualBalance) || 0) - Number(oldLeave.days));
@@ -2645,23 +2624,6 @@
       persistAll();
       refreshAllViews();
       showToast(wasApproved ? 'تم إلغاء الإجازة المعتمدة وردّ الأيام لرصيد الموظف تلقائياً' : 'تم إلغاء طلب الإجازة', '↩️');
-    }
-
-    function deleteLeaveRecord(id) {
-      const l = leaves.find(x => x.id === id);
-      if (!l) return;
-      if (isLeaveFinalApproved(l.status)) {
-        const e = employees.find(x => x.id === l.empId);
-        if (e) {
-          if (l.type === 'سنوية') e.annualBalance = (Number(e.annualBalance) || 0) + Number(l.days);
-          if (l.type === 'عارضة') e.casualBalance = (Number(e.casualBalance) || 0) + Number(l.days);
-        }
-      }
-      leaves = leaves.filter(x => x.id !== id);
-      if (String(document.getElementById('edit-leave-id')?.value) === String(id)) resetLeaveForm();
-      persistAll();
-      refreshAllViews();
-      showToast('تم حذف السجل واسترداد أي رصيد مخصوم', '🗑️');
     }
 
     function resetLeaveForm() {
@@ -2854,44 +2816,6 @@
       persistAll();
       refreshAllViews();
       showToast('تمت تسوية وإغلاق السُلف الشهرية مع الإبقاء على السُلف المقسطة الدائمة', '🧾');
-    }
-
-    function deleteLoan(id) {
-      loans = loans.filter(l => l.id !== id);
-      persistAll();
-      refreshAllViews();
-    }
-
-    function renderLoansTable() {
-      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
-      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
-      const scopedLoans = loans.filter(l => {
-        if (scopeDept && l.dept !== scopeDept) return false;
-        if (scopeSec && l.section !== scopeSec) return false;
-        return true;
-      });
-      document.getElementById('loans-tbody').innerHTML = scopedLoans.length
-        ? scopedLoans.map(l => {
-          const isMonthly = l.loanKind === 'monthly';
-          const badge = isMonthly
-            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px]">سُلفة شهرية (تُخصم آخر الشهر)</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-extrabold text-[10px]">سُلفة دائمة (أقساط)</span>`;
-          const dueThisMonth = isMonthly ? Number(l.amount) : Number(l.installment);
-          return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-bold">${l.empName}</td>
-            <td class="p-3">${l.dept} - ${l.section}</td>
-            <td class="p-3">
-              <div>${badge}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${l.date || ''}</div>
-            </td>
-            <td class="p-3">${l.desc}</td>
-            <td class="p-3 font-bold">${Number(l.amount).toLocaleString()} ج.م</td>
-            <td class="p-3 font-black text-rose-700">${dueThisMonth.toLocaleString()} ج.م</td>
-            <td class="p-3 text-center"><button onclick="deleteLoan(${l.id})" class="px-2 py-1 rounded bg-emerald-100 text-emerald-900 font-bold text-[11px]">تسوية / حذف</button></td>
-          </tr>`;
-        }).join('')
-        : `<tr><td colspan="7" class="p-5 text-center text-slate-400">لا توجد سلف مسجلة حالياً</td></tr>`;
     }
 
     function deleteLoan(id) {
