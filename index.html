@@ -1039,15 +1039,25 @@
     let _cloudDocRef = null;
     let _isApplyingRemoteUpdate = false;
 
+    const DEFAULT_EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBoYxJjAmHckgQoDkNz9YYZWTvzxWwEKdE",
+      authDomain: "sequoia-hr-f5a4a.firebaseapp.com",
+      projectId: "sequoia-hr-f5a4a",
+      storageBucket: "sequoia-hr-f5a4a.firebasestorage.app",
+      messagingSenderId: "835080211414",
+      appId: "1:835080211414:web:e07e1c3413dd40abd17277",
+      measurementId: "G-ZMLJNS700E"
+    };
+
     function getResolvedFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try { return JSON.parse(__firebase_config); } catch (e) {}
-      }
       const savedCustom = localStorage.getItem('sq_custom_fb_config_v1');
       if (savedCustom) {
         try { return JSON.parse(savedCustom); } catch (e) {}
       }
-      return null;
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (e) {}
+      }
+      return DEFAULT_EMBEDDED_FIREBASE_CONFIG;
     }
 
     function updateCloudBadge(text, ok = true) {
