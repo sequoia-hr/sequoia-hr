@@ -3238,27 +3238,23 @@
       const ownerMonthlyOut = document.getElementById('owner-ins-monthly');
       if (ownerMonthlyOut) ownerMonthlyOut.value = `${ownerMonthly.toLocaleString()} ج.م / شهر`;
 
-      const scoped = getScopedEmployees();
+      const scoped = getScopedEmployees().filter(e => e.socStatus === 'مؤمن عليه');
       let totalInsWage = 0;
       let totalEmpShare = 0;
       let totalCompShare = 0;
-      let insuredCount = 0;
+      let insuredCount = scoped.length;
 
       tbody.innerHTML = scoped.length
         ? scoped.map(e => {
-            const isInsured = e.socStatus === 'مؤمن عليه';
-            const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
+            const insWage = Number(e.insuranceWage) || 0;
             const gross = getEmpGrossSalary(e);
             const empShare = insWage * r.empRate;
             const compShare = insWage * r.compRate;
             const totalShare = empShare + compShare;
 
-            if (isInsured) {
-              insuredCount++;
-              totalInsWage += insWage;
-              totalEmpShare += empShare;
-              totalCompShare += compShare;
-            }
+            totalInsWage += insWage;
+            totalEmpShare += empShare;
+            totalCompShare += compShare;
 
             return `
               <tr class="hover:bg-slate-50">
@@ -3272,10 +3268,10 @@
                 </td>
                 <td class="p-3 text-[11px]">
                   <div class="font-bold text-slate-700">${e.insStartDate || '-'}</div>
-                  <div class="text-emerald-800 font-extrabold mt-0.5">${e.insStartDate ? '⏳ ' + calculateInsuranceDurationText(e.insStartDate) : '-'}</div>
+                  <div class="text-emerald-800 font-extrabold mt-0.5">${e.insStartDate ? calculateInsuranceDurationText(e.insStartDate) : '-'}</div>
                 </td>
                 <td class="p-3">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isInsured ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${e.socStatus || 'مؤمن عليه'}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">مؤمن عليه</span>
                   <div class="text-[10px] text-emerald-800 font-bold mt-1">صحي: ${e.healthStatus || '-'}</div>
                 </td>
                 <td class="p-3 font-bold text-slate-800">${gross.toLocaleString()} ج.م</td>
@@ -3288,7 +3284,11 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً</td></tr>`;
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مؤمن عليهم حالياً</td></tr>`;
+
+      const grandTotal = Math.round(totalEmpShare + totalCompShare + ownerMonthly);
+      document.getElementById('ins-kpi-wage').innerText = `${Math.round(totalInsWage).toLocaleString()} ج.م`;
+      document.getElementById('ins-kpi-count').innerText = `${insuredCount} موظف مؤمن عليه`;
       document.getElementById('ins-kpi-emp-share').innerText = `${Math.round(totalEmpShare).toLocaleString()} ج.م`;
       document.getElementById('ins-kpi-comp-share').innerText = `${Math.round(totalCompShare).toLocaleString()} ج.م`;
       document.getElementById('ins-kpi-grand-total').innerText = `${grandTotal.toLocaleString()} ج.م`;
@@ -3298,9 +3298,8 @@
     function exportInsuranceReportCSV() {
       const r = getInsuranceRates();
       const headers = ['السنة التأمينية', 'الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'تاريخ بداية الاشتراك', 'المدة التأمينية', 'الموقف التأميني', 'موقف التأمين الصحي', 'الأجر الشامل', 'الأجر التأميني', `حصة العامل ${r.empPctLabel}`, `حصة الشركة ${r.compPctLabel}`, `إجمالي الربط الشهري ${r.totalPctLabel}`];
-      const rows = getScopedEmployees().map(e => {
-        const isInsured = e.socStatus === 'مؤمن عليه';
-        const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
+      const rows = getScopedEmployees().filter(e => e.socStatus === 'مؤمن عليه').map(e => {
+        const insWage = Number(e.insuranceWage) || 0;
         const empShare = Math.round(insWage * r.empRate);
         const compShare = Math.round(insWage * r.compRate);
         return [
@@ -3316,108 +3315,6 @@
       }
       downloadCSVFile(`sequoia_social_insurance_${r.year}.csv`, [headers, ...rows]);
       showToast(`تم تصدير كشف الربط الشهري للتأمينات الاجتماعية لعام ${r.year} بنجاح`, '📥');
-    }
-
-    function saveOwnerInsurance() {
-      ownerInsurance = {
-        name: (document.getElementById('owner-ins-name').value || '').trim(),
-        insNum: (document.getElementById('owner-ins-num').value || '').trim(),
-        wage: Number(document.getElementById('owner-ins-wage').value) || 0
-      };
-      persistAll();
-      renderInsuranceTab();
-      showToast('تم حفظ بيانات تأمين صاحب العمل وتحديث الربط الشهري بنجاح', '🛡️');
-    }
-
-    function renderInsuranceTab() {
-      const tbody = document.getElementById('insurance-table-body');
-      if (!tbody) return;
-      const ownerNameEl = document.getElementById('owner-ins-name');
-      const ownerNumEl = document.getElementById('owner-ins-num');
-      const ownerWageEl = document.getElementById('owner-ins-wage');
-      if (ownerNameEl && document.activeElement !== ownerNameEl) ownerNameEl.value = ownerInsurance.name || '';
-      if (ownerNumEl && document.activeElement !== ownerNumEl) ownerNumEl.value = ownerInsurance.insNum || '';
-      if (ownerWageEl && document.activeElement !== ownerWageEl) ownerWageEl.value = ownerInsurance.wage || 0;
-      const ownerMonthly = Math.round((Number(ownerInsurance.wage) || 0) * 0.21);
-      const ownerMonthlyOut = document.getElementById('owner-ins-monthly');
-      if (ownerMonthlyOut) ownerMonthlyOut.value = `${ownerMonthly.toLocaleString()} ج.م / شهر`;
-
-      const scoped = getScopedEmployees();
-      let totalInsWage = 0;
-      let totalEmpShare = 0;
-      let totalCompShare = 0;
-      let insuredCount = 0;
-
-      tbody.innerHTML = scoped.length
-        ? scoped.map(e => {
-            const isInsured = e.socStatus === 'مؤمن عليه';
-            const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
-            const gross = getEmpGrossSalary(e);
-            const empShare = insWage * 0.11;       // 11% حصة العامل (تتحملها الشركة)
-            const compShare = insWage * 0.1875;    // 18.75% حصة صاحب العمل
-            const totalShare = empShare + compShare; // 29.75%
-
-            if (isInsured) {
-              insuredCount++;
-              totalInsWage += insWage;
-              totalEmpShare += empShare;
-              totalCompShare += compShare;
-            }
-
-            return `
-              <tr class="hover:bg-slate-50">
-                <td class="p-3">
-                  <div class="font-extrabold text-slate-900">${e.name}</div>
-                  <div class="text-[11px] text-slate-500">كود: ${e.code} • ${e.dept}</div>
-                </td>
-                <td class="p-3 font-mono text-[11px]">
-                  <div>قومي: ${e.nationalId || '-'}</div>
-                  <div class="text-blue-800 font-bold">تأميني: ${e.socNum || '-'}</div>
-                </td>
-                <td class="p-3">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isInsured ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${e.socStatus || 'مؤمن عليه'}</span>
-                  <div class="text-[10px] text-emerald-800 font-bold mt-1">صحي: ${e.healthStatus || '-'}</div>
-                </td>
-                <td class="p-3 font-bold text-slate-800">${gross.toLocaleString()} ج.م</td>
-                <td class="p-3 font-black text-blue-900">${insWage.toLocaleString()} ج.م</td>
-                <td class="p-3 font-bold text-blue-700">${Math.round(empShare).toLocaleString()} ج.م</td>
-                <td class="p-3 font-bold text-amber-700">${Math.round(compShare).toLocaleString()} ج.م</td>
-                <td class="p-3 font-black text-emerald-800">${Math.round(totalShare).toLocaleString()} ج.م</td>
-                <td class="p-3 text-center">
-                  <button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
-                </td>
-              </tr>`;
-          }).join('')
-        : `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً</td></tr>`;
-
-      const grandTotal = Math.round(totalEmpShare + totalCompShare + ownerMonthly);
-      document.getElementById('ins-kpi-wage').innerText = `${Math.round(totalInsWage).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-count').innerText = `${insuredCount} موظف مؤمن عليه`;
-      document.getElementById('ins-kpi-emp-share').innerText = `${Math.round(totalEmpShare).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-comp-share').innerText = `${Math.round(totalCompShare).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-grand-total').innerText = `${grandTotal.toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-owner-sub').innerText = `شاملاً تأمين صاحب العمل (21%): ${ownerMonthly.toLocaleString()} ج.م`;
-    }
-
-    function exportInsuranceReportCSV() {
-      const headers = ['الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'الموقف التأميني', 'موقف التأمين الصحي', 'الأجر الشامل', 'الأجر التأميني', 'حصة العامل 11%', 'حصة الشركة 18.75%', 'إجمالي الربط الشهري 29.75%'];
-      const rows = getScopedEmployees().map(e => {
-        const isInsured = e.socStatus === 'مؤمن عليه';
-        const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
-        const empShare = Math.round(insWage * 0.11);
-        const compShare = Math.round(insWage * 0.1875);
-        return [
-          e.code, e.name, e.nationalId || '', e.bankAccount || '', e.socNum || '',
-          e.socStatus || '', e.healthStatus || '', getEmpGrossSalary(e), insWage,
-          empShare, compShare, empShare + compShare
-        ];
-      });
-      const ownerMonthly = Math.round((Number(ownerInsurance.wage) || 0) * 0.21);
-      if (ownerInsurance.wage > 0) {
-        rows.push(['صاحب عمل', ownerInsurance.name || 'صاحب العمل', '', '', ownerInsurance.insNum || '', 'مؤمن عليه (21%)', '', '', ownerInsurance.wage, 0, ownerMonthly, ownerMonthly]);
-      }
-      downloadCSVFile('sequoia_social_insurance_monthly.csv', [headers, ...rows]);
-      showToast('تم تصدير كشف الربط الشهري للتأمينات الاجتماعية بنجاح', '📥');
     }
 
     // --- SYSTEM USERS & PERMISSIONS MANAGEMENT ---
