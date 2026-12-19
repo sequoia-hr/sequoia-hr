@@ -118,27 +118,24 @@
         <div>
           <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">اسم المستخدم (Username)</label>
           <div class="relative">
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-700 text-base pointer-events-none">👤</span>
-            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl pr-11 pl-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل اسم المستخدم" />
+            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl px-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل اسم المستخدم" />
           </div>
         </div>
         <div>
           <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">كلمة المرور (Password)</label>
           <div class="relative">
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-700 text-base pointer-events-none">🔒</span>
-            <input type="password" id="login-pass" value="" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl pr-11 pl-11 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل كلمة المرور" />
-            <button type="button" onclick="const p=document.getElementById('login-pass'); p.type = p.type==='password' ? 'text' : 'password'; this.textContent = p.type==='password' ? '👁️' : '🙈';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-700 transition text-sm" title="إظهار / إخفاء كلمة المرور">👁️</button>
+            <input type="password" id="login-pass" value="" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl pr-4 pl-16 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل كلمة المرور" />
+            <button type="button" onclick="const p=document.getElementById('login-pass'); p.type = p.type==='password' ? 'text' : 'password'; this.textContent = p.type==='password' ? 'إظهار' : 'إخفاء';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700 hover:text-emerald-900 font-extrabold transition text-[11px]" title="إظهار / إخفاء كلمة المرور">إظهار</button>
           </div>
         </div>
         <div id="login-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-2xl font-bold text-center"></div>
-        <button onclick="handleLogin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#0a7a3f] via-[#009933] to-[#00b32d] hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2">
+        <button onclick="handleLogin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#0a7a3f] via-[#009933] to-[#00b32d] hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-emerald-700/25 transition flex items-center justify-center">
           <span>تسجيل الدخول إلى النظام</span>
-          <span>⬅️</span>
         </button>
       </div>
 
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-bold">
-        <span>☁️ مزامنة سحابية آمنة</span>
+        <span>مزامنة سحابية آمنة</span>
         <span>الإصدار 2026</span>
       </div>
     </div>
@@ -172,29 +169,29 @@
         <!-- Navigation Menu -->
         <nav id="mobile-nav" class="p-3.5 space-y-1.5 text-sm font-bold">
           <div class="px-3 py-1.5 text-xs text-emerald-200/70 uppercase tracking-wider">مساحة العمل</div>
-          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">📊</span> <span>الرئيسية والمؤشرات</span>
+          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>الرئيسية والمؤشرات</span>
           </button>
-          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">👥</span> <span id="nav-emp-label">سجل الموظفين والهيكل</span>
+          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span id="nav-emp-label">سجل الموظفين والهيكل</span>
           </button>
-          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">⏱️</span> <span>البصمة والرواتب والمكافآت</span>
+          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>البصمة والرواتب والمكافآت</span>
           </button>
-          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">🌴</span> <span>الإجازات ونماذج الطباعة</span>
+          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>الإجازات ونماذج الطباعة</span>
           </button>
-          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">💸</span> <span>السُلف والأقساط الشهرية</span>
+          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>السُلف والأقساط الشهرية</span>
           </button>
-          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">🧰</span> <span>العُهد ومهمات الوقاية</span>
+          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>العُهد ومهمات الوقاية</span>
           </button>
-          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">🛡️</span> <span>التأمينات الاجتماعية والتأمين الصحي</span>
+          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>التأمينات الاجتماعية والتأمين الصحي</span>
           </button>
-          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
-            <span class="text-base">🔐</span> <span>المستخدمون والصلاحيات</span>
+          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>المستخدمون والصلاحيات</span>
           </button>
         </nav>
       </div>
@@ -203,15 +200,15 @@
       <div class="p-4 border-t border-white/10 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="truncate">
-            <div class="text-[10px] text-emerald-300 font-bold" id="cloud-status-badge">⏳ جارٍ الاتصال بالسحابة...</div>
+            <div class="text-[10px] text-emerald-300 font-bold" id="cloud-status-badge">جارٍ الاتصال بالسحابة...</div>
             <div id="active-user-label" class="font-extrabold text-white truncate">Admin</div>
           </div>
           <button onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-white text-[#153e2e] hover:bg-emerald-50 font-extrabold text-xs shadow-sm shrink-0">
             خروج
           </button>
         </div>
-        <button onclick="openMyAccountSettings()" class="w-full py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
-          <span>🔑</span> تعديل اسم المستخدم وكلمة المرور
+        <button onclick="openMyAccountSettings()" class="w-full py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 font-bold text-[11px] flex items-center justify-center transition">
+          تعديل اسم المستخدم وكلمة المرور
         </button>
       </div>
     </aside>
