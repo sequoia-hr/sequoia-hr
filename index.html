@@ -14,19 +14,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
-    body { background: linear-gradient(135deg, #f1f6f3 0%, #e7f0eb 100%); color: #16241d; font-size: 14px; }
-    .seq-sidebar { background: linear-gradient(180deg, #0d3322 0%, #072015 100%); box-shadow: -8px 0 30px rgba(7, 32, 21, 0.18); }
+    body { background: linear-gradient(135deg, #f3faf5 0%, #e6f6ea 100%); color: #122e1d; font-size: 14px; }
+    .seq-sidebar { background: linear-gradient(180deg, #0b5d34 0%, #074225 100%); box-shadow: -8px 0 30px rgba(7, 66, 37, 0.16); }
     .seq-nav-btn { transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1); position: relative; overflow: hidden; }
     .seq-nav-btn.active {
-      background: linear-gradient(90deg, rgba(0, 179, 0, 0.24) 0%, rgba(255, 255, 255, 0.14) 100%);
+      background: linear-gradient(90deg, rgba(0, 191, 0, 0.28) 0%, rgba(255, 255, 255, 0.18) 100%);
       color: #ffffff;
-      border-right: 4px solid #00e600;
+      border-right: 4px solid #39ff39;
       font-weight: 800;
       transform: translateX(-4px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
     }
     .seq-nav-btn:hover:not(.active) {
-      background-color: rgba(255, 255, 255, 0.10);
+      background-color: rgba(255, 255, 255, 0.12);
       color: #ffffff;
       transform: translateX(-5px);
     }
@@ -35,19 +35,27 @@
       0% { opacity: 0; transform: translateY(18px) scale(0.985); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes cardFloat {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-3px); }
+    @keyframes slowFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
     }
     .tab-enter { animation: floatSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .logo-float { animation: slowFloat 4s ease-in-out infinite; }
     .seq-card {
       background: #ffffff;
       border-radius: 1.25rem;
-      border: 1px solid rgba(15, 59, 40, 0.08);
-      box-shadow: 0 10px 30px -12px rgba(15, 59, 40, 0.10);
+      border: 1px solid rgba(0, 150, 50, 0.10);
+      box-shadow: 0 10px 30px -12px rgba(7, 66, 37, 0.08);
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
-    .seq-card:hover { box-shadow: 0 16px 36px -14px rgba(15, 59, 40, 0.16); transform: translateY(-2px); }
+    .seq-card:hover { box-shadow: 0 16px 36px -14px rgba(0, 150, 50, 0.14); transform: translateY(-2px); }
+    /* خلفية احترافية لصفحة تسجيل الدخول */
+    .login-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 191, 0, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.22) 0%, transparent 50%),
+        linear-gradient(135deg, #0d5c33 0%, #147a44 48%, #0a4727 100%);
+    }
     /* تكبير بسيط ومريح لقراءة الجداول */
     table { font-size: 13px !important; }
     th { font-size: 13px !important; font-weight: 800 !important; letter-spacing: 0.1px; }
@@ -79,34 +87,59 @@
   </div>
 
   <!-- LOGIN SCREEN -->
-  <div id="login-screen" class="fixed inset-0 bg-gradient-to-br from-[#0b2a1c] via-[#123f2b] to-[#061810] z-40 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl space-y-6 border border-emerald-500/20 tab-enter">
-      <div class="flex flex-col items-center text-center space-y-2.5">
-        <div class="bg-white p-4 rounded-3xl shadow-md border border-emerald-100">
-          <svg class="w-36 h-36" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <div id="login-screen" class="login-bg fixed inset-0 z-40 flex items-center justify-center p-4 no-print overflow-y-auto">
+    <!-- Decorative subtle shapes -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#00e600]/15 blur-3xl"></div>
+      <div class="absolute -bottom-28 -right-24 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl"></div>
+    </div>
+
+    <div class="relative bg-white/95 backdrop-blur-xl rounded-[2rem] max-w-md w-full p-8 sm:p-9 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.35)] space-y-6 border border-white/60 tab-enter">
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div class="logo-float bg-gradient-to-b from-white to-emerald-50/70 p-4 rounded-3xl shadow-lg shadow-emerald-900/10 border border-emerald-200/80">
+          <svg class="w-32 h-32 sm:w-36 sm:h-36" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
             <polygon points="100,10 130,40 100,70 70,40" fill="#00bf00"/>
             <polygon points="62,48 100,86 138,48 158,68 100,126 42,68" fill="#00bf00"/>
             <polygon points="34,76 100,142 166,76 186,96 100,182 14,96" fill="#00bf00"/>
             <text x="100" y="216" text-anchor="middle" fill="#1e2421" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="30" letter-spacing="3.5">SEQUOIA</text>
           </svg>
         </div>
-        <h1 class="text-2xl font-black text-slate-900 mt-1 tracking-wide">SEQUOIA HR</h1>
-        <p class="text-sm text-slate-500 font-semibold">شركة سكويا للإستثمار الصناعي • مصنع العاشر من رمضان</p>
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-[#00bf00] animate-pulse"></span>
+            بوابة الموارد البشرية السحابية
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-wide pt-1">SEQUOIA HR</h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-bold">شركة سكويا للإستثمار الصناعي • مصنع العاشر من رمضان</p>
+        </div>
       </div>
 
-      <div class="space-y-3 text-xs">
+      <div class="space-y-4 text-xs pt-1">
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1">اسم المستخدم (Username)</label>
-          <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full border border-slate-300 rounded-xl p-3 font-bold text-slate-800 focus:outline-none focus:border-emerald-600" placeholder="أدخل اسم المستخدم" />
+          <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">اسم المستخدم (Username)</label>
+          <div class="relative">
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-700 text-base pointer-events-none">👤</span>
+            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl pr-11 pl-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل اسم المستخدم" />
+          </div>
         </div>
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1">كلمة المرور (Password)</label>
-          <input type="password" id="login-pass" value="" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full border border-slate-300 rounded-xl p-3 font-bold text-slate-800 focus:outline-none focus:border-emerald-600" placeholder="أدخل كلمة المرور" />
+          <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">كلمة المرور (Password)</label>
+          <div class="relative">
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-700 text-base pointer-events-none">🔒</span>
+            <input type="password" id="login-pass" value="" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl pr-11 pl-11 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل كلمة المرور" />
+            <button type="button" onclick="const p=document.getElementById('login-pass'); p.type = p.type==='password' ? 'text' : 'password'; this.textContent = p.type==='password' ? '👁️' : '🙈';" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-700 transition text-sm" title="إظهار / إخفاء كلمة المرور">👁️</button>
+          </div>
         </div>
-        <div id="login-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl font-bold text-center"></div>
-        <button onclick="handleLogin()" class="w-full py-3.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold text-sm shadow-lg transition">
-          تسجيل الدخول إلى النظام 🔐
+        <div id="login-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-2xl font-bold text-center"></div>
+        <button onclick="handleLogin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-[#0a7a3f] via-[#009933] to-[#00b32d] hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2">
+          <span>تسجيل الدخول إلى النظام</span>
+          <span>⬅️</span>
         </button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-bold">
+        <span>☁️ مزامنة سحابية آمنة</span>
+        <span>الإصدار 2026</span>
       </div>
     </div>
   </div>
