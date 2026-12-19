@@ -190,6 +190,9 @@
           <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
             <span class="text-base">🧰</span> <span>العُهد ومهمات الوقاية</span>
           </button>
+          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">🛡️</span> <span>التأمينات الاجتماعية والتأمين الصحي</span>
+          </button>
           <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
             <span class="text-base">🔐</span> <span>المستخدمون والصلاحيات</span>
           </button>
@@ -324,6 +327,7 @@
                 <tr>
                   <th class="p-3">الكود</th>
                   <th class="p-3">اسم الموظف</th>
+                  <th class="p-3">الرقم القومي / الحساب البنكي</th>
                   <th class="p-3">الإدارة</th>
                   <th class="p-3">القسم</th>
                   <th class="p-3">المسمى الوظيفي</th>
@@ -747,6 +751,102 @@
         </div>
       </section>
 
+      <!-- TAB 6B: SOCIAL INSURANCE & HEALTH INSURANCE (INFO ONLY - NO PAYROLL DEDUCTION) -->
+      <section id="tab-insurance" class="hidden p-5 space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <h3 class="font-black text-sm text-emerald-950">🛡️ سجل التأمينات الاجتماعية والتأمين الصحي والربط الشهري (قانون 148 لسنة 2019)</h3>
+            <p class="text-emerald-900 font-semibold">
+              ℹ️ <strong>ملاحظة:</strong> جميع البيانات والنسب التالية <strong>للعرض والمتابعة ومعرفة الربط الشهري للتأمينات فقط</strong> — ولا يتم خصم أي مبالغ منها من رواتب الموظفين لأن <strong>الشركة تتحمل التكلفة كاملة</strong> (حصة العامل وحصة صاحب العمل).
+            </p>
+          </div>
+          <button onclick="exportInsuranceReportCSV()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7340] text-white font-extrabold shadow-sm shrink-0">
+            📥 تصدير كشف الربط الشهري (Excel)
+          </button>
+        </div>
+
+        <!-- KPI SUMMARY CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="seq-card p-5">
+            <div class="text-xs font-bold text-slate-500">إجمالي الأجور التأمينية للمؤمن عليهم</div>
+            <div id="ins-kpi-wage" class="text-2xl font-black text-slate-900 mt-1">0 ج.م</div>
+            <div id="ins-kpi-count" class="text-[11px] text-emerald-700 font-bold mt-1">0 موظف مؤمن عليه</div>
+          </div>
+          <div class="seq-card p-5">
+            <div class="text-xs font-bold text-slate-500">حصة العاملين (11% تتحملها الشركة)</div>
+            <div id="ins-kpi-emp-share" class="text-2xl font-black text-blue-700 mt-1">0 ج.م</div>
+            <div class="text-[11px] text-slate-500 font-bold mt-1">9% شيخوخة + 1% مكافأة + 1% مرض</div>
+          </div>
+          <div class="seq-card p-5">
+            <div class="text-xs font-bold text-slate-500">حصة صاحب العمل (18.75%)</div>
+            <div id="ins-kpi-comp-share" class="text-2xl font-black text-amber-700 mt-1">0 ج.م</div>
+            <div class="text-[11px] text-slate-500 font-bold mt-1">12% شيخوخة + 1% مكافأة + 3.25% مرض + 1.5% إصابة + 1% بطالة</div>
+          </div>
+          <div class="seq-card p-5 bg-gradient-to-l from-[#0b5d34] to-[#0f7642] text-white">
+            <div class="text-xs font-bold text-emerald-100">إجمالي الربط الشهري العام للتأمينات</div>
+            <div id="ins-kpi-grand-total" class="text-2xl font-black mt-1">0 ج.م</div>
+            <div id="ins-kpi-owner-sub" class="text-[11px] text-emerald-200 font-bold mt-1">شاملاً تأمين صاحب العمل (21%)</div>
+          </div>
+        </div>
+
+        <!-- OWNER INSURANCE CARD (قانون 148 لسنة 2019 - أصحاب الأعمال بنسبة 21%) -->
+        <div class="seq-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h3 class="font-extrabold text-sm text-slate-900">👔 تأمين صاحب العمل (طبقاً لقانون التأمينات المصري رقم 148 لسنة 2019 - نسبة 21%)</h3>
+            <span class="text-[11px] bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-lg font-bold">يُضاف تلقائياً للربط الشهري الإجمالي</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">اسم صاحب العمل</label>
+              <input type="text" id="owner-ins-name" placeholder="مثال: رئيس مجلس الإدارة / الشريك" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">الرقم التأميني لصاحب العمل</label>
+              <input type="text" id="owner-ins-num" placeholder="الرقم التأميني" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">الأجر / فئة الاشتراك التأميني (ج.م)</label>
+              <input type="number" id="owner-ins-wage" value="0" min="0" oninput="renderOwnerInsuranceCalc()" class="w-full border border-emerald-400 bg-emerald-50/40 rounded-xl p-2.5 font-extrabold text-emerald-950" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">قيمة الاشتراك الشهري (21%)</label>
+              <input type="text" id="owner-ins-monthly" readonly class="w-full border border-slate-200 bg-slate-100 rounded-xl p-2.5 font-black text-emerald-800" />
+            </div>
+            <div class="flex items-end">
+              <button onclick="saveOwnerInsurance()" class="w-full py-2.5 rounded-xl bg-[#0b5d34] hover:bg-[#0e7340] text-white font-extrabold shadow-sm">
+                💾 حفظ بيانات صاحب العمل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPLOYEES INSURANCE TABLE -->
+        <div class="seq-card overflow-hidden">
+          <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900">📋 تفصيل البيانات التأمينية والنسب والربط الشهري للموظفين</h3>
+            <span class="text-[11px] text-slate-500 font-bold">إجمالي النسبة على الموظف المؤمن عليه = 29.75% (11% عامل + 18.75% شركة)</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-[#0b5d34] text-white">
+                <tr>
+                  <th class="p-3">الكود / الموظف</th>
+                  <th class="p-3">الرقم القومي / التأميني</th>
+                  <th class="p-3">الموقف التأميني / الصحي</th>
+                  <th class="p-3">الأجر الشامل</th>
+                  <th class="p-3">الأجر التأميني</th>
+                  <th class="p-3">حصة العامل (11%)</th>
+                  <th class="p-3">حصة الشركة (18.75%)</th>
+                  <th class="p-3">إجمالي الربط (29.75%)</th>
+                  <th class="p-3 text-center">تعديل</th>
+                </tr>
+              </thead>
+              <tbody id="insurance-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 7: USERS & PERMISSIONS -->
       <section id="tab-users" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -864,6 +964,14 @@
           <input type="text" id="m-title" placeholder="مثال: فني تشغيل" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
         <div>
+          <label class="block font-bold mb-1">الرقم القومي (14 رقم)</label>
+          <input type="text" id="m-nid" maxlength="14" placeholder="مثال: 29501011234567" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">رقم الحساب البنكي / IBAN</label>
+          <input type="text" id="m-bank-acc" placeholder="مثال: EG3800..." class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+        </div>
+        <div>
           <label class="block font-bold text-emerald-900 mb-1">الراتب الأساسي الشهري (ج.م) *</label>
           <input type="number" id="m-salary" value="6500" oninput="previewModalGrossSalary()" class="w-full border border-emerald-400 bg-emerald-50/30 rounded-xl p-2.5 font-extrabold" />
         </div>
@@ -945,6 +1053,14 @@
             <option value="قيد التأمين">قيد التأمين</option>
             <option value="غير مؤمن">غير مؤمن</option>
           </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الرقم التأميني</label>
+          <input type="text" id="m-soc-num" placeholder="اختياري" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-blue-900 mb-1">الأجر التأميني (ج.م - للربط الشهري فقط)</label>
+          <input type="number" id="m-ins-wage" value="0" min="0" placeholder="مثال: 2300" class="w-full border border-blue-300 bg-blue-50/40 rounded-xl p-2.5 font-extrabold text-blue-900" />
         </div>
         <div>
           <label class="block font-bold mb-1">موقف كتيب التأمين الصحي</label>
@@ -1058,6 +1174,7 @@
       let usrs = JSON.parse(localStorage.getItem('sq_users_v1') || 'null');
       let bons = JSON.parse(localStorage.getItem('sq_bonuses_v1') || 'null');
       let attLogs = JSON.parse(localStorage.getItem('sq_att_logs_v1') || 'null');
+      let ownerIns = JSON.parse(localStorage.getItem('sq_owner_ins_v1') || 'null');
 
       if (!emps) {
         const legacyEmps = JSON.parse(localStorage.getItem('sequoia_hr_employees_v4') || 'null');
@@ -1073,6 +1190,7 @@
       if (!usrs || !usrs.length) usrs = JSON.parse(JSON.stringify(DEFAULT_USERS));
       if (!bons) bons = [];
       if (!attLogs) attLogs = [];
+      if (!ownerIns) ownerIns = { name: '', insNum: '', wage: 0 };
 
       emps.forEach(e => {
         if (e.dept) {
@@ -1080,8 +1198,7 @@
           if (e.section && !org[e.dept].includes(e.section)) org[e.dept].push(e.section);
         }
       });
-
-      return { org, emps, lvs, lns, cust, usrs, bons, attLogs };
+      return { org, emps, lvs, lns, cust, usrs, bons, attLogs, ownerIns };
     }
 
     const loaded = loadInitialData();
@@ -1093,6 +1210,7 @@
     let systemUsers = loaded.usrs;
     let monthlyBonuses = loaded.bons;
     let attendanceLogs = loaded.attLogs;
+    let ownerInsurance = loaded.ownerIns;
     let currentUser = null;
     let _cloudDb = null;
     let _cloudDocRef = null;
@@ -1177,6 +1295,7 @@
           }
           if (Array.isArray(data.monthlyBonuses)) monthlyBonuses = data.monthlyBonuses;
           if (Array.isArray(data.attendanceLogs)) attendanceLogs = data.attendanceLogs;
+          if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           saveToLocalCacheOnly();
           refreshAllViews();
           _isApplyingRemoteUpdate = false;
@@ -1204,6 +1323,7 @@
       localStorage.setItem('sq_users_v1', JSON.stringify(systemUsers));
       localStorage.setItem('sq_bonuses_v1', JSON.stringify(monthlyBonuses));
       localStorage.setItem('sq_att_logs_v1', JSON.stringify(attendanceLogs));
+      localStorage.setItem('sq_owner_ins_v1', JSON.stringify(ownerInsurance));
     }
 
     async function pushStateToCloud() {
@@ -1218,7 +1338,8 @@
           custodyList,
           systemUsers,
           monthlyBonuses,
-          attendanceLogs
+          attendanceLogs,
+          ownerInsurance
         });
         updateCloudBadge('☁️ تم الحفظ والمزامنة السحابية', true);
       } catch (e) {
@@ -1392,12 +1513,15 @@
         leaves: 'nav-leaves',
         loans: 'nav-loans',
         custody: 'nav-custody',
+        insurance: 'nav-insurance',
         users: 'nav-users'
       };
       let firstAllowed = null;
       Object.entries(map).forEach(([permKey, navId]) => {
         const el = document.getElementById(navId);
-        const isAllowed = permKey === 'leaves' ? Boolean(p.leaves || p.approveMgr || p.approveHr) : Boolean(p[permKey]);
+        const isAllowed = permKey === 'leaves'
+          ? Boolean(p.leaves || p.approveMgr || p.approveHr)
+          : (permKey === 'insurance' ? Boolean(p.employees || p.salary || p.users) : Boolean(p[permKey]));
         if (el) {
           el.classList.toggle('hidden', !isAllowed);
           if (isAllowed && !firstAllowed) firstAllowed = permKey === 'salary' ? 'attendance' : permKey;
@@ -1464,10 +1588,11 @@
         leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ⬅️ المدير ⬅️ HR)',
         loans: 'السُلف الشهرية والأقساط الدائمة',
         custody: 'العُهد ومهمات الوقاية الشخصية',
+        insurance: 'التأمينات الاجتماعية والتأمين الصحي والربط الشهري',
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'attendance', 'leaves', 'loans', 'custody', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'attendance', 'leaves', 'loans', 'custody', 'insurance', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -1745,6 +1870,10 @@
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-extrabold text-slate-700">${e.code}</td>
                 <td class="p-3 font-bold text-slate-900">${e.name}</td>
+                <td class="p-3 font-mono text-[11px] text-slate-700">
+                  <div>${e.nationalId ? '🆔 ' + e.nationalId : '-'}</div>
+                  ${e.bankAccount ? `<div class="text-emerald-800 font-bold">🏦 ${e.bankAccount}</div>` : ''}
+                </td>
                 <td class="p-3 text-slate-700">${e.dept}</td>
                 <td class="p-3 font-bold text-emerald-800">${e.section}</td>
                 <td class="p-3 text-slate-600">${e.title}</td>
@@ -1762,7 +1891,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="12" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
+        : `<tr><td colspan="13" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
     }
 
     function onModalOtTypeChange() {
@@ -1819,6 +1948,8 @@
         document.getElementById('m-dept').value = e.dept;
         onModalDeptChange(e.section);
         document.getElementById('m-title').value = e.title;
+        document.getElementById('m-nid').value = e.nationalId || '';
+        document.getElementById('m-bank-acc').value = e.bankAccount || '';
         document.getElementById('m-salary').value = e.salary;
         document.getElementById('m-ot-type').value = e.otType || 'hourly';
         document.getElementById('m-ot-fixed-val').value = e.otFixedVal || 150;
@@ -1832,6 +1963,8 @@
         document.getElementById('m-ins-years').value = e.insuranceYears || 1;
         document.getElementById('m-is5pct').checked = Boolean(e.is5Percent);
         document.getElementById('m-soc-status').value = e.socStatus || 'مؤمن عليه';
+        document.getElementById('m-soc-num').value = e.socNum || '';
+        document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
       } else {
         document.getElementById('emp-modal-title').innerText = '➕ إضافة موظف جديد';
@@ -1839,13 +1972,11 @@
         document.getElementById('m-code').value = '';
         document.getElementById('m-name').value = '';
         document.getElementById('m-title').value = '';
+        document.getElementById('m-nid').value = '';
+        document.getElementById('m-bank-acc').value = '';
         document.getElementById('m-salary').value = 6500;
-        document.getElementById('m-ot-type').value = 'hourly';
-        document.getElementById('m-ot-fixed-val').value = 150;
-        onModalOtTypeChange();
-        document.getElementById('m-allow-transport').value = 0;
-        document.getElementById('m-allow-housing').value = 0;
-        document.getElementById('m-allow-nature').value = 0;
+        document.getElementById('m-soc-num').value = '';
+        document.getElementById('m-ins-wage').value = 0;
         document.getElementById('m-allow-other').value = 0;
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
         document.getElementById('m-birth').value = '1994-01-01';
@@ -1867,6 +1998,8 @@
       const dept = document.getElementById('m-dept').value;
       const section = document.getElementById('m-section').value;
       const title = document.getElementById('m-title').value.trim();
+      const nationalId = document.getElementById('m-nid').value.trim();
+      const bankAccount = document.getElementById('m-bank-acc').value.trim();
       const salary = Number(document.getElementById('m-salary').value) || 0;
       const otType = document.getElementById('m-ot-type')?.value || 'hourly';
       const otFixedVal = otType === 'hourly' ? 0 : (Number(document.getElementById('m-ot-fixed-val')?.value) || 150);
@@ -1879,6 +2012,8 @@
       const insuranceYears = Number(document.getElementById('m-ins-years').value) || 0;
       const is5Percent = document.getElementById('m-is5pct').checked;
       const socStatus = document.getElementById('m-soc-status').value;
+      const socNum = document.getElementById('m-soc-num').value.trim();
+      const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
 
       if (!code || !name || !title) {
@@ -1893,18 +2028,18 @@
         if (idx > -1) {
           employees[idx] = {
             ...employees[idx],
-            code, name, dept, section, title, salary, otType, otFixedVal,
+            code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is5Percent, socStatus, healthStatus,
+            hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insuranceWage, healthStatus,
             annualBalance: ent.regular, casualBalance: ent.casual
           };
         }
       } else {
         const newId = employees.length ? Math.max(...employees.map(x => Number(x.id) || 0)) + 1 : 1;
         employees.unshift({
-          id: newId, code, name, dept, section, title, salary, otType, otFixedVal,
+          id: newId, code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is5Percent, socStatus, healthStatus,
+          hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insuranceWage, healthStatus,
           annualBalance: ent.regular, casualBalance: ent.casual
         });
       }
@@ -2965,6 +3100,117 @@
         : `<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد عهد مسجلة حالياً</td></tr>`;
     }
 
+    // --- SOCIAL & HEALTH INSURANCE MODULE (LAW 148/2019 - INFO ONLY, NO PAYROLL DEDUCTION) ---
+    function renderOwnerInsuranceCalc() {
+      const wage = Number(document.getElementById('owner-ins-wage')?.value) || 0;
+      const monthly = Math.round(wage * 0.21);
+      const out = document.getElementById('owner-ins-monthly');
+      if (out) out.value = `${monthly.toLocaleString()} ج.م / شهر`;
+      return monthly;
+    }
+
+    function saveOwnerInsurance() {
+      ownerInsurance = {
+        name: (document.getElementById('owner-ins-name').value || '').trim(),
+        insNum: (document.getElementById('owner-ins-num').value || '').trim(),
+        wage: Number(document.getElementById('owner-ins-wage').value) || 0
+      };
+      persistAll();
+      renderInsuranceTab();
+      showToast('تم حفظ بيانات تأمين صاحب العمل وتحديث الربط الشهري بنجاح', '🛡️');
+    }
+
+    function renderInsuranceTab() {
+      const tbody = document.getElementById('insurance-table-body');
+      if (!tbody) return;
+      const ownerNameEl = document.getElementById('owner-ins-name');
+      const ownerNumEl = document.getElementById('owner-ins-num');
+      const ownerWageEl = document.getElementById('owner-ins-wage');
+      if (ownerNameEl && document.activeElement !== ownerNameEl) ownerNameEl.value = ownerInsurance.name || '';
+      if (ownerNumEl && document.activeElement !== ownerNumEl) ownerNumEl.value = ownerInsurance.insNum || '';
+      if (ownerWageEl && document.activeElement !== ownerWageEl) ownerWageEl.value = ownerInsurance.wage || 0;
+      const ownerMonthly = Math.round((Number(ownerInsurance.wage) || 0) * 0.21);
+      const ownerMonthlyOut = document.getElementById('owner-ins-monthly');
+      if (ownerMonthlyOut) ownerMonthlyOut.value = `${ownerMonthly.toLocaleString()} ج.م / شهر`;
+
+      const scoped = getScopedEmployees();
+      let totalInsWage = 0;
+      let totalEmpShare = 0;
+      let totalCompShare = 0;
+      let insuredCount = 0;
+
+      tbody.innerHTML = scoped.length
+        ? scoped.map(e => {
+            const isInsured = e.socStatus === 'مؤمن عليه';
+            const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
+            const gross = getEmpGrossSalary(e);
+            const empShare = insWage * 0.11;       // 11% حصة العامل (تتحملها الشركة)
+            const compShare = insWage * 0.1875;    // 18.75% حصة صاحب العمل
+            const totalShare = empShare + compShare; // 29.75%
+
+            if (isInsured) {
+              insuredCount++;
+              totalInsWage += insWage;
+              totalEmpShare += empShare;
+              totalCompShare += compShare;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3">
+                  <div class="font-extrabold text-slate-900">${e.name}</div>
+                  <div class="text-[11px] text-slate-500">كود: ${e.code} • ${e.dept}</div>
+                </td>
+                <td class="p-3 font-mono text-[11px]">
+                  <div>قومي: ${e.nationalId || '-'}</div>
+                  <div class="text-blue-800 font-bold">تأميني: ${e.socNum || '-'}</div>
+                </td>
+                <td class="p-3">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isInsured ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${e.socStatus || 'مؤمن عليه'}</span>
+                  <div class="text-[10px] text-emerald-800 font-bold mt-1">صحي: ${e.healthStatus || '-'}</div>
+                </td>
+                <td class="p-3 font-bold text-slate-800">${gross.toLocaleString()} ج.م</td>
+                <td class="p-3 font-black text-blue-900">${insWage.toLocaleString()} ج.م</td>
+                <td class="p-3 font-bold text-blue-700">${Math.round(empShare).toLocaleString()} ج.م</td>
+                <td class="p-3 font-bold text-amber-700">${Math.round(compShare).toLocaleString()} ج.م</td>
+                <td class="p-3 font-black text-emerald-800">${Math.round(totalShare).toLocaleString()} ج.م</td>
+                <td class="p-3 text-center">
+                  <button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
+                </td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً</td></tr>`;
+
+      const grandTotal = Math.round(totalEmpShare + totalCompShare + ownerMonthly);
+      document.getElementById('ins-kpi-wage').innerText = `${Math.round(totalInsWage).toLocaleString()} ج.م`;
+      document.getElementById('ins-kpi-count').innerText = `${insuredCount} موظف مؤمن عليه`;
+      document.getElementById('ins-kpi-emp-share').innerText = `${Math.round(totalEmpShare).toLocaleString()} ج.م`;
+      document.getElementById('ins-kpi-comp-share').innerText = `${Math.round(totalCompShare).toLocaleString()} ج.م`;
+      document.getElementById('ins-kpi-grand-total').innerText = `${grandTotal.toLocaleString()} ج.م`;
+      document.getElementById('ins-kpi-owner-sub').innerText = `شاملاً تأمين صاحب العمل (21%): ${ownerMonthly.toLocaleString()} ج.م`;
+    }
+
+    function exportInsuranceReportCSV() {
+      const headers = ['الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'الموقف التأميني', 'موقف التأمين الصحي', 'الأجر الشامل', 'الأجر التأميني', 'حصة العامل 11%', 'حصة الشركة 18.75%', 'إجمالي الربط الشهري 29.75%'];
+      const rows = getScopedEmployees().map(e => {
+        const isInsured = e.socStatus === 'مؤمن عليه';
+        const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
+        const empShare = Math.round(insWage * 0.11);
+        const compShare = Math.round(insWage * 0.1875);
+        return [
+          e.code, e.name, e.nationalId || '', e.bankAccount || '', e.socNum || '',
+          e.socStatus || '', e.healthStatus || '', getEmpGrossSalary(e), insWage,
+          empShare, compShare, empShare + compShare
+        ];
+      });
+      const ownerMonthly = Math.round((Number(ownerInsurance.wage) || 0) * 0.21);
+      if (ownerInsurance.wage > 0) {
+        rows.push(['صاحب عمل', ownerInsurance.name || 'صاحب العمل', '', '', ownerInsurance.insNum || '', 'مؤمن عليه (21%)', '', '', ownerInsurance.wage, 0, ownerMonthly, ownerMonthly]);
+      }
+      downloadCSVFile('sequoia_social_insurance_monthly.csv', [headers, ...rows]);
+      showToast('تم تصدير كشف الربط الشهري للتأمينات الاجتماعية بنجاح', '📥');
+    }
+
     // --- SYSTEM USERS & PERMISSIONS MANAGEMENT ---
     function saveSystemUser() {
       const idVal = document.getElementById('edit-user-id').value;
@@ -3148,6 +3394,7 @@
       renderLeavesTable();
       renderLoansTable();
       renderCustodyTable();
+      renderInsuranceTab();
       renderUsersTable();
       updateCycleSummary();
     }
