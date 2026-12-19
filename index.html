@@ -874,39 +874,62 @@
                 <input type="text" id="u-password" placeholder="1234" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block font-bold mb-1">نطاق الإدارة المسموحة</label>
-                <select id="u-dept-scope" onchange="onUserScopeDeptChange()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
-              </div>
-              <div>
-                <label class="block font-bold mb-1">نطاق القسم (اختياري لقصر الرؤية على قسم واحد)</label>
-                <select id="u-sec-scope" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
-                  <option value="">كل أقسام الإدارة المحددة</option>
-                </select>
-              </div>
-            </div>
-            <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl border">
-              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-                <span class="font-extrabold text-slate-800">الأذونات والتبويبات المسموحة:</span>
+
+            <!-- FLEXIBLE MULTI-DEPT & MULTI-SECTION SCOPE PICKER -->
+            <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <label class="font-extrabold text-emerald-950">نطاق الإدارات والأقسام المسموحة:</label>
                 <div class="flex gap-1">
-                  <button type="button" onclick="applyEmployeePresetPerms()" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-[10px]">👤 صلاحيات موظف (رفع طلب فقط)</button>
-                  <button type="button" onclick="applyManagerPresetPerms()" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">⚡ صلاحيات مدير إدارة/قسم</button>
+                  <button type="button" onclick="toggleAllUserScopes(true)" class="px-2 py-0.5 rounded bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-bold text-[10px]">تحديد الكل</button>
+                  <button type="button" onclick="toggleAllUserScopes(false)" class="px-2 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[10px]">إلغاء التحديد</button>
                 </div>
               </div>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked class="accent-emerald-600" /> الرئيسية والمؤشرات</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked class="accent-emerald-600" /> عرض سجل الموظفين</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" class="accent-emerald-600" /> إضافة وتعديل الموظفين والهيكل</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة والمكافآت</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" class="accent-emerald-600" /> إدارة السُلف والأقساط</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> عرض وتقديم طلبات الإجازات (للموظفين)</label>
-              <label class="flex items-center gap-2 text-blue-900 font-extrabold"><input type="checkbox" id="perm-approve-mgr" class="accent-blue-600" /> ✔️ موافقة المدير المباشر على إجازات إدارته/قسمه</label>
-              <label class="flex items-center gap-2 text-emerald-900 font-extrabold"><input type="checkbox" id="perm-approve-hr" class="accent-emerald-600" /> ✅ الاعتماد النهائي للإجازات وخصم الرصيد (صلاحية HR)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" class="accent-emerald-600" /> إدارة العُهد ومهمات الوقاية</label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="perm-users" class="accent-emerald-600" /> إدارة المستخدمين والصلاحيات</label>
+              <p class="text-[10px] text-emerald-900 font-semibold">اترك الكل فارغاً لصلاحية عامة على الشركة، أو اختر إدارة كاملة أو قسماً/أقساماً محددة فقط.</p>
+              <div id="u-multi-scope-container" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+
+            <!-- GRANULAR PERMISSIONS CHECKLIST -->
+            <div class="space-y-2 bg-slate-50 p-3 rounded-xl border">
+              <div class="flex flex-wrap items-center justify-between gap-1 border-b pb-1.5">
+                <span class="font-extrabold text-slate-800">الأذونات والصلاحيات المفصلة:</span>
+                <div class="flex gap-1">
+                  <button type="button" onclick="applyEmployeePresetPerms()" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-[10px]">موظف (رفع طلب فقط)</button>
+                  <button type="button" onclick="applyManagerPresetPerms()" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">مدير إدارة / قسم</button>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="text-[10px] font-black text-slate-500">عام والموظفون</div>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked class="accent-emerald-600" /> عرض الرئيسية والمؤشرات العامة</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked class="accent-emerald-600" /> عرض سجل الموظفين</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" class="accent-emerald-600" /> إضافة وتعديل وحذف الموظفين والهيكل</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-export-emp" class="accent-emerald-600" /> تصدير سجل الموظفين (Excel)</label>
+              </div>
+
+              <div class="space-y-1 pt-1 border-t border-slate-200">
+                <div class="text-[10px] font-black text-slate-500">البصمة والرواتب والمكافآت</div>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-att" class="accent-emerald-600" /> تسجيل/تعديل الإضافي والسهرات والغياب والمكافآت</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-export-payroll" class="accent-emerald-600" /> تصدير كشف الرواتب الشهري (Excel)</label>
+              </div>
+
+              <div class="space-y-1 pt-1 border-t border-slate-200">
+                <div class="text-[10px] font-black text-slate-500">الإجازات ومسار الاعتماد</div>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> عرض وتقديم طلبات الإجازات</label>
+                <label class="flex items-center gap-2 text-blue-900 font-extrabold"><input type="checkbox" id="perm-approve-mgr" class="accent-blue-600" /> موافقة المدير المباشر على إجازات نطاقه</label>
+                <label class="flex items-center gap-2 text-emerald-900 font-extrabold"><input type="checkbox" id="perm-approve-hr" class="accent-emerald-600" /> الاعتماد النهائي للإجازات وخصم الرصيد (HR)</label>
+              </div>
+
+              <div class="space-y-1 pt-1 border-t border-slate-200">
+                <div class="text-[10px] font-black text-slate-500">أقسام أخرى</div>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" class="accent-emerald-600" /> إدارة السُلف والأقساط الشهرية</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" class="accent-emerald-600" /> إدارة العُهد ومهمات الوقاية</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-insurance" class="accent-emerald-600" /> عرض وإدارة التأمينات الاجتماعية والتأمين الصحي</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-users" class="accent-emerald-600" /> إدارة المستخدمين والصلاحيات</label>
+              </div>
             </div>
             <button onclick="saveSystemUser()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
-              حفظ بيانات وصلاحيات المستخدم ✔️
+              حفظ بيانات وصلاحيات المستخدم
             </button>
           </div>
 
@@ -1530,7 +1553,9 @@
         const el = document.getElementById(navId);
         const isAllowed = permKey === 'leaves'
           ? Boolean(p.leaves || p.approveMgr || p.approveHr)
-          : (permKey === 'insurance' ? Boolean(p.employees || p.salary || p.users) : Boolean(p[permKey]));
+          : (permKey === 'insurance'
+            ? Boolean(p.insurance || (p.insurance === undefined && (p.employees || p.salary || p.users)))
+            : Boolean(p[permKey]));
         if (el) {
           el.classList.toggle('hidden', !isAllowed);
           if (isAllowed && !firstAllowed) firstAllowed = permKey === 'salary' ? 'attendance' : permKey;
@@ -1562,17 +1587,20 @@
     }
 
     function applyEmployeePresetPerms() {
-      document.getElementById('perm-dashboard').checked = false;
-      document.getElementById('perm-employees').checked = false;
-      document.getElementById('perm-edit-emp').checked = false;
-      document.getElementById('perm-salary').checked = false;
-      document.getElementById('perm-loans').checked = false;
+      ['perm-dashboard','perm-employees','perm-edit-emp','perm-export-emp','perm-salary','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-mgr','perm-approve-hr','perm-custody','perm-insurance','perm-users']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
       document.getElementById('perm-leaves').checked = true;
-      document.getElementById('perm-approve-mgr').checked = false;
-      document.getElementById('perm-approve-hr').checked = false;
-      document.getElementById('perm-custody').checked = false;
-      document.getElementById('perm-users').checked = false;
-      showToast('تم ضبط صلاحيات الموظف (يقدم طلب الإجازة فقط وينتظر موافقة مديره ثم HR)', '👤');
+      showToast('تم ضبط صلاحيات الموظف (يقدم طلب الإجازة فقط وينتظر موافقة مديره ثم HR)');
+    }
+
+    function applyManagerPresetPerms() {
+      ['perm-edit-emp','perm-export-emp','perm-salary','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-hr','perm-custody','perm-insurance','perm-users']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+      document.getElementById('perm-dashboard').checked = true;
+      document.getElementById('perm-employees').checked = true;
+      document.getElementById('perm-leaves').checked = true;
+      document.getElementById('perm-approve-mgr').checked = true;
+      showToast('تم تفعيل صلاحيات المدير المباشر (يرى الإدارات/الأقسام المحددة ويوافق على إجازاتهم)');
     }
 
     function applyManagerPresetPerms() {
@@ -1710,14 +1738,91 @@
         onModalDeptChange();
       }
 
-      const userScope = document.getElementById('u-dept-scope');
-      if (userScope) {
-        const curDept = userScope.value;
-        userScope.innerHTML = `<option value="">جميع إدارات الشركة (صلاحية عامة)</option>` +
-          depts.map(d => `<option value="${d}">${d}</option>`).join('');
-        userScope.value = depts.includes(curDept) ? curDept : '';
-        onUserScopeDeptChange();
+      renderUserMultiScopePicker();
+    }
+
+    function renderUserMultiScopePicker(selectedDepts = null, selectedSecs = null) {
+      const container = document.getElementById('u-multi-scope-container');
+      if (!container) return;
+      const depts = Object.keys(ORG_STRUCTURE);
+      const preDepts = selectedDepts || [];
+      const preSecs = selectedSecs || [];
+
+      container.innerHTML = depts.map((d, dIdx) => {
+        const secs = ORG_STRUCTURE[d] || [];
+        const deptChecked = preDepts.includes(d) ? 'checked' : '';
+        return `
+          <div class="bg-white border border-emerald-200 rounded-lg p-2 space-y-1">
+            <label class="flex items-center gap-2 font-extrabold text-emerald-950 cursor-pointer">
+              <input type="checkbox" class="u-scope-dept-cb accent-emerald-700" data-dept="${d.replace(/"/g, '&quot;')}" ${deptChecked} onchange="onScopeDeptCheckboxChange(this, ${dIdx})" />
+              <span>${d} (كل الأقسام)</span>
+            </label>
+            <div class="grid grid-cols-1 gap-1 pr-5">
+              ${secs.map(s => {
+                const secChecked = (preDepts.includes(d) || preSecs.includes(d + '||' + s)) ? 'checked' : '';
+                return `
+                  <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+                    <input type="checkbox" class="u-scope-sec-cb u-sec-group-${dIdx} accent-emerald-600" data-dept="${d.replace(/"/g, '&quot;')}" data-sec="${s.replace(/"/g, '&quot;')}" ${secChecked} onchange="onScopeSecCheckboxChange('${d.replace(/'/g, "\\'")}', ${dIdx})" />
+                    <span>${s}</span>
+                  </label>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function onScopeDeptCheckboxChange(cb, dIdx) {
+      const checked = cb.checked;
+      document.querySelectorAll(`.u-sec-group-${dIdx}`).forEach(secCb => { secCb.checked = checked; });
+    }
+
+    function onScopeSecCheckboxChange(dept, dIdx) {
+      const allSecCbs = Array.from(document.querySelectorAll(`.u-sec-group-${dIdx}`));
+      const deptCb = Array.from(document.querySelectorAll('.u-scope-dept-cb')).find(x => x.dataset.dept === dept);
+      if (deptCb) {
+        deptCb.checked = allSecCbs.length > 0 && allSecCbs.every(x => x.checked);
       }
+    }
+
+    function toggleAllUserScopes(state) {
+      document.querySelectorAll('.u-scope-dept-cb, .u-scope-sec-cb').forEach(cb => { cb.checked = state; });
+    }
+
+    function getSelectedUserScopes() {
+      const deptScopes = [];
+      const secScopes = [];
+      document.querySelectorAll('.u-scope-dept-cb').forEach(cb => {
+        if (cb.checked) deptScopes.push(cb.dataset.dept);
+      });
+      document.querySelectorAll('.u-scope-sec-cb').forEach(cb => {
+        if (cb.checked && !deptScopes.includes(cb.dataset.dept)) {
+          secScopes.push(`${cb.dataset.dept}||${cb.dataset.sec}`);
+        }
+      });
+      return { deptScopes, secScopes };
+    }
+
+    function isEmployeeInUserScope(emp, user = currentUser) {
+      if (!user) return true;
+      const dScopes = Array.isArray(user.deptScopes) ? user.deptScopes : (user.deptScope ? [user.deptScope] : []);
+      const sScopes = Array.isArray(user.secScopes) ? user.secScopes : (user.deptScope && user.secScope ? [`${user.deptScope}||${user.secScope}`] : []);
+      if (dScopes.length === 0 && sScopes.length === 0) return true;
+      if (dScopes.includes(emp.dept)) return true;
+      if (sScopes.includes(`${emp.dept}||${emp.section}`)) return true;
+      return false;
+    }
+
+    function formatUserScopeLabel(u) {
+      const dScopes = Array.isArray(u.deptScopes) ? u.deptScopes : (u.deptScope ? [u.deptScope] : []);
+      const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
+      if (dScopes.length === 0 && sScopes.length === 0) return 'جميع الإدارات والأقسام';
+      const parts = [];
+      dScopes.forEach(d => parts.push(`${d} (كاملة)`));
+      sScopes.forEach(pair => {
+        const [d, s] = pair.split('||');
+        parts.push(`${d}: <span class="text-amber-800 underline">${s}</span>`);
+      });
+      return parts.join(' • ');
     }
 
     function onUserScopeDeptChange(preselectSec = '') {
@@ -1829,13 +1934,7 @@
 
     // --- EMPLOYEES MANAGEMENT & CSV IMPORT ---
     function getScopedEmployees() {
-      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
-      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
-      return employees.filter(e => {
-        if (scopeDept && e.dept !== scopeDept) return false;
-        if (scopeSec && e.section !== scopeSec) return false;
-        return true;
-      });
+      return employees.filter(e => isEmployeeInUserScope(e, currentUser));
     }
 
     function renderEmployeesTable() {
@@ -1844,14 +1943,11 @@
       const q = (document.getElementById('emp-search-input').value || '').trim().toLowerCase();
       const deptF = document.getElementById('filter-dept-select').value;
       const secF = document.getElementById('filter-sec-select').value;
-      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
-      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
       const canEdit = currentUser && currentUser.perms && currentUser.perms.editEmp;
       const canSeeSalary = currentUser && currentUser.perms && currentUser.perms.salary;
 
       const list = employees.filter(e => {
-        if (scopeDept && e.dept !== scopeDept) return false;
-        if (scopeSec && e.section !== scopeSec) return false;
+        if (!isEmployeeInUserScope(e, currentUser)) return false;
         if (deptF && e.dept !== deptF) return false;
         if (secF && e.section !== secF) return false;
         if (q) {
@@ -3323,8 +3419,9 @@
       const displayName = document.getElementById('u-display-name').value.trim();
       const username = document.getElementById('u-username').value.trim();
       const password = document.getElementById('u-password').value.trim();
-      const deptScope = document.getElementById('u-dept-scope').value;
-      const secScope = deptScope ? (document.getElementById('u-sec-scope')?.value || '') : '';
+      const { deptScopes, secScopes } = getSelectedUserScopes();
+      const deptScope = deptScopes[0] || '';
+      const secScope = '';
 
       if (!displayName || !username || !password) {
         showToast('أدخل الاسم واسم المستخدم وكلمة المرور', '⚠️');
@@ -3341,27 +3438,32 @@
         dashboard: document.getElementById('perm-dashboard').checked,
         employees: document.getElementById('perm-employees').checked,
         editEmp: document.getElementById('perm-edit-emp').checked,
+        exportEmp: document.getElementById('perm-export-emp').checked,
         salary: document.getElementById('perm-salary').checked,
+        editAtt: document.getElementById('perm-edit-att').checked,
+        exportPayroll: document.getElementById('perm-export-payroll').checked,
         loans: document.getElementById('perm-loans').checked,
         leaves: document.getElementById('perm-leaves').checked,
         approveMgr: document.getElementById('perm-approve-mgr').checked,
         approveHr: document.getElementById('perm-approve-hr').checked,
         custody: document.getElementById('perm-custody').checked,
+        insurance: document.getElementById('perm-insurance').checked,
         users: document.getElementById('perm-users').checked
       };
 
       if (idVal) {
         const idx = systemUsers.findIndex(u => u.id === Number(idVal));
         if (idx > -1) {
-          systemUsers[idx] = { ...systemUsers[idx], displayName, username, password, deptScope, secScope, perms };
+          systemUsers[idx] = { ...systemUsers[idx], displayName, username, password, deptScope, secScope, deptScopes, secScopes, perms };
           if (currentUser && currentUser.id === Number(idVal)) {
             currentUser = systemUsers[idx];
             document.getElementById('active-user-label').innerText = currentUser.displayName;
+            applyUserPermissions();
           }
         }
       } else {
         const newId = systemUsers.length ? Math.max(...systemUsers.map(u => u.id)) + 1 : 1;
-        systemUsers.push({ id: newId, displayName, username, password, deptScope, secScope, perms });
+        systemUsers.push({ id: newId, displayName, username, password, deptScope, secScope, deptScopes, secScopes, perms });
       }
 
       persistAll();
@@ -3373,35 +3475,42 @@
     function editSystemUser(id) {
       const u = systemUsers.find(x => x.id === id);
       if (!u) return;
-      document.getElementById('user-form-title').innerText = `✏️ تعديل بيانات وأذونات: ${u.displayName}`;
+      document.getElementById('user-form-title').innerText = `تعديل بيانات وأذونات: ${u.displayName}`;
       document.getElementById('btn-cancel-user-edit').classList.remove('hidden');
       document.getElementById('edit-user-id').value = u.id;
       document.getElementById('u-display-name').value = u.displayName;
       document.getElementById('u-username').value = u.username;
       document.getElementById('u-password').value = u.password;
-      document.getElementById('u-dept-scope').value = u.deptScope || '';
-      onUserScopeDeptChange(u.secScope || '');
-      document.getElementById('perm-dashboard').checked = Boolean(u.perms.dashboard);
-      document.getElementById('perm-employees').checked = Boolean(u.perms.employees);
-      document.getElementById('perm-edit-emp').checked = Boolean(u.perms.editEmp);
-      document.getElementById('perm-salary').checked = Boolean(u.perms.salary);
-      document.getElementById('perm-loans').checked = Boolean(u.perms.loans);
-      document.getElementById('perm-leaves').checked = Boolean(u.perms.leaves);
-      document.getElementById('perm-approve-mgr').checked = Boolean(u.perms.approveMgr);
-      document.getElementById('perm-approve-hr').checked = Boolean(u.perms.approveHr);
-      document.getElementById('perm-custody').checked = Boolean(u.perms.custody);
-      document.getElementById('perm-users').checked = Boolean(u.perms.users);
+
+      const dScopes = Array.isArray(u.deptScopes) ? u.deptScopes : (u.deptScope && !u.secScope ? [u.deptScope] : []);
+      const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
+      renderUserMultiScopePicker(dScopes, sScopes);
+
+      const p = u.perms || {};
+      document.getElementById('perm-dashboard').checked = Boolean(p.dashboard);
+      document.getElementById('perm-employees').checked = Boolean(p.employees);
+      document.getElementById('perm-edit-emp').checked = Boolean(p.editEmp);
+      document.getElementById('perm-export-emp').checked = Boolean(p.exportEmp);
+      document.getElementById('perm-salary').checked = Boolean(p.salary);
+      document.getElementById('perm-edit-att').checked = Boolean(p.editAtt);
+      document.getElementById('perm-export-payroll').checked = Boolean(p.exportPayroll);
+      document.getElementById('perm-loans').checked = Boolean(p.loans);
+      document.getElementById('perm-leaves').checked = Boolean(p.leaves);
+      document.getElementById('perm-approve-mgr').checked = Boolean(p.approveMgr);
+      document.getElementById('perm-approve-hr').checked = Boolean(p.approveHr);
+      document.getElementById('perm-custody').checked = Boolean(p.custody);
+      document.getElementById('perm-insurance').checked = Boolean(p.insurance);
+      document.getElementById('perm-users').checked = Boolean(p.users);
     }
 
     function resetUserForm() {
-      document.getElementById('user-form-title').innerText = '🔐 إضافة حساب مستخدم جديد';
+      document.getElementById('user-form-title').innerText = 'إضافة حساب مستخدم جديد';
       document.getElementById('btn-cancel-user-edit').classList.add('hidden');
       document.getElementById('edit-user-id').value = '';
       document.getElementById('u-display-name').value = '';
       document.getElementById('u-username').value = '';
       document.getElementById('u-password').value = '';
-      document.getElementById('u-dept-scope').value = '';
-      onUserScopeDeptChange('');
+      renderUserMultiScopePicker([], []);
     }
 
     function deleteSystemUser(id) {
@@ -3416,14 +3525,14 @@
       const tbody = document.getElementById('users-tbody');
       if (!tbody) return;
       const permLabels = {
-        dashboard: 'الرئيسية', employees: 'الموظفون', editEmp: 'تعديل الهيكل/الموظفين',
-        salary: 'الرواتب والبصمة', loans: 'السلف', leaves: 'تقديم الإجازات', approveMgr: 'موافقة المدير المباشر', approveHr: 'اعتماد HR النهائي', custody: 'العهد', users: 'الصلاحيات'
+        dashboard: 'الرئيسية', employees: 'الموظفون', editEmp: 'تعديل الهيكل/الموظفين', exportEmp: 'تصدير الموظفين',
+        salary: 'الرواتب والبصمة', editAtt: 'تعديل الإضافي/الغياب', exportPayroll: 'تصدير المسير',
+        loans: 'السلف', leaves: 'تقديم الإجازات', approveMgr: 'موافقة المدير المباشر', approveHr: 'اعتماد HR النهائي',
+        custody: 'العهد', insurance: 'التأمينات', users: 'الصلاحيات'
       };
       tbody.innerHTML = systemUsers.map(u => {
         const activePerms = Object.entries(u.perms || {}).filter(([, v]) => v).map(([k]) => permLabels[k] || k).join(' • ');
-        const scopeLabel = !u.deptScope
-          ? 'جميع الإدارات والأقسام'
-          : (u.secScope ? `${u.deptScope} ⬅️ <span class="text-amber-800 underline">${u.secScope}</span>` : `${u.deptScope} (كل الأقسام)`);
+        const scopeLabel = formatUserScopeLabel(u);
         return `
           <tr class="${currentUser && currentUser.id === u.id ? 'bg-emerald-50/50' : ''}">
             <td class="p-3 font-extrabold text-slate-900">
