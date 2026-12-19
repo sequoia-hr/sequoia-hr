@@ -9,6 +9,7 @@
   <meta property="og:site_name" content="SEQUOIA HR" />
   <meta property="og:title" content="SEQUOIA HR" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -238,44 +239,86 @@
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="p-5 space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">إجمالي القوى العاملة</div>
+          <div onclick="switchTab('employees')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-[#00bf00]">
+            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+              <span>إجمالي القوى العاملة</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition">فتح السجل</span>
+            </div>
             <div id="kpi-total-emp" class="text-2xl font-black text-slate-900 mt-1">0 موظف</div>
             <div id="kpi-org-count" class="text-[11px] text-emerald-700 font-bold mt-1">0 إدارة • 0 قسم</div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">موقف التأمين الاجتماعي</div>
+          <div onclick="switchTab('insurance')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-blue-600">
+            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+              <span>موقف التأمين الاجتماعي</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition">التأمينات</span>
+            </div>
             <div id="kpi-insured" class="text-2xl font-black text-blue-700 mt-1">0 مؤمن عليه</div>
             <div id="kpi-uninsured" class="text-[11px] text-amber-700 font-bold mt-1">0 قيد التأمين</div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">طلبات الإجازات المعلقة</div>
+          <div onclick="switchTab('leaves')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-amber-500">
+            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+              <span>طلبات الإجازات المعلقة</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 group-hover:bg-amber-500 group-hover:text-white transition">الإجازات</span>
+            </div>
             <div id="kpi-pending-leaves" class="text-2xl font-black text-amber-600 mt-1">0 طلب</div>
             <div id="kpi-total-bonuses-kpi" class="text-[11px] text-emerald-700 font-bold mt-1">المكافآت والحوافز: 0 ج.م</div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">أقساط السُلف الشهرية</div>
+          <div onclick="switchTab('loans')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-rose-600">
+            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+              <span>أقساط السُلف الشهرية</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 group-hover:bg-rose-600 group-hover:text-white transition">السُلف</span>
+            </div>
             <div id="kpi-monthly-loans" class="text-2xl font-black text-rose-700 mt-1">0 ج.م</div>
             <div id="kpi-active-custody" class="text-[11px] text-slate-500 font-bold mt-1">0 عُهدة قائمة</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">🏢 توزيع الموظفين حسب الإدارات</h3>
-            <div id="dept-distribution-list" class="space-y-2 text-xs"></div>
+        <!-- INTERACTIVE CHARTS ROW 1 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="seq-card p-5 lg:col-span-2 space-y-3">
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 class="font-extrabold text-sm text-slate-900">توزيع الموظفين حسب الإدارات (مرر الماوس على الأعمدة)</h3>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">تفاعلي</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-dept-dist"></canvas>
+            </div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">📌 ملخص لائحة الموارد البشرية المطبقة</h3>
+
+          <div class="seq-card p-5 space-y-3">
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 class="font-extrabold text-sm text-slate-900">نسبة التأمين الاجتماعي</h3>
+              <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">مؤمن / غير مؤمن</span>
+            </div>
+            <div class="relative h-64 w-full flex items-center justify-center">
+              <canvas id="chart-insurance-pie"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE CHARTS ROW 2 & SUMMARY -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="seq-card p-5 space-y-3">
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 class="font-extrabold text-sm text-slate-900">مقارنة مكونات الرواتب والمكافآت والسُلف (ج.م)</h3>
+              <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">الدورة الحالية</span>
+            </div>
+            <div class="relative h-56 w-full">
+              <canvas id="chart-payroll-mix"></canvas>
+            </div>
+          </div>
+
+          <div class="seq-card p-5 space-y-3">
+            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">ملخص لائحة الموارد البشرية المطبقة</h3>
             <div class="space-y-2 text-xs text-slate-700">
-              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                <strong>📅 أيام العمل والدورة المالية:</strong> العمل من السبت إلى الأربعاء (الخميس والجمعة عطلة أسبوعية)، والشهر المالي من يوم 25 إلى 24.
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 hover:shadow-sm transition">
+                <strong>أيام العمل والدورة المالية:</strong> العمل من السبت إلى الأربعاء (الخميس والجمعة عطلة أسبوعية)، والشهر المالي من يوم 25 إلى 24.
               </div>
-              <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
-                <strong>🌴 شرائح الإجازات السنوية:</strong> 15 يوم (تعيين جديد &lt; سنة) • 21 يوم (عادي) • 30 يوم (فوق 50 سنة أو +10 سنوات تأمين) • 45 يوم (نسبة 5%).
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 hover:shadow-sm transition">
+                <strong>شرائح الإجازات السنوية:</strong> 15 يوم (تعيين جديد &lt; سنة) • 21 يوم (عادي) • 30 يوم (فوق 50 سنة أو +10 سنوات تأمين) • 45 يوم (نسبة 5%).
               </div>
-              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                <strong>💰 قاعدة احتساب الأجور والبدلات:</strong> الراتب الشامل = (الأساسي + البدلات الثابتة). جميع حسابات <strong>الإضافي (1.5x) والمكافآت والحوافز والغيابات</strong> تُحسب على <strong>الراتب الأساسي فقط</strong>.
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 hover:shadow-sm transition">
+                <strong>قاعدة احتساب الأجور والبدلات:</strong> الراتب الشامل = (الأساسي + البدلات الثابتة). جميع حسابات <strong>الإضافي (1.5x) والمكافآت والحوافز والغيابات</strong> تُحسب على <strong>الراتب الأساسي فقط</strong>.
               </div>
             </div>
           </div>
@@ -1247,9 +1290,9 @@
     let _cloudDb = null;
     let _cloudDocRef = null;
     let _isApplyingRemoteUpdate = false;
-
-    const DEFAULT_EMBEDDED_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBoYxJjAmHckgQoDkNz9YYZWTvzxWwEKdE",
+    let _chartDeptInstance = null;
+    let _chartInsInstance = null;
+    let _chartPayrollInstance = null;
       authDomain: "sequoia-hr-f5a4a.firebaseapp.com",
       projectId: "sequoia-hr-f5a4a",
       storageBucket: "sequoia-hr-f5a4a.firebasestorage.app",
@@ -3587,17 +3630,130 @@
       const totalInstLoansKpi = scoped.reduce((s, x) => s + getEmployeeLoanDeductionBreakdown(x.id, cycleVal).installmentTotal, 0);
       document.getElementById('kpi-monthly-loans').innerText = `${(totalMonthlyLoansKpi + totalInstLoansKpi).toLocaleString()} ج.م`;
       document.getElementById('kpi-active-custody').innerText = `شهرية: ${totalMonthlyLoansKpi.toLocaleString()} • أقساط: ${totalInstLoansKpi.toLocaleString()}`;
-      const distEl = document.getElementById('dept-distribution-list');
-      if (distEl) {
-        distEl.innerHTML = depts.map(d => {
-          const count = scoped.filter(e => e.dept === d).length;
-          const pct = scoped.length ? Math.round((count / scoped.length) * 100) : 0;
-          return `
-            <div class="space-y-1">
-              <div class="flex justify-between font-bold"><span>${d}</span><span>${count} موظف (${pct}%)</span></div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#153e2e]" style="width:${pct}%"></div></div>
-            </div>`;
-        }).join('');
+
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.font.family = "'Cairo', system-ui, sans-serif";
+
+      // 1. Department Distribution Bar Chart
+      const deptCanvas = document.getElementById('chart-dept-dist');
+      if (deptCanvas) {
+        const deptCounts = depts.map(d => scoped.filter(e => e.dept === d).length);
+        if (_chartDeptInstance) _chartDeptInstance.destroy();
+        _chartDeptInstance = new Chart(deptCanvas, {
+          type: 'bar',
+          data: {
+            labels: depts.map(d => d.replace('إدارة ', '')),
+            datasets: [{
+              label: 'عدد الموظفين',
+              data: deptCounts,
+              backgroundColor: 'rgba(0, 168, 52, 0.82)',
+              hoverBackgroundColor: '#00bf00',
+              borderRadius: 8,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 600 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0b3d24',
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: ctx => ` ${ctx.raw} موظف`
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: 'rgba(15, 23, 42, 0.06)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. Insurance Doughnut Chart
+      const insCanvas = document.getElementById('chart-insurance-pie');
+      if (insCanvas) {
+        const uninsured = Math.max(0, scoped.length - insured);
+        if (_chartInsInstance) _chartInsInstance.destroy();
+        _chartInsInstance = new Chart(insCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['مؤمن عليه', 'غير مؤمن / قيد التأمين'],
+            datasets: [{
+              data: scoped.length ? [insured, uninsured] : [1, 0],
+              backgroundColor: ['#00bf00', '#f59e0b'],
+              hoverOffset: 10,
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { font: { weight: 'bold', size: 12 } } },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: ctx => {
+                    if (!scoped.length) return ' لا توجد بيانات';
+                    const pct = Math.round((ctx.raw / scoped.length) * 100);
+                    return ` ${ctx.label}: ${ctx.raw} (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. Payroll Mix Bar Chart
+      const payCanvas = document.getElementById('chart-payroll-mix');
+      if (payCanvas) {
+        const totalBasic = scoped.reduce((s, e) => s + Number(e.salary || 0), 0);
+        const totalAllow = scoped.reduce((s, e) => s + getEmpAllowancesTotal(e), 0);
+        const totalLoansAll = totalMonthlyLoansKpi + totalInstLoansKpi;
+        if (_chartPayrollInstance) _chartPayrollInstance.destroy();
+        _chartPayrollInstance = new Chart(payCanvas, {
+          type: 'bar',
+          data: {
+            labels: ['الرواتب الأساسية', 'البدلات الثابتة', 'المكافآت والحوافز', 'السُلف المخصومة'],
+            datasets: [{
+              label: 'القيمة (ج.م)',
+              data: [totalBasic, totalAllow, totalBonusesAll, totalLoansAll],
+              backgroundColor: ['#0b5d34', '#0284c7', '#10b981', '#e11d48'],
+              borderRadius: 10,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: ctx => ` ${Number(ctx.raw).toLocaleString()} ج.م`
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(15, 23, 42, 0.06)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
       }
     }
 
