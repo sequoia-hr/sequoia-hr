@@ -838,6 +838,7 @@
                 <tr>
                   <th class="p-3">الكود / الموظف</th>
                   <th class="p-3">الرقم القومي / التأميني</th>
+                  <th class="p-3">تاريخ الاشتراك / المدة التأمينية</th>
                   <th class="p-3">الموقف التأميني / الصحي</th>
                   <th class="p-3">الأجر الشامل</th>
                   <th class="p-3">الأجر التأميني</th>
@@ -1063,6 +1064,11 @@
         <div>
           <label class="block font-bold mb-1">الرقم التأميني</label>
           <input type="text" id="m-soc-num" placeholder="اختياري" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-blue-900 mb-1">تاريخ بداية الاشتراك التأميني</label>
+          <input type="date" id="m-ins-start-date" onchange="previewModalInsuranceDuration()" class="w-full border border-blue-300 bg-blue-50/30 rounded-xl p-2.5 font-bold" />
+          <div id="m-ins-duration-preview" class="text-[11px] font-bold text-emerald-800 mt-1"></div>
         </div>
         <div>
           <label class="block font-bold text-blue-900 mb-1">الأجر التأميني (ج.م - للربط الشهري فقط)</label>
@@ -1942,6 +1948,41 @@
       document.getElementById('m-tier-preview').innerText = `شريحة الإجازات المحسوبة: ${ent.label} (${ent.regular} اعتيادية + ${ent.casual} عارضة)`;
     }
 
+    function calculateInsuranceDurationText(startDateStr) {
+      if (!startDateStr) return 'غير محدد';
+      const start = new Date(startDateStr + 'T00:00:00');
+      const now = new Date();
+      if (isNaN(start.getTime()) || start > now) return 'تاريخ غير صالح';
+      let years = now.getFullYear() - start.getFullYear();
+      let months = now.getMonth() - start.getMonth();
+      let days = now.getDate() - start.getDate();
+      if (days < 0) {
+        months -= 1;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      const parts = [];
+      if (years > 0) parts.push(`${years} سنة`);
+      if (months > 0) parts.push(`${months} شهر`);
+      if (days > 0 && years === 0) parts.push(`${days} يوم`);
+      return parts.length ? parts.join(' و ') : 'أقل من يوم';
+    }
+
+    function previewModalInsuranceDuration() {
+      const el = document.getElementById('m-ins-duration-preview');
+      const startVal = document.getElementById('m-ins-start-date')?.value || '';
+      if (!el) return;
+      if (!startVal) {
+        el.innerText = '';
+        return;
+      }
+      el.innerText = `⏳ المدة التأمينية الحالية: ${calculateInsuranceDurationText(startVal)}`;
+    }
+
     function openEmpModal(id = null) {
       document.getElementById('add-emp-modal').classList.remove('hidden');
       if (id) {
@@ -1970,6 +2011,7 @@
         document.getElementById('m-is5pct').checked = Boolean(e.is5Percent);
         document.getElementById('m-soc-status').value = e.socStatus || 'مؤمن عليه';
         document.getElementById('m-soc-num').value = e.socNum || '';
+        document.getElementById('m-ins-start-date').value = e.insStartDate || '';
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
       } else {
@@ -1982,6 +2024,7 @@
         document.getElementById('m-bank-acc').value = '';
         document.getElementById('m-salary').value = 6500;
         document.getElementById('m-soc-num').value = '';
+        document.getElementById('m-ins-start-date').value = '';
         document.getElementById('m-ins-wage').value = 0;
         document.getElementById('m-allow-other').value = 0;
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
@@ -1989,6 +2032,10 @@
         document.getElementById('m-ins-years').value = 1;
         document.getElementById('m-is5pct').checked = false;
       }
+      previewModalGrossSalary();
+      previewModalLeaveTier();
+      previewModalInsuranceDuration();
+    }
       previewModalGrossSalary();
       previewModalLeaveTier();
     }
@@ -2019,6 +2066,7 @@
       const is5Percent = document.getElementById('m-is5pct').checked;
       const socStatus = document.getElementById('m-soc-status').value;
       const socNum = document.getElementById('m-soc-num').value.trim();
+      const insStartDate = document.getElementById('m-ins-start-date').value;
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
 
@@ -2036,7 +2084,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insuranceWage, healthStatus,
+            hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
             annualBalance: ent.regular, casualBalance: ent.casual
           };
         }
@@ -2045,7 +2093,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insuranceWage, healthStatus,
+          hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
           annualBalance: ent.regular, casualBalance: ent.casual
         });
       }
@@ -3228,6 +3276,10 @@
                   <div>قومي: ${e.nationalId || '-'}</div>
                   <div class="text-blue-800 font-bold">تأميني: ${e.socNum || '-'}</div>
                 </td>
+                <td class="p-3 text-[11px]">
+                  <div class="font-bold text-slate-700">${e.insStartDate || '-'}</div>
+                  <div class="text-emerald-800 font-extrabold mt-0.5">${e.insStartDate ? '⏳ ' + calculateInsuranceDurationText(e.insStartDate) : '-'}</div>
+                </td>
                 <td class="p-3">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isInsured ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${e.socStatus || 'مؤمن عليه'}</span>
                   <div class="text-[10px] text-emerald-800 font-bold mt-1">صحي: ${e.healthStatus || '-'}</div>
@@ -3242,11 +3294,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً</td></tr>`;
-
-      const grandTotal = Math.round(totalEmpShare + totalCompShare + ownerMonthly);
-      document.getElementById('ins-kpi-wage').innerText = `${Math.round(totalInsWage).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-count').innerText = `${insuredCount} موظف مؤمن عليه`;
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً</td></tr>`;
       document.getElementById('ins-kpi-emp-share').innerText = `${Math.round(totalEmpShare).toLocaleString()} ج.م`;
       document.getElementById('ins-kpi-comp-share').innerText = `${Math.round(totalCompShare).toLocaleString()} ج.م`;
       document.getElementById('ins-kpi-grand-total').innerText = `${grandTotal.toLocaleString()} ج.م`;
@@ -3255,7 +3303,7 @@
 
     function exportInsuranceReportCSV() {
       const r = getInsuranceRates();
-      const headers = ['السنة التأمينية', 'الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'الموقف التأميني', 'موقف التأمين الصحي', 'الأجر الشامل', 'الأجر التأميني', `حصة العامل ${r.empPctLabel}`, `حصة الشركة ${r.compPctLabel}`, `إجمالي الربط الشهري ${r.totalPctLabel}`];
+      const headers = ['السنة التأمينية', 'الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'تاريخ بداية الاشتراك', 'المدة التأمينية', 'الموقف التأميني', 'موقف التأمين الصحي', 'الأجر الشامل', 'الأجر التأميني', `حصة العامل ${r.empPctLabel}`, `حصة الشركة ${r.compPctLabel}`, `إجمالي الربط الشهري ${r.totalPctLabel}`];
       const rows = getScopedEmployees().map(e => {
         const isInsured = e.socStatus === 'مؤمن عليه';
         const insWage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
@@ -3263,13 +3311,14 @@
         const compShare = Math.round(insWage * r.compRate);
         return [
           r.year, e.code, e.name, e.nationalId || '', e.bankAccount || '', e.socNum || '',
+          e.insStartDate || '', e.insStartDate ? calculateInsuranceDurationText(e.insStartDate) : '',
           e.socStatus || '', e.healthStatus || '', getEmpGrossSalary(e), insWage,
           empShare, compShare, empShare + compShare
         ];
       });
       const ownerMonthly = Math.round((Number(ownerInsurance.wage) || 0) * r.ownerRate);
       if (ownerInsurance.wage > 0) {
-        rows.push([r.year, 'صاحب عمل', ownerInsurance.name || 'صاحب العمل', '', '', ownerInsurance.insNum || '', `مؤمن عليه (${r.ownerPctLabel})`, '', '', ownerInsurance.wage, 0, ownerMonthly, ownerMonthly]);
+        rows.push([r.year, 'صاحب عمل', ownerInsurance.name || 'صاحب العمل', '', '', ownerInsurance.insNum || '', '', '', `مؤمن عليه (${r.ownerPctLabel})`, '', '', ownerInsurance.wage, 0, ownerMonthly, ownerMonthly]);
       }
       downloadCSVFile(`sequoia_social_insurance_${r.year}.csv`, [headers, ...rows]);
       showToast(`تم تصدير كشف الربط الشهري للتأمينات الاجتماعية لعام ${r.year} بنجاح`, '📥');
