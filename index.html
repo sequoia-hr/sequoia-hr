@@ -14,11 +14,43 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
-    body { background-color: #f4f6f5; color: #1e293b; }
-    .seq-sidebar { background: linear-gradient(180deg, #163d2d 0%, #0f2c20 100%); }
-    .seq-nav-btn.active { background-color: rgba(255, 255, 255, 0.16); color: #ffffff; border-right: 4px solid #22c55e; font-weight: 800; }
-    .seq-nav-btn { transition: all 0.15s ease; }
-    .seq-nav-btn:hover:not(.active) { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
+    body { background: linear-gradient(135deg, #f1f6f3 0%, #e7f0eb 100%); color: #16241d; font-size: 14px; }
+    .seq-sidebar { background: linear-gradient(180deg, #0d3322 0%, #072015 100%); box-shadow: -8px 0 30px rgba(7, 32, 21, 0.18); }
+    .seq-nav-btn { transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1); position: relative; overflow: hidden; }
+    .seq-nav-btn.active {
+      background: linear-gradient(90deg, rgba(0, 179, 0, 0.24) 0%, rgba(255, 255, 255, 0.14) 100%);
+      color: #ffffff;
+      border-right: 4px solid #00e600;
+      font-weight: 800;
+      transform: translateX(-4px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    .seq-nav-btn:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      transform: translateX(-5px);
+    }
+    /* حركات عائمة وسحبات احترافية للأقسام والبطاقات */
+    @keyframes floatSlideIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-3px); }
+    }
+    .tab-enter { animation: floatSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .seq-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(15, 59, 40, 0.08);
+      box-shadow: 0 10px 30px -12px rgba(15, 59, 40, 0.10);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .seq-card:hover { box-shadow: 0 16px 36px -14px rgba(15, 59, 40, 0.16); transform: translateY(-2px); }
+    /* تكبير بسيط ومريح لقراءة الجداول */
+    table { font-size: 13px !important; }
+    th { font-size: 13px !important; font-weight: 800 !important; letter-spacing: 0.1px; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -47,17 +79,20 @@
   </div>
 
   <!-- LOGIN SCREEN -->
-  <div id="login-screen" class="fixed inset-0 bg-gradient-to-br from-[#123325] via-[#184432] to-[#0c2419] z-40 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl space-y-6 border border-emerald-900/10">
-      <div class="flex flex-col items-center text-center space-y-2">
-        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
-          <svg class="w-24 h-24" viewBox="0 0 140 145" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="70,8 96,34 70,60 44,34" fill="#00b300"/>
-            <polygon points="38,40 70,72 102,40 111,49 70,90 29,49" fill="#00b300"/>
-            <polygon points="23,55 70,102 117,55 126,64 70,120 14,64" fill="#00b300"/>
-            <text x="70" y="140" text-anchor="middle" fill="#1e293b" font-family="Georgia, serif" font-weight="900" font-size="19" letter-spacing="2">SEQUOIA</text>
+  <div id="login-screen" class="fixed inset-0 bg-gradient-to-br from-[#0b2a1c] via-[#123f2b] to-[#061810] z-40 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl space-y-6 border border-emerald-500/20 tab-enter">
+      <div class="flex flex-col items-center text-center space-y-2.5">
+        <div class="bg-gradient-to-b from-white to-emerald-50/60 p-4 rounded-3xl shadow-md border border-emerald-100">
+          <svg class="w-28 h-28" viewBox="0 0 140 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="70,6 100,36 70,66 40,36" fill="#00b300"/>
+            <polygon points="34,42 70,78 106,42 117,53 70,100 23,53" fill="#009e00"/>
+            <polygon points="18,58 70,110 122,58 133,69 70,132 7,69" fill="#007d00"/>
+            <text x="70" y="143" text-anchor="middle" fill="#0d3322" font-family="Georgia, serif" font-weight="900" font-size="18" letter-spacing="2">SEQUOIA</text>
           </svg>
         </div>
+        <h1 class="text-2xl font-black text-slate-900 mt-1">سكويا اتش ار | SEQUOIA HR</h1>
+        <p class="text-sm text-slate-500 font-semibold">شركة سكويا للإستثمار الصناعي • مصنع العاشر من رمضان</p>
+      </div>
         <h1 class="text-xl font-black text-slate-900 mt-1">سكويا اتش ار | SEQUOIA HR</h1>
         <p class="text-xs text-slate-500 font-semibold">شركة سكويا للإستثمار الصناعي • مصنع العاشر من رمضان</p>
       </div>
@@ -83,50 +118,50 @@
   <div id="app-shell" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="seq-sidebar text-white w-full lg:w-72 shrink-0 flex flex-col justify-between shadow-xl no-print">
+    <aside id="sidebar" class="seq-sidebar text-white w-full lg:w-80 shrink-0 flex flex-col justify-between shadow-2xl no-print">
       <div>
         <!-- Brand Header -->
         <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="bg-white rounded-2xl p-1.5 shadow-md shrink-0">
-              <svg class="w-12 h-12" viewBox="0 0 140 145" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <polygon points="70,8 96,34 70,60 44,34" fill="#00b300"/>
-                <polygon points="38,40 70,72 102,40 111,49 70,90 29,49" fill="#00b300"/>
-                <polygon points="23,55 70,102 117,55 126,64 70,120 14,64" fill="#00b300"/>
-                <text x="70" y="140" text-anchor="middle" fill="#1e293b" font-family="Georgia, serif" font-weight="900" font-size="18" letter-spacing="1.5">SEQUOIA</text>
+          <div class="flex items-center gap-3.5">
+            <div class="bg-white rounded-2xl p-2 shadow-lg shrink-0">
+              <svg class="w-14 h-14" viewBox="0 0 140 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="70,6 100,36 70,66 40,36" fill="#00b300"/>
+                <polygon points="34,42 70,78 106,42 117,53 70,100 23,53" fill="#009e00"/>
+                <polygon points="18,58 70,110 122,58 133,69 70,132 7,69" fill="#007d00"/>
+                <text x="70" y="143" text-anchor="middle" fill="#0d3322" font-family="Georgia, serif" font-weight="900" font-size="17" letter-spacing="1.5">SEQUOIA</text>
               </svg>
             </div>
             <div>
-              <div class="font-black text-base tracking-tight text-white">سكويا اتش ار</div>
-              <div class="text-[11px] text-emerald-200/80 font-bold">SEQUOIA HR • شئون العاملين</div>
+              <div class="font-black text-lg tracking-tight text-white">سكويا اتش ار</div>
+              <div class="text-xs text-emerald-200/90 font-bold">SEQUOIA HR • شئون العاملين</div>
             </div>
           </div>
-          <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold">☰</button>
+          <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden px-3 py-2 rounded-xl bg-white/10 text-sm font-bold">☰</button>
         </div>
 
         <!-- Navigation Menu -->
-        <nav id="mobile-nav" class="p-3 space-y-1 text-xs font-bold">
-          <div class="px-3 py-1.5 text-[10px] text-emerald-200/60 uppercase tracking-wider">مساحة العمل</div>
-          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>📊</span> <span>الرئيسية والمؤشرات</span>
+        <nav id="mobile-nav" class="p-3.5 space-y-1.5 text-sm font-bold">
+          <div class="px-3 py-1.5 text-xs text-emerald-200/70 uppercase tracking-wider">مساحة العمل</div>
+          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">📊</span> <span>الرئيسية والمؤشرات</span>
           </button>
-          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>👥</span> <span id="nav-emp-label">سجل الموظفين والهيكل</span>
+          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">👥</span> <span id="nav-emp-label">سجل الموظفين والهيكل</span>
           </button>
-          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>⏱️</span> <span>البصمة والرواتب والمكافآت</span>
+          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">⏱️</span> <span>البصمة والرواتب والمكافآت</span>
           </button>
-          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>🌴</span> <span>الإجازات ونماذج الطباعة</span>
+          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">🌴</span> <span>الإجازات ونماذج الطباعة</span>
           </button>
-          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>💸</span> <span>السُلف والأقساط الشهرية</span>
+          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">💸</span> <span>السُلف والأقساط الشهرية</span>
           </button>
-          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>🧰</span> <span>العُهد ومهمات الوقاية</span>
+          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">🧰</span> <span>العُهد ومهمات الوقاية</span>
           </button>
-          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-emerald-50 flex items-center gap-2.5">
-            <span>🔐</span> <span>المستخدمون والصلاحيات</span>
+          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center gap-3">
+            <span class="text-base">🔐</span> <span>المستخدمون والصلاحيات</span>
           </button>
         </nav>
       </div>
@@ -1403,7 +1438,16 @@
       };
       const show = () => {
         ['dashboard', 'employees', 'attendance', 'leaves', 'loans', 'custody', 'users'].forEach(t => {
-          document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tabId);
+          const sec = document.getElementById(`tab-${t}`);
+          if (sec) {
+            const isActive = t === tabId;
+            sec.classList.toggle('hidden', !isActive);
+            if (isActive) {
+              sec.classList.remove('tab-enter');
+              void sec.offsetWidth; // لإعادة تشغيل السحبة العائمة بسلاسة مع كل ضغطة
+              sec.classList.add('tab-enter');
+            }
+          }
           document.getElementById(`nav-${t}`)?.classList.toggle('active', t === tabId);
         });
         const titleEl = document.getElementById('header-title');
