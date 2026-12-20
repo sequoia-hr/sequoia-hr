@@ -189,7 +189,10 @@
             <span>العُهد ومهمات الوقاية</span>
           </button>
           <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>التأمينات الاجتماعية والتأمين الصحي</span>
+            <span>التأمينات الاجتماعية</span>
+          </button>
+          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>التأمين الصحي</span>
           </button>
           <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>المستخدمون والصلاحيات</span>
@@ -791,82 +794,16 @@
         </div>
       </section>
 
-      <!-- TAB 6B: SOCIAL INSURANCE & HEALTH INSURANCE (INFO ONLY - NO PAYROLL DEDUCTION) -->
+      <!-- TAB 6B: SOCIAL INSURANCE (INFO ONLY - NO PAYROLL DEDUCTION) -->
       <section id="tab-insurance" class="hidden p-5 space-y-5">
         <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="space-y-1">
-            <h3 class="font-black text-sm text-emerald-950">🛡️ سجل التأمينات الاجتماعية والتأمين الصحي والربط الشهري (قانون 148 لسنة 2019)</h3>
+            <h3 class="font-black text-sm text-emerald-950">🛡️ سجل التأمينات الاجتماعية والربط الشهري (قانون 148 لسنة 2019)</h3>
             <p class="text-emerald-900 font-semibold">
               ℹ️ <strong>ملاحظة:</strong> جميع البيانات والنسب التالية <strong>للعرض والمتابعة ومعرفة الربط الشهري للتأمينات فقط</strong> — ولا يتم خصم أي مبالغ منها من رواتب الموظفين لأن <strong>الشركة تتحمل التكلفة كاملة</strong> (حصة العامل وحصة صاحب العمل).
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <select id="ins-year-select" onchange="renderInsuranceTab()" class="border border-emerald-400 bg-white rounded-xl px-3 py-2 font-extrabold text-emerald-950 shadow-sm">
-              <option value="2027" selected>نسب عام 2027 (عامل 11.5% / شركة 19.25% / صاحب عمل 22%)</option>
-              <option value="2026">نسب عام 2026 (عامل 11% / شركة 18.75% / صاحب عمل 21%)</option>
-            </select>
-            <button onclick="exportInsuranceReportCSV()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7340] text-white font-extrabold shadow-sm">
-              📥 تصدير كشف الربط الشهري (Excel)
-            </button>
-          </div>
-        </div>
-
-        <!-- KPI SUMMARY CARDS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="seq-card p-5">
-            <div class="text-xs font-bold text-slate-500">إجمالي الأجور التأمينية للمؤمن عليهم</div>
-            <div id="ins-kpi-wage" class="text-2xl font-black text-slate-900 mt-1">0 ج.م</div>
-            <div id="ins-kpi-count" class="text-[11px] text-emerald-700 font-bold mt-1">0 موظف مؤمن عليه</div>
-          </div>
-          <div class="seq-card p-5">
-            <div id="ins-kpi-emp-label" class="text-xs font-bold text-slate-500">حصة العاملين (11.5% تتحملها الشركة)</div>
-            <div id="ins-kpi-emp-share" class="text-2xl font-black text-blue-700 mt-1">0 ج.م</div>
-            <div id="ins-kpi-emp-sub" class="text-[11px] text-slate-500 font-bold mt-1">9.5% شيخوخة + 1% مكافأة + 1% مرض</div>
-          </div>
-          <div class="seq-card p-5">
-            <div id="ins-kpi-comp-label" class="text-xs font-bold text-slate-500">حصة صاحب العمل (19.25%)</div>
-            <div id="ins-kpi-comp-share" class="text-2xl font-black text-amber-700 mt-1">0 ج.م</div>
-            <div id="ins-kpi-comp-sub" class="text-[11px] text-slate-500 font-bold mt-1">12.5% شيخوخة + 1% مكافأة + 3.25% مرض + 1.5% إصابة + 1% بطالة</div>
-          </div>
-          <div class="seq-card p-5 bg-gradient-to-l from-[#0b5d34] to-[#0f7642] text-white">
-            <div class="text-xs font-bold text-emerald-100">إجمالي الربط الشهري العام للتأمينات</div>
-            <div id="ins-kpi-grand-total" class="text-2xl font-black mt-1">0 ج.م</div>
-            <div id="ins-kpi-owner-sub" class="text-[11px] text-emerald-200 font-bold mt-1">شاملاً تأمين صاحب العمل (22%)</div>
-          </div>
-        </div>
-
-        <!-- OWNER INSURANCE CARD (قانون 148 لسنة 2019) -->
-        <div class="seq-card p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-            <h3 id="owner-ins-title" class="font-extrabold text-sm text-slate-900">👔 تأمين صاحب العمل (طبقاً لقانون التأمينات المصري رقم 148 لسنة 2019 - نسبة 22%)</h3>
-            <span class="text-[11px] bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-lg font-bold">يُضاف تلقائياً للربط الشهري الإجمالي</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-            <div>
-              <label class="block font-bold mb-1">اسم صاحب العمل</label>
-              <input type="text" id="owner-ins-name" placeholder="مثال: رئيس مجلس الإدارة / الشريك" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">الرقم التأميني لصاحب العمل</label>
-              <input type="text" id="owner-ins-num" placeholder="الرقم التأميني" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">الأجر / فئة الاشتراك التأميني (ج.م)</label>
-              <input type="number" id="owner-ins-wage" value="0" min="0" oninput="renderOwnerInsuranceCalc()" class="w-full border border-emerald-400 bg-emerald-50/40 rounded-xl p-2.5 font-extrabold text-emerald-950" />
-            </div>
-            <div>
-              <label id="owner-ins-monthly-label" class="block font-bold mb-1">قيمة الاشتراك الشهري (22%)</label>
-              <input type="text" id="owner-ins-monthly" readonly class="w-full border border-slate-200 bg-slate-100 rounded-xl p-2.5 font-black text-emerald-800" />
-            </div>
-            <div class="flex items-end">
-              <button onclick="saveOwnerInsurance()" class="w-full py-2.5 rounded-xl bg-[#0b5d34] hover:bg-[#0e7340] text-white font-extrabold shadow-sm">
-                💾 حفظ بيانات صاحب العمل
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- EMPLOYEES INSURANCE TABLE -->
+        <!-- EMPLOYEES SOCIAL INSURANCE TABLE -->
         <div class="seq-card overflow-hidden">
           <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-extrabold text-sm text-slate-900">📋 تفصيل البيانات التأمينية والنسب والربط الشهري للموظفين</h3>
@@ -879,7 +816,7 @@
                   <th class="p-3">الكود / الموظف</th>
                   <th class="p-3">الرقم القومي / التأميني</th>
                   <th class="p-3">تاريخ الاشتراك / المدة التأمينية</th>
-                  <th class="p-3">الموقف التأميني / الصحي</th>
+                  <th class="p-3">الموقف التأميني</th>
                   <th class="p-3">الأجر الشامل</th>
                   <th class="p-3">الأجر التأميني</th>
                   <th id="ins-th-emp" class="p-3">حصة العامل (11.5%)</th>
@@ -889,6 +826,73 @@
                 </tr>
               </thead>
               <tbody id="insurance-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6C: HEALTH INSURANCE (INDEPENDENT SECTION) -->
+      <section id="tab-health-insurance" class="hidden p-5 space-y-5">
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <h3 class="font-black text-sm text-blue-950">سجل متابعة التأمين الصحي وكتيبات الموظفين</h3>
+            <p class="text-blue-900 font-semibold">
+              قسم مستقل لمتابعة حالة استخراج وتسليم كتيب التأمين الصحي لكل موظف بشكل منفصل عن التأمينات الاجتماعية.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="health-status-filter" onchange="renderHealthInsuranceTab()" class="border border-blue-300 bg-white rounded-xl px-3 py-2 font-extrabold text-blue-950 shadow-sm">
+              <option value="">كل حالات الكتيب</option>
+              <option value="تم التسليم للعامل">تم التسليم للعامل</option>
+              <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
+              <option value="قيد الاستخراج">قيد الاستخراج</option>
+            </select>
+            <button onclick="exportHealthInsuranceCSV()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold shadow-sm">
+              تصدير كشف التأمين الصحي (Excel)
+            </button>
+          </div>
+        </div>
+
+        <!-- HEALTH KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="seq-card p-5">
+            <div class="text-xs font-bold text-slate-500">إجمالي الموظفين</div>
+            <div id="health-kpi-total" class="text-2xl font-black text-slate-900 mt-1">0 موظف</div>
+          </div>
+          <div class="seq-card p-5 border-r-4 border-r-emerald-600">
+            <div class="text-xs font-bold text-slate-500">تم التسليم للعامل</div>
+            <div id="health-kpi-delivered" class="text-2xl font-black text-emerald-700 mt-1">0 موظف</div>
+          </div>
+          <div class="seq-card p-5 border-r-4 border-r-blue-600">
+            <div class="text-xs font-bold text-slate-500">تم الاستخراج بالمكتب</div>
+            <div id="health-kpi-office" class="text-2xl font-black text-blue-700 mt-1">0 موظف</div>
+          </div>
+          <div class="seq-card p-5 border-r-4 border-r-amber-500">
+            <div class="text-xs font-bold text-slate-500">قيد الاستخراج</div>
+            <div id="health-kpi-pending" class="text-2xl font-black text-amber-600 mt-1">0 موظف</div>
+          </div>
+        </div>
+
+        <!-- HEALTH INSURANCE TABLE -->
+        <div class="seq-card overflow-hidden">
+          <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-slate-900">كشف حالة كتيبات التأمين الصحي للموظفين</h3>
+            <input type="text" id="health-search-input" oninput="renderHealthInsuranceTab()" placeholder="بحث بالاسم أو الكود أو القسم..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-60 font-bold" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-blue-800 text-white">
+                <tr>
+                  <th class="p-3">الكود</th>
+                  <th class="p-3">اسم الموظف</th>
+                  <th class="p-3">الرقم القومي</th>
+                  <th class="p-3">الإدارة / القسم</th>
+                  <th class="p-3">المسمى الوظيفي</th>
+                  <th class="p-3">موقف كتيب التأمين الصحي</th>
+                  <th class="p-3 text-center">تحديث الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="health-insurance-table-body" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
         </div>
@@ -1593,6 +1597,7 @@
         loans: 'nav-loans',
         custody: 'nav-custody',
         insurance: 'nav-insurance',
+        healthInsurance: 'nav-health-insurance',
         users: 'nav-users'
       };
       let firstAllowed = null;
@@ -1603,14 +1608,16 @@
           isAllowed = isSuperAdmin;
         } else if (permKey === 'leaves') {
           isAllowed = Boolean(isSuperAdmin || p.leaves || p.approveMgr || p.approveHr);
-        } else if (permKey === 'insurance') {
+        } else if (permKey === 'insurance' || permKey === 'healthInsurance') {
           isAllowed = Boolean(isSuperAdmin || p.insurance || (p.insurance === undefined && (p.employees || p.salary)));
         } else {
           isAllowed = Boolean(isSuperAdmin || p[permKey]);
         }
         if (el) {
           el.classList.toggle('hidden', !isAllowed);
-          if (isAllowed && !firstAllowed) firstAllowed = permKey === 'salary' ? 'attendance' : permKey;
+          if (isAllowed && !firstAllowed) {
+            firstAllowed = permKey === 'salary' ? 'attendance' : (permKey === 'healthInsurance' ? 'health-insurance' : permKey);
+          }
         }
       });
       document.getElementById('btn-my-account')?.classList.toggle('hidden', !isSuperAdmin);
@@ -1678,11 +1685,12 @@
         leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ⬅️ المدير ⬅️ HR)',
         loans: 'السُلف الشهرية والأقساط الدائمة',
         custody: 'العُهد ومهمات الوقاية الشخصية',
-        insurance: 'التأمينات الاجتماعية والتأمين الصحي والربط الشهري',
+        insurance: 'التأمينات الاجتماعية والربط الشهري',
+        'health-insurance': 'التأمين الصحي ومتابعة الكتيبات',
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'attendance', 'leaves', 'loans', 'custody', 'insurance', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'attendance', 'leaves', 'loans', 'custody', 'insurance', 'health-insurance', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -3424,7 +3432,6 @@
                 </td>
                 <td class="p-3">
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">مؤمن عليه</span>
-                  <div class="text-[10px] text-emerald-800 font-bold mt-1">صحي: ${e.healthStatus || '-'}</div>
                 </td>
                 <td class="p-3 font-bold text-slate-800">${gross.toLocaleString()} ج.م</td>
                 <td class="p-3 font-black text-blue-900">${insWage.toLocaleString()} ج.م</td>
@@ -3439,17 +3446,21 @@
         : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مؤمن عليهم حالياً</td></tr>`;
 
       const grandTotal = Math.round(totalEmpShare + totalCompShare + ownerMonthly);
-      document.getElementById('ins-kpi-wage').innerText = `${Math.round(totalInsWage).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-count').innerText = `${insuredCount} موظف مؤمن عليه`;
-      document.getElementById('ins-kpi-emp-share').innerText = `${Math.round(totalEmpShare).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-comp-share').innerText = `${Math.round(totalCompShare).toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-grand-total').innerText = `${grandTotal.toLocaleString()} ج.م`;
-      document.getElementById('ins-kpi-owner-sub').innerText = `شاملاً تأمين صاحب العمل (${r.ownerPctLabel}): ${ownerMonthly.toLocaleString()} ج.م`;
+      const setInsText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+      };
+      setInsText('ins-kpi-wage', `${Math.round(totalInsWage).toLocaleString()} ج.م`);
+      setInsText('ins-kpi-count', `${insuredCount} موظف مؤمن عليه`);
+      setInsText('ins-kpi-emp-share', `${Math.round(totalEmpShare).toLocaleString()} ج.م`);
+      setInsText('ins-kpi-comp-share', `${Math.round(totalCompShare).toLocaleString()} ج.م`);
+      setInsText('ins-kpi-grand-total', `${grandTotal.toLocaleString()} ج.م`);
+      setInsText('ins-kpi-owner-sub', `شاملاً تأمين صاحب العمل (${r.ownerPctLabel}): ${ownerMonthly.toLocaleString()} ج.م`);
     }
 
     function exportInsuranceReportCSV() {
       const r = getInsuranceRates();
-      const headers = ['السنة التأمينية', 'الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'تاريخ بداية الاشتراك', 'المدة التأمينية', 'الموقف التأميني', 'موقف التأمين الصحي', 'الأجر الشامل', 'الأجر التأميني', `حصة العامل ${r.empPctLabel}`, `حصة الشركة ${r.compPctLabel}`, `إجمالي الربط الشهري ${r.totalPctLabel}`];
+      const headers = ['السنة التأمينية', 'الكود', 'اسم الموظف', 'الرقم القومي', 'رقم الحساب البنكي', 'الرقم التأميني', 'تاريخ بداية الاشتراك', 'المدة التأمينية', 'الموقف التأميني', 'الأجر الشامل', 'الأجر التأميني', `حصة العامل ${r.empPctLabel}`, `حصة الشركة ${r.compPctLabel}`, `إجمالي الربط الشهري ${r.totalPctLabel}`];
       const rows = getScopedEmployees().filter(e => e.socStatus === 'مؤمن عليه').map(e => {
         const insWage = Number(e.insuranceWage) || 0;
         const empShare = Math.round(insWage * r.empRate);
@@ -3457,16 +3468,75 @@
         return [
           r.year, e.code, e.name, e.nationalId || '', e.bankAccount || '', e.socNum || '',
           e.insStartDate || '', e.insStartDate ? calculateInsuranceDurationText(e.insStartDate) : '',
-          e.socStatus || '', e.healthStatus || '', getEmpGrossSalary(e), insWage,
+          e.socStatus || '', getEmpGrossSalary(e), insWage,
           empShare, compShare, empShare + compShare
         ];
       });
       const ownerMonthly = Math.round((Number(ownerInsurance.wage) || 0) * r.ownerRate);
       if (ownerInsurance.wage > 0) {
-        rows.push([r.year, 'صاحب عمل', ownerInsurance.name || 'صاحب العمل', '', '', ownerInsurance.insNum || '', '', '', `مؤمن عليه (${r.ownerPctLabel})`, '', '', ownerInsurance.wage, 0, ownerMonthly, ownerMonthly]);
+        rows.push([r.year, 'صاحب عمل', ownerInsurance.name || 'صاحب العمل', '', '', ownerInsurance.insNum || '', '', '', `مؤمن عليه (${r.ownerPctLabel})`, '', ownerInsurance.wage, 0, ownerMonthly, ownerMonthly]);
       }
       downloadCSVFile(`sequoia_social_insurance_${r.year}.csv`, [headers, ...rows]);
       showToast(`تم تصدير كشف الربط الشهري للتأمينات الاجتماعية لعام ${r.year} بنجاح`, '📥');
+    }
+
+    // --- INDEPENDENT HEALTH INSURANCE MODULE ---
+    function renderHealthInsuranceTab() {
+      const tbody = document.getElementById('health-insurance-table-body');
+      if (!tbody) return;
+      const scoped = getScopedEmployees();
+      const filterStatus = document.getElementById('health-status-filter')?.value || '';
+      const q = (document.getElementById('health-search-input')?.value || '').trim().toLowerCase();
+
+      const deliveredCount = scoped.filter(e => (e.healthStatus || 'تم التسليم للعامل') === 'تم التسليم للعامل').length;
+      const officeCount = scoped.filter(e => e.healthStatus === 'تم الاستخراج بالمكتب').length;
+      const pendingCount = scoped.filter(e => e.healthStatus === 'قيد الاستخراج').length;
+
+      const setElText = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
+      setElText('health-kpi-total', `${scoped.length} موظف`);
+      setElText('health-kpi-delivered', `${deliveredCount} موظف`);
+      setElText('health-kpi-office', `${officeCount} موظف`);
+      setElText('health-kpi-pending', `${pendingCount} موظف`);
+
+      const list = scoped.filter(e => {
+        const st = e.healthStatus || 'تم التسليم للعامل';
+        if (filterStatus && st !== filterStatus) return false;
+        if (q) {
+          const hay = `${e.code} ${e.name} ${e.nationalId || ''} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      tbody.innerHTML = list.length
+        ? list.map(e => {
+            const st = e.healthStatus || 'تم التسليم للعامل';
+            const badgeClass = st === 'تم التسليم للعامل'
+              ? 'bg-emerald-100 text-emerald-800'
+              : (st === 'تم الاستخراج بالمكتب' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800');
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-extrabold text-slate-700">${e.code}</td>
+                <td class="p-3 font-extrabold text-slate-900">${e.name}</td>
+                <td class="p-3 font-mono text-[11px] text-slate-700">${e.nationalId || '-'}</td>
+                <td class="p-3 text-slate-700">${e.dept} - ${e.section}</td>
+                <td class="p-3 text-slate-600">${e.title}</td>
+                <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${st}</span></td>
+                <td class="p-3 text-center">
+                  <button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-[11px]">تعديل الحالة</button>
+                </td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">لا توجد بيانات مطابقة في سجل التأمين الصحي</td></tr>`;
+    }
+
+    function exportHealthInsuranceCSV() {
+      const headers = ['الكود', 'اسم الموظف', 'الرقم القومي', 'الإدارة', 'القسم', 'المسمى الوظيفي', 'موقف كتيب التأمين الصحي'];
+      const rows = getScopedEmployees().map(e => [
+        e.code, e.name, e.nationalId || '', e.dept, e.section, e.title, e.healthStatus || 'تم التسليم للعامل'
+      ]);
+      downloadCSVFile('sequoia_health_insurance.csv', [headers, ...rows]);
+      showToast('تم تصدير كشف التأمين الصحي بنجاح', '📥');
     }
 
     // --- SYSTEM USERS & PERMISSIONS MANAGEMENT ---
@@ -3787,6 +3857,7 @@
       renderLoansTable();
       renderCustodyTable();
       renderInsuranceTab();
+      renderHealthInsuranceTab();
       renderUsersTable();
       updateCycleSummary();
     }
