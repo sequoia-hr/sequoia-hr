@@ -1148,6 +1148,9 @@
               <button onclick="openMyAccountSettings()" class="px-3 py-1.5 rounded-xl bg-[#153e2e] hover:bg-[#1d4d3a] text-white text-xs font-extrabold shadow-sm">
                 تعديل بيانات حسابي الحالي (Admin)
               </button>
+              <button onclick="syncAllFirebaseAccounts()" class="px-3 py-1.5 rounded-xl bg-white border-2 border-[#153e2e] text-[#153e2e] text-xs font-extrabold shadow-sm">
+                تفعيل حسابات الدخول لكل المستخدمين
+              </button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-right text-xs">
@@ -1830,10 +1833,11 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
-    window._fbModule = { initializeApp, getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, getFirestore, doc, setDoc, onSnapshot };
+    window._fbModule = { initializeApp, deleteApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut, getFirestore, doc, setDoc, onSnapshot };
     if (typeof window.bootAuth === 'function') {
       window.bootAuth();
     }
@@ -7038,6 +7042,83 @@
       showToast('تم تصدير كشف التأمين الصحي بنجاح');
     }
 
+    // --- IN-APP USER ACCOUNT SYNC (creates Firebase login accounts from the system users) ---
+    function _fbEmailFor(username) {
+      const u = (username || '').trim().toLowerCase();
+      return u.indexOf('@') > -1 ? u : (u + '@sequoia.local');
+    }
+
+    async function _withSecondaryAuth(fn) {
+      const mod = window._fbModule;
+      const cfg = getResolvedFirebaseConfig();
+      const name = 'secondary-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
+      const app2 = mod.initializeApp(cfg, name);
+      const auth2 = mod.getAuth(app2);
+      try {
+        return await fn(mod, auth2);
+      } finally {
+        try { await mod.deleteApp(app2); } catch (e) {}
+      }
+    }
+
+    async function syncFirebaseAccount(username, password, oldPassword) {
+      const mod = window._fbModule;
+      if (!mod || !mod.createUserWithEmailAndPassword) return { ok: false, reason: 'no-module' };
+      if (!username || !password) return { ok: false, reason: 'missing' };
+      const email = _fbEmailFor(username);
+      try {
+        await _withSecondaryAuth(async (m, auth2) => {
+          try {
+            await m.createUserWithEmailAndPassword(auth2, email, password);
+            return 'created';
+          } catch (e) {
+            if (e && e.code === 'auth/email-already-in-use') {
+              if (oldPassword && oldPassword !== password) {
+                try {
+                  await m.signInWithEmailAndPassword(auth2, email, oldPassword);
+                  if (auth2.currentUser) await m.updatePassword(auth2.currentUser, password);
+                  return 'password-updated';
+                } catch (e2) {
+                  await m.signInWithEmailAndPassword(auth2, email, password);
+                  return 'in-sync';
+                }
+              }
+              return 'exists';
+            }
+            throw e;
+          }
+        });
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: (e && e.code) ? e.code : String(e) };
+      }
+    }
+
+    async function deleteFirebaseAccount(username, password) {
+      const mod = window._fbModule;
+      if (!mod || !mod.deleteUser) return;
+      try {
+        await _withSecondaryAuth(async (m, auth2) => {
+          await m.signInWithEmailAndPassword(auth2, _fbEmailFor(username), password);
+          if (auth2.currentUser) await m.deleteUser(auth2.currentUser);
+        });
+      } catch (e) {}
+    }
+
+    window.syncAllFirebaseAccounts = async function() {
+      if (!currentUser || Number(currentUser.id) !== 1) {
+        showToast('حصري لمدير النظام الرئيسي', '🔒');
+        return;
+      }
+      let ok = 0; const failed = [];
+      for (const u of systemUsers) {
+        const r = await syncFirebaseAccount(u.username, u.password, null);
+        if (r.ok) ok++; else failed.push(u.username + ' (' + r.reason + ')');
+      }
+      if (failed.length) showToast('اتفعل ' + ok + ' حساب. لم يتفعل: ' + failed.join('، '), '⚠️');
+      else showToast('كل الحسابات اتفعلت بنجاح (' + ok + ')');
+    };
+
     // --- USERS & PERMISSIONS (FLEXIBLE MULTI-DEPT / MULTI-SECTION SCOPES & GRANULAR PERMS) ---
     function resetUserForm() {
       document.getElementById('edit-user-id').value = '';
@@ -7098,7 +7179,7 @@
       document.getElementById('perm-users').checked = Boolean(Number(u.id) === 1);
     }
 
-    function saveSystemUser() {
+    async function saveSystemUser() {
       if (!currentUser || Number(currentUser.id) !== 1) {
         showToast('إدارة المستخدمين حصرية لمدير النظام الرئيسي (Admin) فقط', '🔒');
         return;
@@ -7107,6 +7188,8 @@
       const displayName = document.getElementById('u-display-name').value.trim();
       const username = document.getElementById('u-username').value.trim();
       const password = document.getElementById('u-password').value.trim();
+      const _prevUser = editId ? systemUsers.find(x => x.id === Number(editId)) : null;
+      const _oldPassword = _prevUser ? _prevUser.password : null;
       const { deptScopes, secScopes } = getSelectedUserScopes();
       const isEditingMainAdmin = editId && Number(editId) === 1;
       const perms = {
@@ -7146,7 +7229,14 @@
       persistAll();
       resetUserForm();
       renderUsersTable();
-      showToast('تم حفظ حساب وصلاحيات المستخدم بنجاح');
+      const _sync = await syncFirebaseAccount(username, password, _oldPassword);
+      if (_sync.ok) {
+        showToast('تم حفظ الحساب، وحساب الدخول جاهز للاستخدام');
+      } else if (_sync.reason === 'auth/weak-password') {
+        showToast('اتحفظ في النظام، لكن Firebase بيرفض باسورد أقل من 6 حروف. غيّره لـ 6 حروف على الأقل.', '⚠️');
+      } else {
+        showToast('اتحفظ في النظام، لكن حساب الدخول لم يتفعل: ' + _sync.reason, '⚠️');
+      }
     }
 
     function deleteSystemUser(id) {
@@ -7155,9 +7245,11 @@
         return;
       }
       if (id === 1) { showToast('لا يمكن حذف حساب مدير النظام الرئيسي', '⚠️'); return; }
+      const _gone = systemUsers.find(x => x.id === id);
       systemUsers = systemUsers.filter(x => x.id !== id);
       persistAll();
       renderUsersTable();
+      if (_gone) deleteFirebaseAccount(_gone.username, _gone.password);
       showToast('تم حذف حساب المستخدم');
     }
 
