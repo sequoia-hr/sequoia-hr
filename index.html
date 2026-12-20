@@ -120,9 +120,9 @@
 
       <div class="space-y-4 text-xs pt-1">
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">الإيميل (Email)</label>
+          <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">اسم المستخدم أو الإيميل</label>
           <div class="relative">
-            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl px-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل إيميلك" />
+            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl px-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل اسم المستخدم" />
           </div>
         </div>
         <div>
@@ -2205,7 +2205,11 @@
         if (user) {
           if (!currentUser) {
             const email = (user.email || '').toLowerCase();
-            const match = systemUsers.find(x => (x.username || '').toLowerCase() === email);
+            const uname = email.split('@')[0];
+            const match = systemUsers.find(x => {
+              const xn = (x.username || '').toLowerCase();
+              return xn === email || xn === uname;
+            });
             currentUser = match || {
               id: 1,
               displayName: user.email || 'مستخدم',
@@ -2246,10 +2250,11 @@
         err.classList.remove('hidden');
         return;
       }
+      const email = u.indexOf('@') > -1 ? u : (u + '@sequoia.local');
       try {
-        await mod.signInWithEmailAndPassword(_fbAuth, u, p);
+        await mod.signInWithEmailAndPassword(_fbAuth, email, p);
       } catch (e) {
-        err.innerText = 'الإيميل أو كلمة المرور غير صحيحة';
+        err.innerText = 'اسم المستخدم أو كلمة المرور غير صحيحة';
         err.classList.remove('hidden');
       }
     }
