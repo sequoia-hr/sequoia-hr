@@ -120,9 +120,9 @@
 
       <div class="space-y-4 text-xs pt-1">
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">اسم المستخدم (Username)</label>
+          <label class="block font-extrabold text-slate-700 mb-1.5 mr-1">الإيميل (Email)</label>
           <div class="relative">
-            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl px-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل اسم المستخدم" />
+            <input type="text" id="login-user" value="" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-2xl px-4 py-3.5 font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#00bf00] focus:ring-4 focus:ring-[#00bf00]/15 transition" placeholder="أدخل إيميلك" />
           </div>
         </div>
         <div>
@@ -1830,12 +1830,12 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    window._fbModule = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, setDoc, onSnapshot };
-    if (typeof window.initCloudSync === 'function') {
-      window.initCloudSync();
+    window._fbModule = { initializeApp, getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, getFirestore, doc, setDoc, onSnapshot };
+    if (typeof window.bootAuth === 'function') {
+      window.bootAuth();
     }
   </script>
 
@@ -1914,6 +1914,9 @@
     let attendanceLogs = loaded.attLogs;
     let ownerInsurance = loaded.ownerIns;
     let currentUser = null;
+    let _fbApp = null;
+    let _fbAuth = null;
+    let _cloudStarted = false;
     let _cloudDb = null;
     let _cloudDocRef = null;
     let _isApplyingRemoteUpdate = false;
@@ -1958,18 +1961,16 @@
         return;
       }
       try {
-        const app = mod.initializeApp(cfg);
+        const app = _fbApp || mod.initializeApp(cfg);
+        _fbApp = app;
         const db = mod.getFirestore(app);
-        try {
-          const auth = mod.getAuth(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await mod.signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await mod.signInAnonymously(auth);
-          }
-        } catch (authErr) {
-          console.warn('Auth skipped, continuing with direct Firestore connection:', authErr?.code || authErr);
+        if (!_fbAuth) _fbAuth = mod.getAuth(app);
+        if (!_fbAuth.currentUser) {
+          updateCloudBadge('غير متصل (سجّل الدخول أولاً)', false);
+          return;
         }
+        if (_cloudStarted) return;
+        _cloudStarted = true;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'sequoia-hr-prod';
         _cloudDb = db;
         _cloudDocRef = mod.doc(db, 'artifacts', appId, 'public', 'data', 'sequoia_state', 'master_v1');
@@ -2185,30 +2186,80 @@
       ev.target.value = '';
     }
 
+    // --- FIREBASE AUTH BOOT ---
+    window.bootAuth = function() {
+      const mod = window._fbModule;
+      const cfg = getResolvedFirebaseConfig();
+      if (!mod || !cfg || !cfg.apiKey) {
+        updateCloudBadge('حفظ محلي (اضغط إعدادات السحابة للمزامنة)', false);
+        return;
+      }
+      try {
+        _fbApp = mod.initializeApp(cfg);
+        _fbAuth = mod.getAuth(_fbApp);
+      } catch (e) {
+        console.error('Firebase init error:', e);
+        return;
+      }
+      mod.onAuthStateChanged(_fbAuth, (user) => {
+        if (user) {
+          if (!currentUser) {
+            const email = (user.email || '').toLowerCase();
+            const match = systemUsers.find(x => (x.username || '').toLowerCase() === email);
+            currentUser = match || {
+              id: 1,
+              displayName: user.email || 'مستخدم',
+              username: user.email || '',
+              deptScope: '',
+              secScope: '',
+              perms: { dashboard: true, employees: true, editEmp: true, salary: true, loans: true, leaves: true, approveMgr: true, approveHr: true, custody: true, users: true }
+            };
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('active-user-label').innerText = currentUser.displayName || user.email;
+            applyUserPermissions();
+            refreshAllViews();
+          }
+          if (typeof window.initCloudSync === 'function') window.initCloudSync();
+        } else {
+          currentUser = null;
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('login-screen').classList.remove('hidden');
+        }
+      });
+    };
+
     // --- AUTH & NAVIGATION ---
-    function handleLogin() {
+    async function handleLogin() {
       const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pass').value.trim();
-      const found = systemUsers.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
-      if (!found) {
-        const err = document.getElementById('login-error');
-        err.innerText = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+      const err = document.getElementById('login-error');
+      if (!u || !p) {
+        err.innerText = 'اكتب الإيميل وكلمة المرور';
         err.classList.remove('hidden');
         return;
       }
-      currentUser = found;
-      document.getElementById('login-error').classList.add('hidden');
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      document.getElementById('active-user-label').innerText = currentUser.displayName;
-      applyUserPermissions();
-      refreshAllViews();
+      const mod = window._fbModule;
+      if (!mod || !_fbAuth) {
+        err.innerText = 'الاتصال بـ Firebase لسه بيجهز، جرب تاني بعد لحظة';
+        err.classList.remove('hidden');
+        return;
+      }
+      try {
+        await mod.signInWithEmailAndPassword(_fbAuth, u, p);
+      } catch (e) {
+        err.innerText = 'الإيميل أو كلمة المرور غير صحيحة';
+        err.classList.remove('hidden');
+      }
     }
 
     function logoutUser() {
       currentUser = null;
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
+      _cloudStarted = false;
+      try { if (_fbAuth && window._fbModule) window._fbModule.signOut(_fbAuth); } catch (e) {}
     }
 
     function applyUserPermissions() {
