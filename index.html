@@ -10,6 +10,7 @@
   <meta property="og:title" content="SEQUOIA HR" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -234,10 +235,10 @@
 
         <div class="flex items-center gap-2 flex-wrap text-xs">
           <button onclick="exportFullBackupJSON()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-extrabold transition">
-            💾 حفظ نسخة احتياطية
+            حفظ نسخة احتياطية
           </button>
           <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold cursor-pointer transition">
-            📂 استعادة نسخة
+            استعادة نسخة
             <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden" />
           </label>
           <span id="today-badge" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold"></span>
@@ -338,7 +339,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-              <input type="text" id="emp-search-input" oninput="renderEmployeesTable()" placeholder="🔍 بحث بالاسم، الكود، الإدارة، القسم..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-64 font-bold" />
+              <input type="text" id="emp-search-input" oninput="renderEmployeesTable()" placeholder="بحث بالاسم، الكود، الإدارة، القسم..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-full sm:w-64 font-bold" />
               <select id="filter-dept-select" onchange="onFilterDeptChange()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-bold"></select>
               <select id="filter-sec-select" onchange="renderEmployeesTable()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-bold">
                 <option value="">كل الأقسام</option>
@@ -347,24 +348,26 @@
 
             <div class="flex items-center gap-2 flex-wrap text-xs">
               <button id="btn-edit-org" onclick="openOrgEditorModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold">
-                🏢 تعديل الإدارات والأقسام
+                تعديل الإدارات والأقسام
               </button>
-              <label id="btn-import-csv" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer">
-                📤 استيراد Excel (CSV)
-                <input type="file" accept=".csv" onchange="importEmployeesCSV(event)" class="hidden" />
-              </label>
-              <button onclick="exportEmployeesCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold">
-                📥 تصدير Excel
+              <button id="btn-download-template" onclick="downloadEmployeesExcelTemplate()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold transition">
+                تحميل قالب Excel جاهز
+              </button>
+              <button id="btn-import-csv" onclick="openImportExcelModal()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold transition">
+                استيراد Excel / CSV
+              </button>
+              <button onclick="exportEmployeesExcel()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold transition">
+                تصدير Excel
               </button>
               <button id="btn-add-emp" onclick="openEmpModal()" class="px-4 py-2 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
-                ➕ إضافة موظف جديد
+                + إضافة موظف جديد
               </button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-500 border-t pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t pt-2">
             <span>المعروض حالياً: <strong id="filtered-emp-count" class="text-slate-900">0 موظف</strong></span>
-            <span>الراتب الشامل = الأساسي + البدلات الثابتة (انتقال، سكن، طبيعة عمل، أخرى)</span>
+            <span>يدعم الاستيراد ملفات <strong>Excel (.xlsx / .xls)</strong> و <strong>CSV</strong> (UTF-8 / Windows-1256) مع معاينة قبل الحفظ</span>
           </div>
         </div>
 
@@ -398,14 +401,14 @@
       <section id="tab-attendance" class="hidden p-5 space-y-5">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900">📅 الدورة المالية للشهر (من يوم 25 إلى يوم 24)</h3>
+            <h3 class="font-extrabold text-sm text-slate-900">الدورة المالية للشهر (من يوم 25 إلى يوم 24)</h3>
             <p class="text-xs text-slate-500">أيام العمل الرسمية: السبت إلى الأربعاء • <strong>قاعدة الاحتساب: الإضافي والمكافآت والحوافز والغيابات تُحسب على الأساسي فقط</strong></p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <select id="cycle-select" onchange="updateCycleSummary()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-extrabold text-emerald-900">
-              <option value="2026-12">ديسمبر 2026 (25/11/2026 ⬅️ 24/12/2026)</option>
-              <option value="2027-01">يناير 2027 (25/12/2026 ⬅️ 24/01/2027)</option>
-              <option value="2026-11">نوفمبر 2026 (25/10/2026 ⬅️ 24/11/2026)</option>
+              <option value="2026-12">ديسمبر 2026 (25/11/2026 ← 24/12/2026)</option>
+              <option value="2027-01">يناير 2027 (25/12/2026 ← 24/01/2027)</option>
+              <option value="2026-11">نوفمبر 2026 (25/10/2026 ← 24/11/2026)</option>
             </select>
             <div id="cycle-badges" class="flex flex-wrap gap-1.5"></div>
           </div>
@@ -415,7 +418,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="bonus-form-title" class="font-extrabold text-sm text-slate-900">🏆 إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
+              <h3 id="bonus-form-title" class="font-extrabold text-sm text-slate-900">إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
               <button id="btn-cancel-bonus-edit" onclick="resetBonusForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
             </div>
             <input type="hidden" id="edit-bonus-id" />
@@ -458,14 +461,14 @@
               <input type="text" id="bonus-notes" placeholder="مثال: تحقيق مستهدف صب الدفعة أو الانضباط الشهري" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
             <button id="btn-save-bonus" onclick="addBonusRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
-              ➕ اعتماد وإضافة المكافأة / الحافز للشهر
+              + اعتماد وإضافة المكافأة / الحافز للشهر
             </button>
           </div>
 
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <div>
-                <h3 class="font-extrabold text-sm text-slate-900">📋 سجل المكافآت والحوافز المعتمدة</h3>
+                <h3 class="font-extrabold text-sm text-slate-900">سجل المكافآت والحوافز المعتمدة</h3>
                 <span class="text-[11px] text-emerald-800 font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير — يمكنك تعديل أو حذف أي مكافأة</span>
               </div>
               <select id="bonus-cycle-filter" onchange="renderBonusesTable()" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
@@ -495,7 +498,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="att-form-title" class="font-extrabold text-sm text-slate-900">🧮 تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)</h3>
+              <h3 id="att-form-title" class="font-extrabold text-sm text-slate-900">تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)</h3>
               <div class="flex items-center gap-2">
                 <button id="btn-cancel-att-edit" onclick="resetAttForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
                 <span class="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-lg">اليوم = الأساسي ÷ 30 | الساعة = الأساسي ÷ 240</span>
@@ -517,7 +520,7 @@
             <!-- OVERTIME MODE SELECTOR (HOURLY 1.5x OR FIXED SHIFT/SAHRA 150/80/50) -->
             <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="font-extrabold text-emerald-950">⏱️ طريقة احتساب الإضافي / السهرة لهذه الحركة:</label>
+                <label class="font-extrabold text-emerald-950">طريقة احتساب الإضافي / السهرة لهذه الحركة:</label>
                 <select id="att-ot-mode" onchange="onAttOtModeChange()" class="border border-emerald-400 bg-white rounded-lg px-2.5 py-1.5 font-extrabold text-emerald-900">
                   <option value="hourly">بالساعات (ساعة × 1.5 من الأساسي)</option>
                   <option value="fixed">سهرة / إضافي ثابت (150ج / 80ج / 50ج / مخصص)</option>
@@ -562,7 +565,7 @@
                 <input type="number" id="att-unexcused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
               </div>
               <div>
-                <label class="block font-bold text-rose-800 mb-1">⚖️ معامل خصم الغياب بدون إذن</label>
+                <label class="block font-bold text-rose-800 mb-1">معامل خصم الغياب بدون إذن</label>
                 <select id="att-unexcused-rate" onchange="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/60 rounded-xl p-2.5 font-extrabold text-rose-900">
                   <option value="1.25">يوم وربع (1.25 يوم)</option>
                   <option value="1.5">يوم ونصف (1.50 يوم)</option>
@@ -581,17 +584,17 @@
               <input type="text" id="att-notes" placeholder="مثال: سهرة تشغيل إضافية أو وردية ليلية ثابتة" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
             <button id="btn-save-att" onclick="saveAttendanceEntry()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shadow-sm flex items-center justify-center gap-2 transition">
-              <span>💾</span> <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>
+              <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>
             </button>
             <div id="payroll-preview-box" class="bg-slate-900 text-white p-4 rounded-xl space-y-1.5"></div>
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">📑 تصدير كشف المرتبات والأجور الشهري لقسم الحسابات</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">تصدير كشف المرتبات والأجور الشهري لقسم الحسابات</h3>
             <p class="text-slate-600">يتم احتساب كشف المرتبات عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، إجمالي الإضافي سواء بالساعة 1.5x أو السهرة الثابتة 150/80/50ج، المكافآت والحوافز، خصومات الغياب المحفوظة، وأقساط السلف).</p>
             <div id="payroll-totals-box" class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2"></div>
             <button onclick="exportPayrollCSV()" class="w-full py-3 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
-              📥 تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات (Excel / CSV)
+              تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات (Excel / CSV)
             </button>
           </div>
         </div>
@@ -600,7 +603,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <div>
-              <h3 class="font-extrabold text-sm text-slate-900">🕒 سجل حركات الساعات الإضافية والسهرات والغيابات المحفوظة للموظفين</h3>
+              <h3 class="font-extrabold text-sm text-slate-900">سجل حركات الساعات الإضافية والسهرات والغيابات المحفوظة للموظفين</h3>
               <p class="text-[11px] text-slate-500">يمكنك تعديل أو حذف أي حركة، أو <strong>تحويل أي غياب إلى إجازة</strong> مع حفظ أصل الحركة وإمكانية التراجع في أي وقت</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -614,7 +617,7 @@
                 <option value="converted">المحولة لإجازة فقط</option>
                 <option value="overtime">الإضافي والسهرات فقط</option>
               </select>
-              <input type="text" id="att-ledger-search" oninput="renderAttendanceLedger()" placeholder="🔍 بحث باسم الموظف..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-48 font-bold" />
+              <input type="text" id="att-ledger-search" oninput="renderAttendanceLedger()" placeholder="بحث باسم الموظف..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-48 font-bold" />
             </div>
           </div>
           <div id="att-other-cycles-note" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs text-amber-950 font-bold flex flex-wrap items-center justify-between gap-2"></div>
@@ -686,7 +689,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="leave-form-title" class="font-extrabold text-sm text-slate-900">📝 تقديم طلب إجازة (يرفع للمدير المباشر ثم HR)</h3>
+              <h3 id="leave-form-title" class="font-extrabold text-sm text-slate-900">تقديم طلب إجازة (يرفع للمدير المباشر ثم HR)</h3>
               <button id="btn-cancel-leave-edit" onclick="resetLeaveForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
             </div>
             <input type="hidden" id="edit-leave-id" />
@@ -726,7 +729,7 @@
               <input type="text" id="leave-notes" placeholder="مثال: ينوب عنه زميله بالقسم" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
             <button id="btn-submit-leave" onclick="submitLeaveRequest()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
-              📤 رفع الطلب للمدير المباشر ✔️
+              رفع الطلب للمدير المباشر
             </button>
           </div>
 
@@ -734,7 +737,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <div>
                 <h3 class="font-extrabold text-sm text-slate-900">سجل طلبات الإجازات، مسار الاعتماد، والتعديل/الإلغاء</h3>
-                <p class="text-[11px] text-slate-500">المسار الإلزامي: <strong>1️⃣ رفع الموظف</strong> ⬅️ <strong>2️⃣ دخول المدير المباشر بحسابه والموافقة</strong> ⬅️ <strong>3️⃣ اعتماد HR النهائي وخصم الرصيد</strong></p>
+                <p class="text-[11px] text-slate-500">المسار الإلزامي: <strong>1) رفع الموظف</strong> ← <strong>2) دخول المدير المباشر بحسابه والموافقة</strong> ← <strong>3) اعتماد HR النهائي وخصم الرصيد</strong></p>
               </div>
               <div id="leaves-workflow-summary" class="flex flex-wrap gap-1.5 text-[11px] font-extrabold"></div>
             </div>
@@ -762,7 +765,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="loan-form-title" class="font-extrabold text-sm text-slate-900">💸 تسجيل سُلفة مالية (شهرية أو مقسطة)</h3>
+              <h3 id="loan-form-title" class="font-extrabold text-sm text-slate-900">تسجيل سُلفة مالية (شهرية أو مقسطة)</h3>
               <button id="btn-cancel-loan-edit" onclick="resetLoanForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
             </div>
             <input type="hidden" id="edit-loan-id" />
@@ -800,7 +803,7 @@
               <input type="text" id="loan-desc" placeholder="مثال: سلفة أسبوعية / سلفة زواج" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
             <button id="btn-save-loan" onclick="addLoanRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
-              تسجيل السُلفة ✔️
+              تسجيل السُلفة
             </button>
           </div>
 
@@ -808,7 +811,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <h3 class="font-extrabold text-sm text-slate-900">سجل السُلف الشهرية والمقسطة الجارية</h3>
               <button onclick="settleAllMonthlyLoans()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition">
-                🧾 تسوية وإغلاق السُلف الشهرية (بعد صرف المرتبات)
+                تسوية وإغلاق السُلف الشهرية (بعد صرف المرتبات)
               </button>
             </div>
             <div class="overflow-x-auto">
@@ -836,7 +839,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="cust-form-title" class="font-extrabold text-sm text-slate-900">🧰 تسليم عُهدة أو مهمات وقاية</h3>
+              <h3 id="cust-form-title" class="font-extrabold text-sm text-slate-900">تسليم عُهدة أو مهمات وقاية</h3>
               <button id="btn-cancel-cust-edit" onclick="resetCustodyForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
             </div>
             <input type="hidden" id="edit-cust-id" />
@@ -853,7 +856,7 @@
               <input type="number" id="cust-val" value="1200" min="0" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
             </div>
             <button id="btn-save-cust" onclick="addCustodyRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
-              تسجيل العُهدة ✔️
+              تسجيل العُهدة
             </button>
           </div>
 
@@ -882,9 +885,9 @@
       <section id="tab-insurance" class="hidden p-5 space-y-5">
         <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="space-y-1">
-            <h3 class="font-black text-sm text-emerald-950">🛡️ سجل التأمينات الاجتماعية والربط الشهري (قانون 148 لسنة 2019)</h3>
+            <h3 class="font-black text-sm text-emerald-950">سجل التأمينات الاجتماعية والربط الشهري (قانون 148 لسنة 2019)</h3>
             <p class="text-emerald-900 font-semibold">
-              ℹ️ <strong>ملاحظة:</strong> جميع البيانات والنسب التالية <strong>للعرض والمتابعة ومعرفة الربط الشهري للتأمينات فقط</strong> — ولا يتم خصم أي مبالغ منها من رواتب الموظفين لأن <strong>الشركة تتحمل التكلفة كاملة</strong> (حصة العامل وحصة صاحب العمل).
+              <strong>ملاحظة:</strong> جميع البيانات والنسب التالية <strong>للعرض والمتابعة ومعرفة الربط الشهري للتأمينات فقط</strong> — ولا يتم خصم أي مبالغ منها من رواتب الموظفين لأن <strong>الشركة تتحمل التكلفة كاملة</strong> (حصة العامل وحصة صاحب العمل).
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -893,7 +896,7 @@
               <option value="2026">نسب عام 2026 (29.75% موظف / 21% صاحب عمل)</option>
             </select>
             <button onclick="exportInsuranceCSV()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold shadow-sm">
-              📥 تصدير كشف التأمينات (Excel)
+              تصدير كشف التأمينات (Excel)
             </button>
           </div>
         </div>
@@ -948,7 +951,7 @@
         <!-- EMPLOYEES SOCIAL INSURANCE TABLE -->
         <div class="seq-card overflow-hidden">
           <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-extrabold text-sm text-slate-900">📋 تفصيل البيانات التأمينية والنسب والربط الشهري للموظفين</h3>
+            <h3 class="font-extrabold text-sm text-slate-900">تفصيل البيانات التأمينية والنسب والربط الشهري للموظفين</h3>
             <span id="ins-table-rate-note" class="text-[11px] text-slate-500 font-bold">إجمالي النسبة على الموظف المؤمن عليه = 30.75% (11.5% عامل + 19.25% شركة)</span>
           </div>
           <div class="overflow-x-auto">
@@ -1045,7 +1048,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="user-form-title" class="font-extrabold text-sm text-slate-900">🔐 إضافة حساب مستخدم جديد</h3>
+              <h3 id="user-form-title" class="font-extrabold text-sm text-slate-900">إضافة حساب مستخدم جديد</h3>
               <button id="btn-cancel-user-edit" onclick="resetUserForm()" class="hidden text-rose-600 font-bold">إلغاء التعديل</button>
             </div>
             <input type="hidden" id="edit-user-id" />
@@ -1126,7 +1129,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <h3 class="font-extrabold text-sm text-slate-900">قائمة حسابات النظام والصلاحيات الممنوحة</h3>
               <button onclick="openMyAccountSettings()" class="px-3 py-1.5 rounded-xl bg-[#153e2e] hover:bg-[#1d4d3a] text-white text-xs font-extrabold shadow-sm">
-                🔑 تعديل بيانات حسابي الحالي (Admin)
+                تعديل بيانات حسابي الحالي (Admin)
               </button>
             </div>
             <div class="overflow-x-auto">
@@ -1154,7 +1157,7 @@
   <div id="add-emp-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-3">
-        <h3 id="emp-modal-title" class="font-extrabold text-base text-slate-900">➕ إضافة موظف جديد</h3>
+        <h3 id="emp-modal-title" class="font-extrabold text-base text-slate-900">إضافة موظف جديد</h3>
         <button onclick="closeEmpModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
       </div>
       <input type="hidden" id="edit-emp-id" />
@@ -1195,7 +1198,7 @@
         <!-- DEFAULT OVERTIME POLICY FOR EMPLOYEE -->
         <div class="sm:col-span-2 bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-emerald-950">⏱️ نظام احتساب الإضافي / السهرة الافتراضي للموظف</span>
+            <span class="font-extrabold text-emerald-950">نظام احتساب الإضافي / السهرة الافتراضي للموظف</span>
             <span class="text-[11px] text-emerald-800 font-bold">يُطبَّق تلقائياً عند تسجيل الإضافي</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1219,7 +1222,7 @@
         <!-- ALLOWANCES SECTION PER LABOR LAW -->
         <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-800">💼 بنود البدلات الثابتة (طبقاً لقانون العمل - تُضاف للراتب الشامل فقط)</span>
+            <span class="font-extrabold text-slate-800">بنود البدلات الثابتة (طبقاً لقانون العمل - تُضاف للراتب الشامل فقط)</span>
             <span class="text-[11px] text-slate-500 font-bold">لا تدخل في حساب الإضافي أو الغياب</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1280,6 +1283,213 @@
         </div>
         <div>
           <label class="block font-bold mb-1">موقف التأمين الاجتماعي</label>
+          <select id="m-soc-status" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+            <option value="مؤمن عليه">مؤمن عليه</option>
+            <option value="غير مؤمن / قيد التأمين">غير مؤمن / قيد التأمين</option>
+            <option value="معفى / بالمعاش">معفى / بالمعاش</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الرقم التأميني</label>
+          <input type="text" id="m-soc-num" placeholder="اختياري" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">تاريخ بداية الاشتراك التأميني</label>
+          <input type="date" id="m-ins-start-date" onchange="previewModalInsuranceDuration()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+          <div id="m-ins-duration-preview" class="text-[11px] font-bold text-emerald-700 mt-1"></div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الأجر التأميني (ج.م)</label>
+          <input type="number" id="m-ins-wage" value="0" min="0" class="w-full border border-blue-300 bg-blue-50/40 rounded-xl p-2.5 font-extrabold text-blue-900" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold mb-1">موقف كتيب التأمين الصحي</label>
+          <select id="m-health-status" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+            <option value="تم التسليم للعامل">تم التسليم للعامل</option>
+            <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
+            <option value="قيد الاستخراج">قيد الاستخراج</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t">
+        <button type="button" onclick="closeEmpModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-xs">إلغاء</button>
+        <button type="button" onclick="saveEmployeeForm()" class="px-5 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold text-xs shadow-sm">حفظ بيانات الموظف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK EXCEL / CSV IMPORT MODAL (WITH SMART PREVIEW & COLUMN MAPPING) -->
+  <div id="import-excel-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white rounded-2xl max-w-6xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto text-xs">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h3 class="font-black text-base text-slate-900">استيراد بيانات العاملين دفعة واحدة من Excel أو CSV</h3>
+          <p class="text-[11px] text-slate-500 font-bold mt-0.5">يقرأ ملفات <strong>.xlsx</strong> و <strong>.xls</strong> و <strong>.csv</strong> مع تصحيح تلقائي للغة العربية (UTF-8 / Windows-1256) ومطابقة ذكية للأعمدة ومعاينة قبل الحفظ</p>
+        </div>
+        <button type="button" onclick="closeImportExcelModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <!-- Step 1: Ready Template & Quick Instructions -->
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-8 space-y-1.5 text-emerald-950">
+          <div class="font-black text-sm">خطوات تجهيز شيت Excel بدون أخطاء أو لغة غير مفهومة:</div>
+          <ol class="list-decimal list-inside space-y-1 text-[11px] font-bold text-emerald-900">
+            <li>حمّل <strong>القالب الجاهز بصيغة Excel (.xlsx)</strong> من الزر المقابل واملأ بياناتك داخله (يحتوي على ورقة ثانية باسم «تعليمات التعبئة»).</li>
+            <li>يُفضّل رفع الملف بصيغة <strong>.xlsx</strong> مباشرة ولا داعي لتحويله إلى CSV — وإن كنت تستخدم CSV فاحفظه بصيغة <strong>CSV UTF-8</strong> (وسيكشف النظام ترميز Windows العربي تلقائياً أيضاً).</li>
+            <li>اجعل خلايا <strong>الرقم القومي (14 رقم)</strong> و<strong>رقم الحساب البنكي</strong> و<strong>الرقم التأميني</strong> بتنسيق <strong>نص (Text)</strong> داخل Excel حتى لا تظهر بشكل علمي مثل <code dir="ltr">2.95E+13</code> أو يختفي الصفر من البداية.</li>
+            <li>لا تدمج الخلايا في صف العناوين، وتأكد أن كل موظف في صف مستقل، والتواريخ بصيغة <strong>YYYY-MM-DD</strong> (أو يوم/شهر/سنة).</li>
+          </ol>
+        </div>
+        <div class="lg:col-span-4 flex flex-col gap-2">
+          <button type="button" onclick="downloadEmployeesExcelTemplate()" class="w-full py-2.5 px-4 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold shadow-sm transition">
+            تحميل قالب Excel جاهز (.xlsx)
+          </button>
+          <button type="button" onclick="exportEmployeesExcel()" class="w-full py-2 px-4 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold transition">
+            تصدير الموظفين الحاليين للتعديل عليه
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: File Upload / Drag & Drop -->
+      <div id="import-dropzone" ondragover="event.preventDefault(); this.classList.add('border-[#00bf00]','bg-emerald-50');" ondragleave="this.classList.remove('border-[#00bf00]','bg-emerald-50');" ondrop="handleImportDrop(event)" class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center space-y-2 transition bg-slate-50/70">
+        <div class="font-extrabold text-sm text-slate-800">اسحب ملف Excel أو CSV هنا أو اضغط لاختيار الملف من جهازك</div>
+        <div class="text-[11px] text-slate-500 font-bold">الصيغ المدعومة: <span dir="ltr" class="font-mono text-slate-700">.xlsx , .xls , .csv , .txt</span></div>
+        <label class="inline-block mt-1 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold cursor-pointer transition">
+          اختيار ملف من الجهاز
+          <input type="file" id="import-file-input" accept=".xlsx,.xls,.csv,.txt" onchange="handleImportFileSelected(event)" class="hidden" />
+        </label>
+        <div id="import-file-meta" class="hidden pt-2 text-[11px] font-bold text-emerald-800"></div>
+      </div>
+
+      <!-- Step 3: Controls, Column Mapper & Preview (hidden until file loaded) -->
+      <div id="import-preview-section" class="hidden space-y-4">
+        <!-- Settings Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div id="import-sheet-wrap" class="hidden">
+            <label class="block font-bold text-slate-700 mb-1">ورقة العمل (Sheet)</label>
+            <select id="import-sheet-select" onchange="onImportSheetChange()" class="w-full border border-slate-300 bg-white rounded-lg p-2 font-bold"></select>
+          </div>
+          <div id="import-encoding-wrap" class="hidden">
+            <label class="block font-bold text-slate-700 mb-1">ترميز اللغة (لـ CSV فقط)</label>
+            <select id="import-encoding-select" onchange="onImportEncodingChange()" class="w-full border border-slate-300 bg-white rounded-lg p-2 font-bold">
+              <option value="auto">كشف تلقائي (موصى به)</option>
+              <option value="utf-8">UTF-8</option>
+              <option value="windows-1256">Windows-1256 (عربي Excel)</option>
+              <option value="utf-16le">UTF-16 LE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">رقم صف العناوين في الشيت</label>
+            <select id="import-header-row-select" onchange="onImportHeaderRowChange()" class="w-full border border-slate-300 bg-white rounded-lg p-2 font-bold"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">عند وجود موظف مكرر (بالكود أو القومي)</label>
+            <select id="import-duplicate-mode" onchange="rebuildImportPreview()" class="w-full border border-emerald-400 bg-white rounded-lg p-2 font-extrabold text-emerald-950">
+              <option value="upsert">تحديث الموجود وإضافة الجديد (موصى به)</option>
+              <option value="skip">إضافة الجديد فقط وتخطي المكرر</option>
+              <option value="replace">استبدال سجل الموظفين بالكامل</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Replace Mode Warning -->
+        <div id="import-replace-warning" class="hidden bg-rose-50 border border-rose-300 text-rose-900 rounded-xl p-3 font-extrabold text-[11px]">
+          تنبيه هام: خيار «استبدال سجل الموظفين بالكامل» سيحذف الموظفين الحاليين ويحتفظ فقط بمن في هذا الشيت. تأكد من معاينة جميع الأعمدة والصفوف جيداً أو احفظ نسخة احتياطية أولاً.
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-slate-500 font-bold">إجمالي صفوف البيانات</div>
+            <div id="imp-stat-total" class="text-lg font-black text-slate-900">0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-emerald-800 font-bold">موظفون جدد</div>
+            <div id="imp-stat-new" class="text-lg font-black text-emerald-800">0</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-blue-800 font-bold">تحديث / استبدال موجود</div>
+            <div id="imp-stat-update" class="text-lg font-black text-blue-800">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-amber-800 font-bold">صفوف متخطاة / ناقصة</div>
+            <div id="imp-stat-skip" class="text-lg font-black text-amber-800">0</div>
+          </div>
+        </div>
+
+        <!-- Alerts / Validation Box -->
+        <div id="import-warnings-box" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl p-3 space-y-1 text-[11px] font-bold"></div>
+
+        <!-- Collapsible Column Mapper -->
+        <details id="import-mapper-details" class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <summary class="cursor-pointer bg-slate-100 hover:bg-slate-200 px-4 py-2.5 font-extrabold text-slate-900 flex flex-wrap items-center justify-between gap-2 select-none">
+            <span>مطابقة أعمدة الشيت مع حقول النظام (اضغط هنا لتعديل أي عمود يدوياً)</span>
+            <span id="import-mapped-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-black">0 حقل مطابق</span>
+          </summary>
+          <div id="import-column-mapper-grid" class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50/50 border-t border-slate-200"></div>
+        </details>
+
+        <!-- Preview Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <div class="bg-slate-50 border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <strong class="text-slate-900">معاينة البيانات قبل الحفظ (تأكد من وضوح اللغة العربية ومكان كل عمود)</strong>
+            <span id="import-preview-limit-note" class="text-[11px] text-slate-500 font-bold"></span>
+          </div>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-[#0b5d34] text-white sticky top-0">
+                <tr>
+                  <th class="p-2.5">#</th>
+                  <th class="p-2.5">الإجراء</th>
+                  <th class="p-2.5">الكود</th>
+                  <th class="p-2.5">اسم الموظف</th>
+                  <th class="p-2.5">الرقم القومي</th>
+                  <th class="p-2.5">الحساب البنكي</th>
+                  <th class="p-2.5">الإدارة / القسم</th>
+                  <th class="p-2.5">المسمى الوظيفي</th>
+                  <th class="p-2.5">الأساسي</th>
+                  <th class="p-2.5">إجمالي البدلات</th>
+                  <th class="p-2.5">الشامل</th>
+                  <th class="p-2.5">التأمين الاجتماعي</th>
+                  <th class="p-2.5">الأجر التأميني</th>
+                  <th class="p-2.5">التأمين الصحي</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t">
+        <div id="import-footer-status" class="text-[11px] font-bold text-slate-500">اختر ملف Excel أو CSV لبدء المعاينة.</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeImportExcelModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
+          <button type="button" id="btn-confirm-import" onclick="confirmExcelImport()" disabled class="px-5 py-2.5 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold shadow-sm transition">
+            تأكيد الاستيراد وحفظ الموظفين
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORG STRUCTURE EDITOR MODAL -->
+  <div id="org-editor-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">تعديل الهيكل التنظيمي (الإدارات والأقسام)</h3>
+        <button type="button" onclick="document.getElementById('org-editor-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input type="text" id="new-dept-name" placeholder="اسم الإدارة الجديدة..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        <button type="button" onclick="addNewDepartment()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold">+ إضافة إدارة</button>
+      </div>
+      <div id="org-editor-list" class="space-y-3"></div>
+    </div>
+  </div>
+
   <!-- CONVERT ABSENCE TO LEAVE MODAL -->
   <div id="convert-abs-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto">
@@ -1327,7 +1537,7 @@
       <div id="conv-abs-hint" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-700"></div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeConvertAbsenceModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
-        <button onclick="confirmConvertAbsenceToLeave()" class="px-5 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold shadow-sm">تأكيد التحويل إلى إجازة ✔️</button>
+        <button onclick="confirmConvertAbsenceToLeave()" class="px-5 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold shadow-sm">تأكيد التحويل إلى إجازة</button>
       </div>
     </div>
   </div>
@@ -1382,14 +1592,14 @@
   <div id="cloud-config-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="font-extrabold text-base text-slate-900">☁️ ربط قاعدة البيانات السحابية لمزامنة الكمبيوتر والموبايل لحظياً</h3>
+        <h3 class="font-extrabold text-base text-slate-900">ربط قاعدة البيانات السحابية لمزامنة الكمبيوتر والموبايل لحظياً</h3>
         <button onclick="document.getElementById('cloud-config-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
       </div>
       <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl space-y-1.5 text-emerald-950">
         <div class="font-extrabold">تم ربط مشروعك السحابي (sequoia-hr-f5a4a) تلقائياً في الكود!</div>
         <ol class="list-decimal list-inside space-y-1 text-[11px]">
           <li>تأكد في لوحة <strong>console.firebase.google.com</strong> من إنشاء <strong>Firestore Database</strong> واختيار <strong>Start in test mode</strong>.</li>
-          <li>اضغط زر <strong>⬆️ رفع بيانات هذا الجهاز للسحابة الآن</strong> من الكمبيوتر لإرسال بياناتك المحدثة، وستظهر تلقائياً على أي موبايل تفتح منه الرابط.</li>
+          <li>اضغط زر <strong>رفع بيانات هذا الجهاز للسحابة الآن</strong> من الكمبيوتر لإرسال بياناتك المحدثة، وستظهر تلقائياً على أي موبايل تفتح منه الرابط.</li>
         </ol>
       </div>
       <div>
@@ -1398,11 +1608,11 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
         <button onclick="forcePushLocalToCloud()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold">
-          ⬆️ رفع بيانات هذا الجهاز للسحابة الآن
+          رفع بيانات هذا الجهاز للسحابة الآن
         </button>
         <div class="flex gap-2">
           <button onclick="document.getElementById('cloud-config-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إغلاق</button>
-          <button onclick="saveCustomFirebaseConfig()" class="px-5 py-2 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">حفظ وتفعيل المزامنة ☁️</button>
+          <button onclick="saveCustomFirebaseConfig()" class="px-5 py-2 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">حفظ وتفعيل المزامنة</button>
         </div>
       </div>
     </div>
@@ -1501,6 +1711,7 @@
     let _chartInsInstance = null;
     let _chartPayrollInstance = null;
     let _selectedPayslipEmpId = null;
+
     const DEFAULT_EMBEDDED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDummyPlaceholderOrYourKey",
       authDomain: "sequoia-hr-f5a4a.firebaseapp.com",
@@ -1533,7 +1744,7 @@
       const mod = window._fbModule;
       const cfg = getResolvedFirebaseConfig();
       if (!mod || !cfg || !cfg.apiKey) {
-        updateCloudBadge('💾 حفظ محلي (اضغط إعدادات السحابة للمزامنة)', false);
+        updateCloudBadge('حفظ محلي (اضغط إعدادات السحابة للمزامنة)', false);
         return;
       }
       try {
@@ -1554,7 +1765,7 @@
         _cloudDocRef = mod.doc(db, 'artifacts', appId, 'public', 'data', 'sequoia_state', 'master_v1');
 
         mod.onSnapshot(_cloudDocRef, (snap) => {
-          updateCloudBadge('☁️ متصل بالسحابة ومُزامَن لحظياً', true);
+          updateCloudBadge('متصل بالسحابة ومُزامَن لحظياً', true);
           if (!snap.exists()) {
             pushStateToCloud();
             return;
@@ -1588,14 +1799,14 @@
           console.error('Cloud sync error:', err);
           const code = err?.code || '';
           if (code === 'permission-denied') {
-            updateCloudBadge('⚠️ فعّل Start in test mode في قواعد Firestore', false);
+            updateCloudBadge('فعّل Start in test mode في قواعد Firestore', false);
           } else {
-            updateCloudBadge(`⚠️ تعذر الاتصال بالسحابة (${code || 'تأكد من إنشاء Firestore'})`, false);
+            updateCloudBadge(`تعذر الاتصال بالسحابة (${code || 'تأكد من إنشاء Firestore'})`, false);
           }
         });
       } catch (err) {
         console.error('Firebase init error:', err);
-        updateCloudBadge(`⚠️ خطأ تهيئة السحابة: ${err?.message || ''}`, false);
+        updateCloudBadge(`خطأ تهيئة السحابة: ${err?.message || ''}`, false);
       }
     };
 
@@ -1626,7 +1837,7 @@
           attendanceLogs,
           ownerInsurance
         });
-        updateCloudBadge('☁️ تم الحفظ والمزامنة السحابية', true);
+        updateCloudBadge('تم الحفظ والمزامنة السحابية', true);
       } catch (e) {
         console.error('Cloud write failed:', e);
       }
@@ -1649,7 +1860,7 @@
       let raw = (document.getElementById('custom-firebase-config-input').value || '').trim();
       if (!raw) {
         localStorage.removeItem('sq_custom_fb_config_v1');
-        showToast('تم تفعيل الإعدادات السحابية الافتراضية للمشروع', '☁️');
+        showToast('تم تفعيل الإعدادات السحابية الافتراضية للمشروع');
         if (typeof window.initCloudSync === 'function') window.initCloudSync();
         return;
       }
@@ -1667,7 +1878,7 @@
         }
         localStorage.setItem('sq_custom_fb_config_v1', JSON.stringify(parsed));
         document.getElementById('cloud-config-modal').classList.add('hidden');
-        showToast('تم حفظ إعدادات السحابة وجارٍ الاتصال...', '☁️');
+        showToast('تم حفظ إعدادات السحابة وجارٍ الاتصال...');
         if (typeof window.initCloudSync === 'function') window.initCloudSync();
       } catch (e) {
         showToast('صيغة الكود غير صحيحة، انسخ الجزء بين القوسين { ... }', '⚠️');
@@ -1680,7 +1891,7 @@
         return;
       }
       await pushStateToCloud();
-      showToast('تم رفع جميع بيانات هذا الجهاز إلى السحابة بنجاح', '⬆️');
+      showToast('تم رفع جميع بيانات هذا الجهاز إلى السحابة بنجاح');
     }
 
     function showToast(msg, icon = '✔️') {
@@ -1689,7 +1900,7 @@
       document.getElementById('toast-msg').innerText = msg;
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
     }
 
     // --- SALARY & ALLOWANCES HELPERS ---
@@ -1726,14 +1937,15 @@
         custodyList,
         systemUsers,
         monthlyBonuses,
-        attendanceLogs
+        attendanceLogs,
+        ownerInsurance
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `sequoia_hr_backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast('تم حفظ ملف النسخة الاحتياطية بنجاح', '💾');
+      showToast('تم حفظ ملف النسخة الاحتياطية بنجاح');
     }
 
     function importFullBackupJSON(ev) {
@@ -1751,9 +1963,10 @@
           if (Array.isArray(data.systemUsers) && data.systemUsers.length) systemUsers = data.systemUsers;
           if (Array.isArray(data.monthlyBonuses)) monthlyBonuses = data.monthlyBonuses;
           if (Array.isArray(data.attendanceLogs)) attendanceLogs = data.attendanceLogs;
+          if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           persistAll();
           refreshAllViews();
-          showToast('تمت استعادة جميع البيانات بنجاح', '📂');
+          showToast('تمت استعادة جميع البيانات بنجاح');
         } catch (err) {
           showToast('ملف النسخة الاحتياطية غير صالح', '⚠️');
         }
@@ -1830,6 +2043,7 @@
       document.getElementById('btn-add-emp')?.classList.toggle('hidden', !isSuperAdmin && !p.editEmp);
       document.getElementById('btn-edit-org')?.classList.toggle('hidden', !isSuperAdmin && !p.editEmp);
       document.getElementById('btn-import-csv')?.classList.toggle('hidden', !isSuperAdmin && !p.editEmp);
+      document.getElementById('btn-download-template')?.classList.toggle('hidden', !isSuperAdmin && !p.editEmp);
       if (firstAllowed) switchTab(firstAllowed, true);
     }
 
@@ -1859,6 +2073,12 @@
       return Boolean(p.editAtt || (p.editAtt === undefined && p.salary));
     }
 
+    function canCurrentUserEditEmployees() {
+      if (!currentUser) return false;
+      if (Number(currentUser.id) === 1) return true;
+      return Boolean(currentUser.perms && currentUser.perms.editEmp);
+    }
+
     function applyEmployeePresetPerms() {
       ['perm-dashboard','perm-employees','perm-edit-emp','perm-export-emp','perm-salary','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-mgr','perm-approve-hr','perm-custody','perm-insurance','perm-users']
         .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
@@ -1882,7 +2102,7 @@
         employees: 'سجل الموظفين والهيكل التنظيمي والبدلات',
         attendance: 'البصمة والإضافي والسهرات والمكافآت وكشف المرتبات',
         payslip: 'قسيمة المرتبات الشهرية',
-        leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ⬅️ المدير ⬅️ HR)',
+        leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ← المدير ← HR)',
         loans: 'السُلف الشهرية والأقساط الدائمة',
         custody: 'العُهد ومهمات الوقاية الشخصية',
         insurance: 'التأمينات الاجتماعية والربط الشهري',
@@ -1897,7 +2117,7 @@
             sec.classList.toggle('hidden', !isActive);
             if (isActive) {
               sec.classList.remove('tab-enter');
-              void sec.offsetWidth; // لإعادة تشغيل السحبة العائمة بسلاسة مع كل ضغطة
+              void sec.offsetWidth;
               sec.classList.add('tab-enter');
             }
           }
@@ -1989,13 +2209,13 @@
       const filterDept = document.getElementById('filter-dept-select');
       if (filterDept) {
         const cur = filterDept.value;
-        filterDept.innerHTML = `<option value="">كل الإدارات (${depts.length})</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+        filterDept.innerHTML = `<option value="">كل الإدارات (${depts.length})</option>` + depts.map(d => `<option value="${escapePayslipText(d)}">${escapePayslipText(d)}</option>`).join('');
         if (depts.includes(cur)) filterDept.value = cur;
       }
 
       const modalDept = document.getElementById('m-dept');
       if (modalDept) {
-        modalDept.innerHTML = depts.map(d => `<option value="${d}">${d}</option>`).join('');
+        modalDept.innerHTML = depts.map(d => `<option value="${escapePayslipText(d)}">${escapePayslipText(d)}</option>`).join('');
         onModalDeptChange();
       }
 
@@ -2016,7 +2236,7 @@
           <div class="bg-white border border-emerald-200 rounded-lg p-2 space-y-1">
             <label class="flex items-center gap-2 font-extrabold text-emerald-950 cursor-pointer">
               <input type="checkbox" class="u-scope-dept-cb accent-emerald-700" data-dept="${d.replace(/"/g, '&quot;')}" ${deptChecked} onchange="onScopeDeptCheckboxChange(this, ${dIdx})" />
-              <span>${d} (كل الأقسام)</span>
+              <span>${escapePayslipText(d)} (كل الأقسام)</span>
             </label>
             <div class="grid grid-cols-1 gap-1 pr-5">
               ${secs.map(s => {
@@ -2024,7 +2244,7 @@
                 return `
                   <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
                     <input type="checkbox" class="u-scope-sec-cb u-sec-group-${dIdx} accent-emerald-600" data-dept="${d.replace(/"/g, '&quot;')}" data-sec="${s.replace(/"/g, '&quot;')}" ${secChecked} onchange="onScopeSecCheckboxChange('${d.replace(/'/g, "\\'")}', ${dIdx})" />
-                    <span>${s}</span>
+                    <span>${escapePayslipText(s)}</span>
                   </label>`;
               }).join('')}
             </div>
@@ -2078,10 +2298,10 @@
       const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
       if (dScopes.length === 0 && sScopes.length === 0) return 'جميع الإدارات والأقسام';
       const parts = [];
-      dScopes.forEach(d => parts.push(`${d} (كاملة)`));
+      dScopes.forEach(d => parts.push(`${escapePayslipText(d)} (كاملة)`));
       sScopes.forEach(pair => {
         const [d, s] = pair.split('||');
-        parts.push(`${d}: <span class="text-amber-800 underline">${s}</span>`);
+        parts.push(`${escapePayslipText(d)}: <span class="text-amber-800 underline">${escapePayslipText(s)}</span>`);
       });
       return parts.join(' • ');
     }
@@ -2098,8 +2318,8 @@
       }
       secSel.disabled = false;
       const secs = ORG_STRUCTURE[d] || [];
-      secSel.innerHTML = `<option value="">كل أقسام (${d})</option>` +
-        secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      secSel.innerHTML = `<option value="">كل أقسام (${escapePayslipText(d)})</option>` +
+        secs.map(s => `<option value="${escapePayslipText(s)}">${escapePayslipText(s)}</option>`).join('');
       if (preselectSec && secs.includes(preselectSec)) secSel.value = preselectSec;
     }
 
@@ -2113,7 +2333,7 @@
         editSystemUser(currentUser.id);
         const inp = document.getElementById('u-username');
         if (inp) { inp.focus(); inp.select(); }
-        showToast('عدّل اسم المستخدم أو كلمة المرور ثم اضغط حفظ ✔️', '🔑');
+        showToast('عدّل اسم المستخدم أو كلمة المرور ثم اضغط حفظ');
       }, 200);
     }
 
@@ -2121,7 +2341,7 @@
       const d = document.getElementById('filter-dept-select').value;
       const secSel = document.getElementById('filter-sec-select');
       const secs = d ? (ORG_STRUCTURE[d] || []) : [];
-      secSel.innerHTML = `<option value="">كل الأقسام</option>` + secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      secSel.innerHTML = `<option value="">كل الأقسام</option>` + secs.map(s => `<option value="${escapePayslipText(s)}">${escapePayslipText(s)}</option>`).join('');
       renderEmployeesTable();
     }
 
@@ -2129,7 +2349,7 @@
       const d = document.getElementById('m-dept').value;
       const secSel = document.getElementById('m-section');
       const secs = ORG_STRUCTURE[d] || [];
-      secSel.innerHTML = secs.map(s => `<option value="${s}">${s}</option>`).join('');
+      secSel.innerHTML = secs.map(s => `<option value="${escapePayslipText(s)}">${escapePayslipText(s)}</option>`).join('');
       if (preselectSec && secs.includes(preselectSec)) secSel.value = preselectSec;
     }
 
@@ -2143,18 +2363,18 @@
       container.innerHTML = Object.entries(ORG_STRUCTURE).map(([dept, secs], idx) => `
         <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <strong class="text-sm text-emerald-900">${dept}</strong>
+            <strong class="text-sm text-emerald-900">${escapePayslipText(dept)}</strong>
             <button onclick="deleteDepartment('${dept.replace(/'/g, "\\'")}')" class="text-rose-600 font-bold text-[11px]">حذف الإدارة</button>
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${secs.map(s => `
               <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold flex items-center gap-1.5">
-                ${s}
+                ${escapePayslipText(s)}
                 <button onclick="deleteSection('${dept.replace(/'/g, "\\'")}', '${s.replace(/'/g, "\\'")}')" class="text-rose-500 hover:text-rose-700">✕</button>
               </span>`).join('')}
           </div>
           <div class="flex gap-2 pt-1">
-            <input type="text" id="new-sec-input-${idx}" placeholder="إضافة قسم جديد داخل ${dept}..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            <input type="text" id="new-sec-input-${idx}" placeholder="إضافة قسم جديد داخل ${escapePayslipText(dept)}..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
             <button onclick="addSectionToDept('${dept.replace(/'/g, "\\'")}', ${idx})" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">+ قسم</button>
           </div>
         </div>`).join('');
@@ -2196,7 +2416,7 @@
       refreshAllViews();
     }
 
-    // --- EMPLOYEES MANAGEMENT & CSV IMPORT ---
+    // --- EMPLOYEES MANAGEMENT ---
     function getScopedEmployees() {
       return employees.filter(e => isEmployeeInUserScope(e, currentUser));
     }
@@ -2207,15 +2427,15 @@
       const q = (document.getElementById('emp-search-input').value || '').trim().toLowerCase();
       const deptF = document.getElementById('filter-dept-select').value;
       const secF = document.getElementById('filter-sec-select').value;
-      const canEdit = currentUser && currentUser.perms && currentUser.perms.editEmp;
-      const canSeeSalary = currentUser && currentUser.perms && currentUser.perms.salary;
+      const canEdit = canCurrentUserEditEmployees();
+      const canSeeSalary = currentUser && (Number(currentUser.id) === 1 || (currentUser.perms && currentUser.perms.salary));
 
       const list = employees.filter(e => {
         if (!isEmployeeInUserScope(e, currentUser)) return false;
         if (deptF && e.dept !== deptF) return false;
         if (secF && e.section !== secF) return false;
         if (q) {
-          const hay = `${e.code} ${e.name} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
+          const hay = `${e.code} ${e.name} ${e.nationalId || ''} ${e.bankAccount || ''} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2237,19 +2457,19 @@
               : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[11px]">ساعة × 1.5</span>`;
             return `
               <tr class="hover:bg-slate-50">
-                <td class="p-3 font-extrabold text-slate-700">${e.code}</td>
-                <td class="p-3 font-bold text-slate-900">${e.name}</td>
+                <td class="p-3 font-extrabold text-slate-700">${escapePayslipText(e.code)}</td>
+                <td class="p-3 font-bold text-slate-900">${escapePayslipText(e.name)}</td>
                 <td class="p-3 font-mono text-[11px] text-slate-700">
-                  <div>${e.nationalId ? '🆔 ' + e.nationalId : '-'}</div>
-                  ${e.bankAccount ? `<div class="text-emerald-800 font-bold">🏦 ${e.bankAccount}</div>` : ''}
+                  <div>${e.nationalId ? 'قومي: ' + escapePayslipText(e.nationalId) : '-'}</div>
+                  ${e.bankAccount ? `<div class="text-emerald-800 font-bold">بنك: ${escapePayslipText(e.bankAccount)}</div>` : ''}
                 </td>
-                <td class="p-3 text-slate-700">${e.dept}</td>
-                <td class="p-3 font-bold text-emerald-800">${e.section}</td>
-                <td class="p-3 text-slate-600">${e.title}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">${e.socStatus || 'مؤمن عليه'}</span></td>
+                <td class="p-3 text-slate-700">${escapePayslipText(e.dept)}</td>
+                <td class="p-3 font-bold text-emerald-800">${escapePayslipText(e.section)}</td>
+                <td class="p-3 text-slate-600">${escapePayslipText(e.title)}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">${escapePayslipText(e.socStatus || 'مؤمن عليه')}</span></td>
                 <td class="p-3 font-bold text-slate-800">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}</td>
                 <td class="p-3">
-                  ${canSeeSalary ? `<div class="font-bold text-amber-800">${totalAllow.toLocaleString()} ج.م</div><div class="text-[10px] text-slate-500">${allowDetails}</div>` : '***'}
+                  ${canSeeSalary ? `<div class="font-bold text-amber-800">${totalAllow.toLocaleString()} ج.م</div><div class="text-[10px] text-slate-500">${escapePayslipText(allowDetails)}</div>` : '***'}
                 </td>
                 <td class="p-3 font-black text-emerald-900">${canSeeSalary ? grossSalary.toLocaleString() + ' ج.م' : '***'}</td>
                 <td class="p-3">${otBadge}</td>
@@ -2260,7 +2480,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="13" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "➕ إضافة موظف جديد" أو استورد شيت Excel</td></tr>`;
+        : `<tr><td colspan="13" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً — اضغط "+ إضافة موظف جديد" أو "استيراد Excel / CSV"</td></tr>`;
     }
 
     function onModalOtTypeChange() {
@@ -2355,7 +2575,7 @@
         el.innerText = '';
         return;
       }
-      el.innerText = `⏳ المدة التأمينية الحالية: ${calculateInsuranceDurationText(startVal)}`;
+      el.innerText = `المدة التأمينية الحالية: ${calculateInsuranceDurationText(startVal)}`;
     }
 
     function openEmpModal(id = null) {
@@ -2363,7 +2583,7 @@
       if (id) {
         const e = employees.find(x => x.id === id);
         if (!e) return;
-        document.getElementById('emp-modal-title').innerText = `✏️ تعديل بيانات: ${e.name}`;
+        document.getElementById('emp-modal-title').innerText = `تعديل بيانات: ${e.name}`;
         document.getElementById('edit-emp-id').value = e.id;
         document.getElementById('m-code').value = e.code;
         document.getElementById('m-name').value = e.name;
@@ -2393,7 +2613,7 @@
         document.getElementById('m-annual-balance').value = e.annualBalance !== undefined ? e.annualBalance : entEdit.regular;
         document.getElementById('m-casual-balance').value = e.casualBalance !== undefined ? e.casualBalance : entEdit.casual;
       } else {
-        document.getElementById('emp-modal-title').innerText = '➕ إضافة موظف جديد';
+        document.getElementById('emp-modal-title').innerText = 'إضافة موظف جديد';
         document.getElementById('edit-emp-id').value = '';
         document.getElementById('m-code').value = '';
         document.getElementById('m-name').value = '';
@@ -2404,7 +2624,12 @@
         document.getElementById('m-soc-num').value = '';
         document.getElementById('m-ins-start-date').value = '';
         document.getElementById('m-ins-wage').value = 0;
+        document.getElementById('m-allow-transport').value = 0;
+        document.getElementById('m-allow-housing').value = 0;
+        document.getElementById('m-allow-nature').value = 0;
         document.getElementById('m-allow-other').value = 0;
+        document.getElementById('m-ot-type').value = 'hourly';
+        onModalOtTypeChange();
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
         document.getElementById('m-birth').value = '1994-01-01';
         document.getElementById('m-ins-years').value = 1;
@@ -2489,7 +2714,7 @@
       employees = employees.filter(x => x.id !== id);
       persistAll();
       refreshAllViews();
-      showToast('تم حذف الموظف من السجل', '🗑️');
+      showToast('تم حذف الموظف من السجل');
     }
 
     function downloadCSVFile(filename, rows) {
@@ -2501,66 +2726,1060 @@
       a.click();
     }
 
-    function exportEmployeesCSV() {
-      const headers = ['الكود', 'اسم الموظف', 'الإدارة', 'القسم', 'المسمى الوظيفي', 'التأمين الاجتماعي', 'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل', 'شريحة الإجازات', 'الاعتيادي', 'العارضة'];
-      const rows = getScopedEmployees().map(e => {
-        const ent = computeLeaveEntitlement(e);
-        return [
-          e.code, e.name, e.dept, e.section, e.title, e.socStatus || 'مؤمن عليه',
-          e.salary || 0, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0,
-          getEmpAllowancesTotal(e), getEmpGrossSalary(e), ent.total,
-          e.annualBalance ?? ent.regular, e.casualBalance ?? ent.casual
-        ];
-      });
-      downloadCSVFile('sequoia_employees.csv', [headers, ...rows]);
-      showToast('تم تصدير سجل الموظفين بنجاح', '📥');
+    // =========================================================================
+    // SMART EXCEL / CSV BULK IMPORT, TEMPLATE GENERATOR & FULL .XLSX EXPORT
+    // =========================================================================
+    const EMP_IMPORT_FIELDS = [
+      { key: 'code', label: 'الرقم الوظيفي (الكود)', required: true, type: 'id', header: 'الرقم الوظيفي (الكود)', width: 18, note: 'مطلوب — يُفضّل نصاً لتفادي ضياع الأصفار من اليسار', example: '101', aliases: ['الرقم الوظيفي', 'كود الموظف', 'كود العامل', 'الكود', 'كود', 'الرقم الوظيفي الكود', 'رقم وظيفي', 'emp code', 'employee code', 'code', 'id'] },
+      { key: 'name', label: 'اسم الموظف بالكامل', required: true, type: 'text', header: 'اسم الموظف بالكامل', width: 28, note: 'مطلوب — الاسم رباعي أو ثلاثي بالعربية', example: 'أحمد محمد علي حسن', aliases: ['اسم الموظف بالكامل', 'اسم الموظف', 'اسم العامل', 'الاسم بالكامل', 'الاسم رباعي', 'الاسم', 'موظف', 'عامل', 'full name', 'employee name', 'name'] },
+      { key: 'nationalId', label: 'الرقم القومي (14 رقم)', required: false, type: 'id', header: 'الرقم القومي (14 رقم)', width: 20, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: '29205121234567', aliases: ['الرقم القومي 14 رقم', 'الرقم القومي', 'رقم قومي', 'رقم البطاقة', 'البطاقة', 'رقم الهوية', 'national id', 'nid', 'ssn'] },
+      { key: 'bankAccount', label: 'رقم الحساب البنكي / IBAN', required: false, type: 'id', header: 'رقم الحساب البنكي / IBAN', width: 26, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: 'EG380019000500000000123456789', aliases: ['رقم الحساب البنكي iban', 'رقم الحساب البنكي', 'الحساب البنكي', 'رقم الحساب', 'حساب بنكي', 'الايبان', 'ايبان', 'iban', 'bank account', 'bank', 'account number'] },
+      { key: 'dept', label: 'الإدارة', required: false, type: 'text', header: 'الإدارة', width: 26, note: 'تُضاف تلقائياً للهيكل إذا لم تكن موجودة', example: 'إدارة المسبك', aliases: ['الادارة التابعة', 'الادارة', 'ادارة', 'department', 'dept'] },
+      { key: 'section', label: 'القسم', required: false, type: 'text', header: 'القسم', width: 24, note: 'يُضاف تلقائياً داخل الإدارة إذا لم يكن موجوداً', example: 'قسم الصهر', aliases: ['القسم التابع', 'القسم', 'قسم', 'section', 'team', 'unit'] },
+      { key: 'title', label: 'المسمى الوظيفي', required: false, type: 'text', header: 'المسمى الوظيفي', width: 22, note: 'مثل: فني تشغيل / مهندس / محاسب', example: 'فني صهر أول', aliases: ['المسمى الوظيفي', 'مسمى وظيفي', 'الوظيفة', 'وظيفة', 'المهنة', 'job title', 'title', 'position'] },
+      { key: 'salary', label: 'الراتب الأساسي', required: false, type: 'number', header: 'الراتب الأساسي', width: 16, note: 'أرقام فقط بدون كلمة ج.م (مرجع الحسابات)', example: 6500, aliases: ['الراتب الاساسي الشهري', 'الراتب الاساسي', 'الاساسي', 'الاجر الاساسي', 'المرتب الاساسي', 'المرتب', 'الراتب', 'basic salary', 'basic', 'salary'] },
+      { key: 'allowTransport', label: 'بدل انتقال', required: false, type: 'number', header: 'بدل انتقال', width: 14, note: 'أرقام فقط (اختياري، 0 إن لم يوجد)', example: 500, aliases: ['بدل انتقال مواصلات', 'بدل انتقال', 'بدل مواصلات', 'مواصلات', 'انتقال', 'transport allowance', 'transport'] },
+      { key: 'allowHousing', label: 'بدل سكن', required: false, type: 'number', header: 'بدل سكن', width: 14, note: 'أرقام فقط (اختياري، 0 إن لم يوجد)', example: 400, aliases: ['بدل سكن اقامة', 'بدل سكن', 'بدل اقامة', 'سكن', 'housing allowance', 'housing'] },
+      { key: 'allowNature', label: 'بدل طبيعة عمل', required: false, type: 'number', header: 'بدل طبيعة عمل', width: 16, note: 'أرقام فقط (اختياري، 0 إن لم يوجد)', example: 600, aliases: ['بدل طبيعة عمل مخاطر', 'بدل طبيعة عمل', 'بدل مخاطر', 'طبيعة عمل', 'مخاطر', 'nature allowance', 'nature'] },
+      { key: 'allowOther', label: 'بدلات أخرى', required: false, type: 'number', header: 'بدلات أخرى', width: 14, note: 'بدل وجبة أو أي بدلات ثابتة أخرى', example: 200, aliases: ['بدل وجبة بدلات اخرى', 'بدلات اخرى', 'بدل وجبة', 'بدلات اضافية', 'اخرى', 'other allowance', 'meal allowance'] },
+      { key: 'otType', label: 'نظام الإضافي', required: false, type: 'otType', header: 'نظام الإضافي', width: 18, note: 'اكتب: ساعة × 1.5 أو ثابت 150 أو ثابت 80 أو ثابت 50', example: 'ساعة × 1.5', aliases: ['نظام الاضافي', 'طريقة الاضافي', 'نوع الاضافي', 'الاضافي', 'overtime type', 'ot type'] },
+      { key: 'otFixedVal', label: 'قيمة السهرة الثابتة', required: false, type: 'number', header: 'قيمة السهرة الثابتة', width: 17, note: 'تُستخدم فقط إذا كان نظام الإضافي ثابت (مثل 150)', example: 0, aliases: ['قيمة السهرة الثابتة', 'قيمة السهرة', 'بدل سهرة', 'السهرة', 'قيمة الاضافي الثابت', 'ot fixed value', 'fixed ot'] },
+      { key: 'hireDate', label: 'تاريخ التعيين', required: false, type: 'date', header: 'تاريخ التعيين', width: 16, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2023-03-15', aliases: ['تاريخ التعيين', 'تاريخ الالتحاق', 'تاريخ الاستلام', 'بداية العمل', 'hire date', 'join date'] },
+      { key: 'birthDate', label: 'تاريخ الميلاد', required: false, type: 'date', header: 'تاريخ الميلاد', width: 16, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '1992-05-12', aliases: ['تاريخ الميلاد', 'الميلاد', 'birth date', 'dob', 'date of birth'] },
+      { key: 'insuranceYears', label: 'سنوات الخدمة التأمينية', required: false, type: 'number', header: 'سنوات الخدمة التأمينية', width: 19, note: 'لحساب شريحة 30 يوم (+10 سنوات تأمين)', example: 3, aliases: ['سنوات الخدمة التامينية', 'سنوات التامين', 'سنوات الخدمة', 'مدة الخدمة', 'insurance years'] },
+      { key: 'is5Percent', label: 'نسبة 5%', required: false, type: 'bool', header: 'نسبة 5%', width: 12, note: 'اكتب: نعم أو لا (لشريحة 45 يوم)', example: 'لا', aliases: ['نسبة 5 ذوي الاحتياجات', 'نسبة 5', '5 بالمئة', 'ذوي الاحتياجات', 'معاق', 'is5percent'] },
+      { key: 'socStatus', label: 'موقف التأمين الاجتماعي', required: false, type: 'socStatus', header: 'موقف التأمين الاجتماعي', width: 22, note: 'مؤمن عليه / غير مؤمن / قيد التأمين / معفى / بالمعاش', example: 'مؤمن عليه', aliases: ['موقف التامين الاجتماعي', 'حالة التامين الاجتماعي', 'التامين الاجتماعي', 'موقف التامين', 'حالة التامين', 'social status', 'insurance status'] },
+      { key: 'socNum', label: 'الرقم التأميني', required: false, type: 'id', header: 'الرقم التأميني', width: 18, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: '123456789', aliases: ['الرقم التاميني', 'رقم تاميني', 'رقم التامين', 'social number', 'insurance number'] },
+      { key: 'insStartDate', label: 'تاريخ بداية الاشتراك التأميني', required: false, type: 'date', header: 'تاريخ بداية الاشتراك التأميني', width: 24, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2023-04-01', aliases: ['تاريخ بداية الاشتراك التاميني', 'تاريخ بداية الاشتراك', 'تاريخ الاشتراك التاميني', 'تاريخ التامين', 'بداية التامين', 'insurance start date'] },
+      { key: 'insuranceWage', label: 'الأجر التأميني', required: false, type: 'number', header: 'الأجر التأميني', width: 16, note: 'لحساب الربط الشهري للتأمينات (ج.م)', example: 4200, aliases: ['الاجر التاميني', 'اجر تاميني', 'الراتب التاميني', 'اشتراك تاميني', 'insurance wage'] },
+      { key: 'healthStatus', label: 'موقف كتيب التأمين الصحي', required: false, type: 'healthStatus', header: 'موقف كتيب التأمين الصحي', width: 23, note: 'تم التسليم للعامل / تم الاستخراج بالمكتب / قيد الاستخراج', example: 'تم التسليم للعامل', aliases: ['موقف كتيب التامين الصحي', 'حالة التامين الصحي', 'كتيب التامين الصحي', 'التامين الصحي', 'health status', 'health insurance'] },
+      { key: 'annualBalance', label: 'رصيد الاعتيادي', required: false, type: 'numberOptional', header: 'رصيد الاعتيادي', width: 15, note: 'اختياري — يُحسب تلقائياً حسب الشريحة إذا تُرك فارغاً', example: 14, aliases: ['رصيد الاعتيادي المتاح', 'رصيد الاعتيادي', 'الرصيد الاعتيادي', 'الاعتيادي', 'رصيد السنوية', 'annual balance'] },
+      { key: 'casualBalance', label: 'رصيد العارضة', required: false, type: 'numberOptional', header: 'رصيد العارضة', width: 14, note: 'اختياري — يُحسب تلقائياً (7 أيام) إذا تُرك فارغاً', example: 7, aliases: ['رصيد العارضة المتاح', 'رصيد العارضة', 'الرصيد العارضة', 'العارضة', 'casual balance'] }
+    ];
+
+    const _importState = {
+      fileName: '',
+      fileType: '', // 'xlsx' | 'csv'
+      rawBytes: null,
+      workbook: null,
+      sheetNames: [],
+      activeSheetName: '',
+      encoding: 'auto',
+      detectedEncoding: '',
+      aoa: [],
+      headerRowIndex: 0,
+      headers: [],
+      columnMap: {}, // fieldKey -> colIndex (-1 if unmapped)
+      parsedRows: [],
+      warnings: []
+    };
+
+    function normalizeExcelHeader(str) {
+      return String(str ?? '')
+        .replace(/^\uFEFF/, '')
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .replace(/[()\[\]{}\-_\/\\:.,;•|*"'`%٪]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
     }
 
-    function importEmployeesCSV(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
+    function toEnglishDigits(str) {
+      const ar = '٠١٢٣٤٥٦٧٨٩';
+      const fa = '۰۱۲۳۴۵۶۷۸۹';
+      return String(str ?? '')
+        .replace(/[٠-٩]/g, d => ar.indexOf(d))
+        .replace(/[۰-۹]/g, d => fa.indexOf(d));
+    }
+
+    function parseExcelNumber(val, fallback = 0) {
+      if (val === null || val === undefined || val === '') return fallback;
+      if (typeof val === 'number') return isFinite(val) ? Math.round(val * 100) / 100 : fallback;
+      const cleaned = toEnglishDigits(val)
+        .replace(/ج\.?م\.?|EGP|L\.?E\.?|جنيه|جم|٪|%|يوم|ايام|أيام|سنة|سنه|سنوات/gi, '')
+        .replace(/[,\u060C\u066C\s]+/g, '')
+        .replace(/٫/g, '.')
+        .trim();
+      if (!cleaned) return fallback;
+      const num = Number(cleaned);
+      return isFinite(num) ? Math.round(num * 100) / 100 : fallback;
+    }
+
+    function extractExcelIdText(val) {
+      if (val === null || val === undefined || val === '') return { text: '', wasScientific: false };
+      if (typeof val === 'number') {
+        if (!isFinite(val)) return { text: '', wasScientific: false };
+        if (Math.abs(val - Math.round(val)) < 1e-6) {
+          return { text: BigInt(Math.round(val)).toString(), wasScientific: false };
+        }
+        return { text: String(val), wasScientific: false };
+      }
+      let s = toEnglishDigits(String(val)).trim().replace(/\u00A0/g, '').replace(/\s+/g, ' ');
+      if (/^\d+(\.\d+)?[eE]\+\d+$/.test(s)) {
+        const num = Number(s);
+        if (isFinite(num)) {
+          return { text: BigInt(Math.round(num)).toString(), wasScientific: true };
+        }
+      }
+      // Clean trailing ".0" when Excel exports IDs as float strings
+      if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, '');
+      return { text: s, wasScientific: false };
+    }
+
+    function parseExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      const pad = n => String(n).padStart(2, '0');
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const safe = new Date(val.getTime() + 43200000);
+        return `${safe.getFullYear()}-${pad(safe.getMonth() + 1)}-${pad(safe.getDate())}`;
+      }
+      if (typeof val === 'number' && val > 10000 && val < 90000) {
+        const utcMs = Math.round((val - 25569) * 86400 * 1000);
+        const d = new Date(utcMs);
+        if (!isNaN(d.getTime())) {
+          return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+        }
+      }
+      const s = toEnglishDigits(String(val)).trim().replace(/[\/\.\\]/g, '-');
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+      m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+      if (m) {
+        let day = Number(m[1]), month = Number(m[2]), year = Number(m[3]);
+        if (month > 12 && day <= 12) { const tmp = day; day = month; month = tmp; }
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${year}-${pad(month)}-${pad(day)}`;
+        }
+      }
+      m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{2})$/);
+      if (m) {
+        let day = Number(m[1]), month = Number(m[2]), yy = Number(m[3]);
+        const year = yy >= 40 ? 1900 + yy : 2000 + yy;
+        if (month > 12 && day <= 12) { const tmp = day; day = month; month = tmp; }
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${year}-${pad(month)}-${pad(day)}`;
+        }
+      }
+      return '';
+    }
+
+    function parseExcelSocStatus(val) {
+      const s = normalizeExcelHeader(val);
+      if (!s) return 'مؤمن عليه';
+      if (s.includes('معفي') || s.includes('معاش')) return 'معفى / بالمعاش';
+      if (s.includes('غير') || s.includes('قيد') || s.includes('تحت') || s.includes('بدون') || s === 'لا' || s === 'no' || s.includes('لم يتم')) return 'غير مؤمن / قيد التأمين';
+      return 'مؤمن عليه';
+    }
+
+    function parseExcelHealthStatus(val) {
+      const s = normalizeExcelHeader(val);
+      if (!s) return 'تم التسليم للعامل';
+      if (s.includes('قيد') || s.includes('جاري') || s.includes('بدون') || s === 'لا' || s.includes('لم يتم')) return 'قيد الاستخراج';
+      if (s.includes('مكتب') || s.includes('جاهز') || s.includes('استخراج')) return 'تم الاستخراج بالمكتب';
+      return 'تم التسليم للعامل';
+    }
+
+    function parseExcelOtPolicy(val, fixedValRaw) {
+      const s = normalizeExcelHeader(toEnglishDigits(val));
+      const fNum = parseExcelNumber(fixedValRaw, 0);
+      if (!s && fNum > 0) {
+        if (fNum === 150) return { otType: 'fixed_150', otFixedVal: 150 };
+        if (fNum === 80) return { otType: 'fixed_80', otFixedVal: 80 };
+        if (fNum === 50) return { otType: 'fixed_50', otFixedVal: 50 };
+        return { otType: 'fixed_custom', otFixedVal: fNum };
+      }
+      if (s.includes('ثابت') || s.includes('سهره') || s.includes('fixed') || ['150', '80', '50'].includes(s)) {
+        const extracted = s.match(/(\d+)/);
+        const amt = fNum > 0 ? fNum : (extracted ? Number(extracted[1]) : 150);
+        if (amt === 150) return { otType: 'fixed_150', otFixedVal: 150 };
+        if (amt === 80) return { otType: 'fixed_80', otFixedVal: 80 };
+        if (amt === 50) return { otType: 'fixed_50', otFixedVal: 50 };
+        return { otType: 'fixed_custom', otFixedVal: amt };
+      }
+      return { otType: 'hourly', otFixedVal: 0 };
+    }
+
+    function parseExcelBool(val) {
+      const s = normalizeExcelHeader(toEnglishDigits(val));
+      return ['نعم', 'yes', 'y', 'true', '1', 'مشمول', '5', 'ذوي', 'معاق', 'صح', 'x', '✓'].some(tok => s === tok || (tok.length > 1 && s.includes(tok)));
+    }
+
+    function decodeCsvBytes(bytes, forcedEncoding = 'auto') {
+      if (forcedEncoding && forcedEncoding !== 'auto') {
+        try {
+          const text = new TextDecoder(forcedEncoding, { fatal: false }).decode(bytes);
+          return { text: text.replace(/^\uFEFF/, ''), encoding: forcedEncoding };
+        } catch (e) {
+          return { text: new TextDecoder('utf-8', { fatal: false }).decode(bytes).replace(/^\uFEFF/, ''), encoding: 'utf-8' };
+        }
+      }
+      if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+        return { text: new TextDecoder('utf-8').decode(bytes.subarray(3)), encoding: 'UTF-8 (BOM)' };
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return { text: new TextDecoder('utf-16le').decode(bytes.subarray(2)), encoding: 'UTF-16 LE' };
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return { text: new TextDecoder('utf-16be').decode(bytes.subarray(2)), encoding: 'UTF-16 BE' };
+      }
+      try {
+        const utf8Text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        return { text: utf8Text.replace(/^\uFEFF/, ''), encoding: 'UTF-8' };
+      } catch (e) {
+        try {
+          const w1256Text = new TextDecoder('windows-1256').decode(bytes);
+          return { text: w1256Text.replace(/^\uFEFF/, ''), encoding: 'Windows-1256 (عربي Excel)' };
+        } catch (e2) {
+          return { text: new TextDecoder('utf-8', { fatal: false }).decode(bytes).replace(/^\uFEFF/, ''), encoding: 'UTF-8' };
+        }
+      }
+    }
+
+    function detectCsvDelimiter(text) {
+      const sampleLines = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 8);
+      const candidates = [',', ';', '\t'];
+      let bestDelim = ',';
+      let bestScore = -1;
+      candidates.forEach(d => {
+        let total = 0;
+        sampleLines.forEach(line => {
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') inQuotes = !inQuotes;
+            else if (!inQuotes && ch === d) total++;
+          }
+        });
+        if (total > bestScore) { bestScore = total; bestDelim = d; }
+      });
+      return bestDelim;
+    }
+
+    function parseCsvToAoa(text, delimiter = ',') {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => String(cell ?? '').trim() !== ''));
+    }
+
+    function scoreHeaderMatch(rawHeader, field) {
+      const h = normalizeExcelHeader(rawHeader);
+      if (!h) return 0;
+      const aliasesNorm = field.aliases.map(a => normalizeExcelHeader(a));
+      // Exact match gets highest score
+      if (aliasesNorm.includes(h) || h === normalizeExcelHeader(field.header)) return 100 + h.length;
+      // Check contains match (prefer longer, more specific alias)
+      let best = 0;
+      aliasesNorm.forEach(a => {
+        if (!a || a.length < 2) return;
+        if (h.includes(a)) {
+          // Guard against false positives (e.g., "التامين الصحي" matching "الاجر التاميني")
+          if (field.key === 'socStatus' && (h.includes('صحي') || h.includes('اجر') || h.includes('رقم') || h.includes('تاريخ') || h.includes('سنوات'))) return;
+          if (field.key === 'socNum' && (h.includes('اجر') || h.includes('تاريخ') || h.includes('صحي') || h.includes('سنوات'))) return;
+          if (field.key === 'salary' && (h.includes('تاميني') || h.includes('شامل') || h.includes('صافي'))) return;
+          if (field.key === 'code' && (h.includes('قومي') || h.includes('حساب') || h.includes('بنكي') || h.includes('تاميني'))) return;
+          best = Math.max(best, 50 + a.length);
+        }
+      });
+      return best;
+    }
+
+    function autoMapHeaders(headersRow) {
+      const map = {};
+      const usedCols = new Set();
+      // Score every (field, col) pair
+      const candidates = [];
+      EMP_IMPORT_FIELDS.forEach(field => {
+        map[field.key] = -1;
+        headersRow.forEach((h, colIdx) => {
+          const score = scoreHeaderMatch(h, field);
+          if (score > 0) candidates.push({ fieldKey: field.key, colIdx, score });
+        });
+      });
+      // Assign greedily by highest score first
+      candidates.sort((a, b) => b.score - a.score);
+      candidates.forEach(c => {
+        if (map[c.fieldKey] === -1 && !usedCols.has(c.colIdx)) {
+          map[c.fieldKey] = c.colIdx;
+          usedCols.add(c.colIdx);
+        }
+      });
+      return map;
+    }
+
+    function detectBestHeaderRowIndex(aoa) {
+      const scanLimit = Math.min(6, aoa.length);
+      let bestIdx = 0;
+      let bestCount = -1;
+      for (let r = 0; r < scanLimit; r++) {
+        const row = aoa[r] || [];
+        const mapped = autoMapHeaders(row);
+        const count = Object.values(mapped).filter(v => v > -1).length;
+        // Prefer row with higher matched headers (ties favor earlier row)
+        if (count > bestCount) {
+          bestCount = count;
+          bestIdx = r;
+        }
+      }
+      return bestIdx;
+    }
+
+    function downloadEmployeesExcelTemplate() {
+      const headers = EMP_IMPORT_FIELDS.map(f => f.header);
+      const sample1 = EMP_IMPORT_FIELDS.map(f => f.example);
+      const sample2Obj = {
+        code: '102', name: 'محمود حسن إبراهيم محمد', nationalId: '28911251234568', bankAccount: 'EG120019000500000000987654321',
+        dept: 'إدارة التشغيلات', section: 'قسم الخراطة', title: 'فني خراطة',
+        salary: 7200, allowTransport: 600, allowHousing: 0, allowNature: 500, allowOther: 0,
+        otType: 'ثابت 150', otFixedVal: 150, hireDate: '2021-07-01', birthDate: '1989-11-25',
+        insuranceYears: 6, is5Percent: 'لا', socStatus: 'مؤمن عليه', socNum: '987654321',
+        insStartDate: '2021-08-01', insuranceWage: 4800, healthStatus: 'تم الاستخراج بالمكتب',
+        annualBalance: 14, casualBalance: 7
+      };
+      const sample2 = EMP_IMPORT_FIELDS.map(f => sample2Obj[f.key] ?? '');
+
+      if (typeof XLSX === 'undefined') {
+        downloadCSVFile('sequoia_employees_template.csv', [headers, sample1, sample2]);
+        showToast('تم تحميل قالب CSV (UTF-8) — اتصل بالإنترنت لتحميل قالب .xlsx المنسق', '⚠️');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+
+      // Sheet 1: Employee Data
+      const ws = XLSX.utils.aoa_to_sheet([headers, sample1, sample2]);
+      ws['!views'] = [{ rightToLeft: true }];
+      ws['!cols'] = EMP_IMPORT_FIELDS.map(f => ({ wch: f.width }));
+
+      // Force Text format (@) on ID & Date columns to prevent scientific notation / leading zero loss
+      const textColIndices = EMP_IMPORT_FIELDS
+        .map((f, idx) => (['id', 'date'].includes(f.type) ? idx : -1))
+        .filter(idx => idx > -1);
+      [1, 2].forEach(rIdx => {
+        textColIndices.forEach(cIdx => {
+          const ref = XLSX.utils.encode_cell({ r: rIdx, c: cIdx });
+          if (ws[ref]) {
+            ws[ref].t = 's';
+            ws[ref].v = String(ws[ref].v ?? '');
+            ws[ref].z = '@';
+          }
+        });
+      });
+
+      XLSX.utils.book_append_sheet(wb, ws, 'بيانات العاملين');
+
+      // Sheet 2: Instructions
+      const guideRows = [
+        ['دليل تعبئة شيت بيانات العاملين - نظام SEQUOIA HR'],
+        ['أهم 5 قواعد لتفادي أي خطأ في اللغة العربية أو ترتيب الأعمدة:'],
+        ['1) احفظ الملف بصيغة Excel Workbook (.xlsx) مباشرة وارفعْه للنظام كما هو (لا داعي لتحويله إلى CSV).'],
+        ['2) إذا اضطررت لاستخدام ملف CSV من برنامج Excel اختر: File -> Save As -> CSV UTF-8 (Comma delimited).'],
+        ['3) قبل كتابة الأرقام الطويلة (الرقم القومي 14 رقم، رقم الحساب البنكي، الرقم التأميني، الكود) حدّد العمود وغيّر تنسيقه إلى Text (نص) حتى لا يظهر بشكل 2.95E+13 أو يختفي الصفر من اليسار.'],
+        ['4) لا تدمج أي خلايا في صف العناوين، وضع كل موظف في صف مستقل، واحذف صفّي المثال (101 و 102) بعد نقل بياناتك.'],
+        ['5) التواريخ يُفضّل كتابتها بصيغة YYYY-MM-DD (مثال: 2024-05-15). الأعمدة الاختيارية يمكن تركها فارغة.'],
+        [],
+        ['اسم العمود', 'حالة الحقل', 'مثال صحيح', 'ملاحظات التعبئة']
+      ];
+      EMP_IMPORT_FIELDS.forEach(f => {
+        guideRows.push([f.header, f.required ? 'مطلوب' : 'اختياري', String(f.example), f.note]);
+      });
+      const wsGuide = XLSX.utils.aoa_to_sheet(guideRows);
+      wsGuide['!views'] = [{ rightToLeft: true }];
+      wsGuide['!cols'] = [{ wch: 30 }, { wch: 14 }, { wch: 32 }, { wch: 52 }];
+      XLSX.utils.book_append_sheet(wb, wsGuide, 'تعليمات التعبئة');
+
+      XLSX.writeFile(wb, 'sequoia_employees_template.xlsx');
+      showToast('تم تحميل قالب Excel الجاهز (.xlsx) شاملاً ورقة تعليمات التعبئة');
+    }
+
+    function exportEmployeesExcel() {
+      const headers = EMP_IMPORT_FIELDS.map(f => f.header);
+      const rows = getScopedEmployees().map(e => {
+        const ent = computeLeaveEntitlement(e);
+        const otLabel = e.otType && e.otType !== 'hourly'
+          ? (e.otType === 'fixed_150' ? 'ثابت 150' : (e.otType === 'fixed_80' ? 'ثابت 80' : (e.otType === 'fixed_50' ? 'ثابت 50' : `ثابت ${Number(e.otFixedVal || 150)}`)))
+          : 'ساعة × 1.5';
+        return [
+          String(e.code ?? ''),
+          e.name || '',
+          String(e.nationalId ?? ''),
+          String(e.bankAccount ?? ''),
+          e.dept || '',
+          e.section || '',
+          e.title || '',
+          Number(e.salary || 0),
+          Number(e.allowTransport || 0),
+          Number(e.allowHousing || 0),
+          Number(e.allowNature || 0),
+          Number(e.allowOther || 0),
+          otLabel,
+          Number(e.otFixedVal || 0),
+          e.hireDate || '',
+          e.birthDate || '',
+          Number(e.insuranceYears || 0),
+          e.is5Percent ? 'نعم' : 'لا',
+          e.socStatus || 'مؤمن عليه',
+          String(e.socNum ?? ''),
+          e.insStartDate || '',
+          Number(e.insuranceWage || 0),
+          e.healthStatus || 'تم التسليم للعامل',
+          e.annualBalance !== undefined ? Number(e.annualBalance) : ent.regular,
+          e.casualBalance !== undefined ? Number(e.casualBalance) : ent.casual
+        ];
+      });
+
+      if (typeof XLSX === 'undefined') {
+        downloadCSVFile('sequoia_employees.csv', [headers, ...rows]);
+        showToast('تم تصدير سجل الموظفين بصيغة CSV (UTF-8)');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!views'] = [{ rightToLeft: true }];
+      ws['!cols'] = EMP_IMPORT_FIELDS.map(f => ({ wch: f.width }));
+
+      const textColIndices = EMP_IMPORT_FIELDS
+        .map((f, idx) => (['id', 'date'].includes(f.type) ? idx : -1))
+        .filter(idx => idx > -1);
+      for (let rIdx = 1; rIdx <= rows.length; rIdx++) {
+        textColIndices.forEach(cIdx => {
+          const ref = XLSX.utils.encode_cell({ r: rIdx, c: cIdx });
+          if (ws[ref]) {
+            ws[ref].t = 's';
+            ws[ref].v = String(ws[ref].v ?? '');
+            ws[ref].z = '@';
+          }
+        });
+      }
+
+      XLSX.utils.book_append_sheet(wb, ws, 'بيانات العاملين');
+      XLSX.writeFile(wb, `sequoia_employees_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('تم تصدير جميع بيانات العاملين بصيغة Excel (.xlsx) بنجاح');
+    }
+
+    // Backwards-compatible alias
+    function exportEmployeesCSV() {
+      exportEmployeesExcel();
+    }
+
+    function openImportExcelModal() {
+      if (!canCurrentUserEditEmployees()) {
+        showToast('ليس لديك صلاحية استيراد بيانات الموظفين', '🔒');
+        return;
+      }
+      resetImportModalState();
+      document.getElementById('import-excel-modal').classList.remove('hidden');
+    }
+
+    function closeImportExcelModal() {
+      document.getElementById('import-excel-modal')?.classList.add('hidden');
+    }
+
+    function resetImportModalState() {
+      _importState.fileName = '';
+      _importState.fileType = '';
+      _importState.rawBytes = null;
+      _importState.workbook = null;
+      _importState.sheetNames = [];
+      _importState.activeSheetName = '';
+      _importState.encoding = 'auto';
+      _importState.detectedEncoding = '';
+      _importState.aoa = [];
+      _importState.headerRowIndex = 0;
+      _importState.headers = [];
+      _importState.columnMap = {};
+      _importState.parsedRows = [];
+      _importState.warnings = [];
+
+      const inp = document.getElementById('import-file-input');
+      if (inp) inp.value = '';
+      document.getElementById('import-file-meta')?.classList.add('hidden');
+      document.getElementById('import-preview-section')?.classList.add('hidden');
+      const btn = document.getElementById('btn-confirm-import');
+      if (btn) { btn.disabled = true; btn.innerText = 'تأكيد الاستيراد وحفظ الموظفين'; }
+      const st = document.getElementById('import-footer-status');
+      if (st) st.innerText = 'اختر ملف Excel أو CSV لبدء المعاينة.';
+    }
+
+    function handleImportDrop(ev) {
+      ev.preventDefault();
+      const dz = document.getElementById('import-dropzone');
+      dz?.classList.remove('border-[#00bf00]', 'bg-emerald-50');
+      const file = ev.dataTransfer?.files?.[0];
+      if (file) processImportFile(file);
+    }
+
+    function handleImportFileSelected(ev) {
+      const file = ev.target?.files?.[0];
+      if (file) processImportFile(file);
+      ev.target.value = '';
+    }
+
+    function processImportFile(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!['xlsx', 'xls', 'csv', 'txt'].includes(ext)) {
+        showToast('صيغة الملف غير مدعومة — استخدم ملف .xlsx أو .xls أو .csv', '⚠️');
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = function(e) {
-        const text = e.target.result.replace(/^\uFEFF/, '');
-        const lines = text.split(/\r?\n/).filter(l => l.trim());
-        if (lines.length < 2) { showToast('ملف CSV فارغ أو غير صالح', '⚠️'); return; }
-        const sep = lines[0].includes(';') ? ';' : ',';
-        let importedCount = 0;
-        let nextId = employees.length ? Math.max(...employees.map(x => Number(x.id) || 0)) + 1 : 1;
+        const buffer = e.target.result;
+        const bytes = new Uint8Array(buffer);
+        _importState.fileName = file.name;
+        _importState.rawBytes = bytes;
+        _importState.encoding = 'auto';
 
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
-          if (cols.length < 2 || !cols[1]) continue;
-          const code = cols[0] || String(100 + nextId);
-          const name = cols[1];
-          const dept = cols[2] || Object.keys(ORG_STRUCTURE)[0] || 'الإدارة العليا';
-          const section = cols[3] || dept;
-          const title = cols[4] || 'فني / موظف';
-          const socStatus = cols[5] || 'مؤمن عليه';
-          const salary = Number(cols[6]) || 6000;
-          const allowTransport = Number(cols[7]) || 0;
-          const allowHousing = Number(cols[8]) || 0;
-          const allowNature = Number(cols[9]) || 0;
-          const allowOther = Number(cols[10]) || 0;
+        const metaEl = document.getElementById('import-file-meta');
+        const sizeKb = (file.size / 1024).toFixed(1);
 
-          if (!ORG_STRUCTURE[dept]) ORG_STRUCTURE[dept] = [];
-          if (!ORG_STRUCTURE[dept].includes(section)) ORG_STRUCTURE[dept].push(section);
+        if (ext === 'xlsx' || ext === 'xls') {
+          if (typeof XLSX === 'undefined') {
+            showToast('تعذر تحميل مكتبة قراءة Excel (.xlsx). تحقق من الاتصال بالإنترنت أو ارفع ملف CSV (UTF-8).', '⚠️');
+            return;
+          }
+          try {
+            const wb = XLSX.read(bytes, { type: 'array', cellDates: true, cellNF: true });
+            if (!wb.SheetNames || !wb.SheetNames.length) {
+              showToast('ملف Excel لا يحتوي على أي ورقة عمل صالحة', '⚠️');
+              return;
+            }
+            _importState.fileType = 'xlsx';
+            _importState.workbook = wb;
+            _importState.sheetNames = wb.SheetNames;
+            _importState.detectedEncoding = 'Excel الأصلي (Unicode)';
 
-          const ent = computeLeaveEntitlement({});
-          employees.push({
-            id: nextId++, code, name, dept, section, title, socStatus,
-            salary, allowTransport, allowHousing, allowNature, allowOther,
-            hireDate: '2025-01-01', birthDate: '1994-01-01', insuranceYears: 1, is5Percent: false,
-            annualBalance: ent.regular, casualBalance: ent.casual
-          });
-          importedCount++;
+            // Pick best sheet (skip guide sheet if another exists)
+            let defaultSheet = wb.SheetNames[0];
+            if (wb.SheetNames.length > 1) {
+              const nonGuide = wb.SheetNames.find(n => !normalizeExcelHeader(n).includes('تعليمات') && !normalizeExcelHeader(n).includes('instruction'));
+              if (nonGuide) defaultSheet = nonGuide;
+            }
+            _importState.activeSheetName = defaultSheet;
+
+            const sheetWrap = document.getElementById('import-sheet-wrap');
+            const sheetSel = document.getElementById('import-sheet-select');
+            if (sheetSel && sheetWrap) {
+              sheetSel.innerHTML = wb.SheetNames.map(n => `<option value="${escapePayslipText(n)}">${escapePayslipText(n)}</option>`).join('');
+              sheetSel.value = defaultSheet;
+              sheetWrap.classList.toggle('hidden', wb.SheetNames.length <= 1);
+            }
+            document.getElementById('import-encoding-wrap')?.classList.add('hidden');
+            loadActiveExcelSheet();
+          } catch (err) {
+            console.error('Excel read error:', err);
+            showToast('تعذر قراءة ملف Excel — تأكد أن الملف غير تالف وغير محمي بكلمة مرور', '⚠️');
+            return;
+          }
+        } else {
+          _importState.fileType = 'csv';
+          _importState.workbook = null;
+          _importState.sheetNames = [];
+          document.getElementById('import-sheet-wrap')?.classList.add('hidden');
+          const encWrap = document.getElementById('import-encoding-wrap');
+          const encSel = document.getElementById('import-encoding-select');
+          if (encWrap) encWrap.classList.remove('hidden');
+          if (encSel) encSel.value = 'auto';
+          loadCsvFromRawBytes();
         }
-        persistAll();
-        refreshAllViews();
-        showToast(`تم استيراد ${importedCount} موظف من شيت Excel بنجاح`, '📤');
+
+        if (metaEl) {
+          metaEl.classList.remove('hidden');
+          metaEl.innerText = `تم تحميل: ${file.name} (${sizeKb} كيلوبايت) • الترميز/النوع: ${_importState.detectedEncoding}`;
+        }
+        document.getElementById('import-preview-section')?.classList.remove('hidden');
       };
-      reader.readAsText(file, 'UTF-8');
-      ev.target.value = '';
+      reader.readAsArrayBuffer(file);
+    }
+
+    function loadActiveExcelSheet() {
+      if (!_importState.workbook) return;
+      const ws = _importState.workbook.Sheets[_importState.activeSheetName];
+      if (!ws) return;
+      const rawAoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+      const cleanAoa = rawAoa.filter(row => Array.isArray(row) && row.some(cell => String(cell ?? '').trim() !== ''));
+      applyLoadedAoa(cleanAoa);
+    }
+
+    function loadCsvFromRawBytes() {
+      if (!_importState.rawBytes) return;
+      const decoded = decodeCsvBytes(_importState.rawBytes, _importState.encoding);
+      _importState.detectedEncoding = decoded.encoding;
+      const delim = detectCsvDelimiter(decoded.text);
+      const aoa = parseCsvToAoa(decoded.text, delim);
+      const metaEl = document.getElementById('import-file-meta');
+      if (metaEl) {
+        const sizeKb = (_importState.rawBytes.length / 1024).toFixed(1);
+        const delimLabel = delim === '\t' ? 'Tab' : (delim === ';' ? 'فاصلة منقوطة (;)' : 'فاصلة (,)');
+        metaEl.innerText = `تم تحميل: ${_importState.fileName} (${sizeKb} كيلوبايت) • الترميز: ${decoded.encoding} • الفاصل: ${delimLabel}`;
+      }
+      applyLoadedAoa(aoa);
+    }
+
+    function applyLoadedAoa(aoa) {
+      _importState.aoa = aoa;
+      if (!aoa.length) {
+        showToast('الملف أو الورقة المختارة فارغة ولا تحتوي على صفوف بيانات', '⚠️');
+        return;
+      }
+      const headerIdx = detectBestHeaderRowIndex(aoa);
+      _importState.headerRowIndex = headerIdx;
+
+      const hrSel = document.getElementById('import-header-row-select');
+      if (hrSel) {
+        const maxRows = Math.min(6, aoa.length);
+        let opts = '';
+        for (let i = 0; i < maxRows; i++) {
+          const preview = (aoa[i] || []).slice(0, 3).map(v => String(v ?? '').trim()).filter(Boolean).join(' | ');
+          opts += `<option value="${i}">الصف ${i + 1}${preview ? ' (' + escapePayslipText(preview.slice(0, 35)) + ')' : ''}</option>`;
+        }
+        hrSel.innerHTML = opts;
+        hrSel.value = String(headerIdx);
+      }
+
+      refreshHeadersAndAutoMap();
+    }
+
+    function onImportSheetChange() {
+      _importState.activeSheetName = document.getElementById('import-sheet-select').value;
+      loadActiveExcelSheet();
+    }
+
+    function onImportEncodingChange() {
+      _importState.encoding = document.getElementById('import-encoding-select').value;
+      loadCsvFromRawBytes();
+    }
+
+    function onImportHeaderRowChange() {
+      _importState.headerRowIndex = Number(document.getElementById('import-header-row-select').value) || 0;
+      refreshHeadersAndAutoMap();
+    }
+
+    function refreshHeadersAndAutoMap() {
+      const row = _importState.aoa[_importState.headerRowIndex] || [];
+      const maxCols = Math.max(row.length, ..._importState.aoa.slice(_importState.headerRowIndex, _importState.headerRowIndex + 10).map(r => (r || []).length));
+      _importState.headers = [];
+      for (let c = 0; c < maxCols; c++) {
+        const raw = String(row[c] ?? '').trim();
+        _importState.headers.push(raw || `عمود ${c + 1}`);
+      }
+      _importState.columnMap = autoMapHeaders(_importState.headers);
+      renderImportColumnMapper();
+      rebuildImportPreview();
+    }
+
+    function renderImportColumnMapper() {
+      const grid = document.getElementById('import-column-mapper-grid');
+      if (!grid) return;
+
+      const mappedCount = Object.values(_importState.columnMap).filter(v => v > -1).length;
+      const badge = document.getElementById('import-mapped-count-badge');
+      if (badge) badge.innerText = `${mappedCount} من ${EMP_IMPORT_FIELDS.length} حقل مطابق`;
+
+      // Automatically open mapper if required field 'name' or 'code' is unmapped
+      const detailsEl = document.getElementById('import-mapper-details');
+      if (detailsEl && (_importState.columnMap.name === -1 || _importState.columnMap.code === -1)) {
+        detailsEl.open = true;
+      }
+
+      grid.innerHTML = EMP_IMPORT_FIELDS.map(f => {
+        const mappedCol = _importState.columnMap[f.key];
+        const isMapped = mappedCol > -1;
+        const borderCls = isMapped
+          ? 'border-emerald-300 bg-emerald-50/50'
+          : (f.required ? 'border-rose-400 bg-rose-50' : 'border-slate-200 bg-white');
+        const options = `<option value="-1">-- غير مربوط / تجاهل --</option>` +
+          _importState.headers.map((h, idx) => `<option value="${idx}" ${idx === mappedCol ? 'selected' : ''}>[${idx + 1}] ${escapePayslipText(h)}</option>`).join('');
+        return `
+          <div class="border rounded-xl p-2 ${borderCls}">
+            <label class="block text-[11px] font-extrabold ${f.required && !isMapped ? 'text-rose-700' : 'text-slate-800'} mb-1">
+              ${escapePayslipText(f.label)} ${f.required ? '<span class="text-rose-600">*</span>' : ''}
+            </label>
+            <select onchange="onManualColumnMapChange('${f.key}', this.value)" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1 text-[11px] font-bold">
+              ${options}
+            </select>
+          </div>`;
+      }).join('');
+    }
+
+    function onManualColumnMapChange(fieldKey, colVal) {
+      const idx = Number(colVal);
+      _importState.columnMap[fieldKey] = isNaN(idx) ? -1 : idx;
+      const mappedCount = Object.values(_importState.columnMap).filter(v => v > -1).length;
+      const badge = document.getElementById('import-mapped-count-badge');
+      if (badge) badge.innerText = `${mappedCount} من ${EMP_IMPORT_FIELDS.length} حقل مطابق`;
+      renderImportColumnMapper();
+      rebuildImportPreview();
+    }
+
+    function rebuildImportPreview() {
+      const mode = document.getElementById('import-duplicate-mode')?.value || 'upsert';
+      document.getElementById('import-replace-warning')?.classList.toggle('hidden', mode !== 'replace');
+
+      const map = _importState.columnMap;
+      const dataRows = _importState.aoa.slice(_importState.headerRowIndex + 1);
+      const warnings = [];
+      let sciCount = 0;
+      let badNidCount = 0;
+      let missingNameCount = 0;
+      let newCount = 0;
+      let updateCount = 0;
+      let skipCount = 0;
+
+      if (map.name === -1) warnings.push('لم يتم ربط عمود «اسم الموظف بالكامل» — افتح مطابقة الأعمدة بالأعلى واختر العمود الصحيح.');
+      if (map.code === -1) warnings.push('لم يتم ربط عمود «الرقم الوظيفي (الكود)» — سيقوم النظام بتوليد كود تلقائي لكل موظف جديد إذا لم تربطه.');
+
+      const existingByCode = new Map();
+      const existingByNid = new Map();
+      employees.forEach(e => {
+        if (e.code) existingByCode.set(normalizeExcelHeader(toEnglishDigits(e.code)), e);
+        if (e.nationalId && String(e.nationalId).length === 14) existingByNid.set(String(e.nationalId).trim(), e);
+      });
+
+      const defaultDept = Object.keys(ORG_STRUCTURE)[0] || 'الإدارة العليا';
+      const parsed = [];
+
+      dataRows.forEach((row, idx) => {
+        const getVal = key => (map[key] > -1 && row && row[map[key]] !== undefined) ? row[map[key]] : '';
+        const nameRaw = String(getVal('name') ?? '').trim();
+        if (!nameRaw) {
+          if (row && row.some(c => String(c ?? '').trim() !== '')) {
+            missingNameCount++;
+            skipCount++;
+          }
+          return;
+        }
+
+        const codeRes = extractExcelIdText(getVal('code'));
+        const nidRes = extractExcelIdText(getVal('nationalId'));
+        const bankRes = extractExcelIdText(getVal('bankAccount'));
+        const socNumRes = extractExcelIdText(getVal('socNum'));
+        if (nidRes.wasScientific || bankRes.wasScientific || socNumRes.wasScientific) sciCount++;
+
+        const nidClean = nidRes.text.replace(/\s+/g, '');
+        if (nidClean && !/^\d{14}$/.test(nidClean)) badNidCount++;
+
+        const codeClean = codeRes.text.trim();
+        const deptRaw = String(getVal('dept') ?? '').trim();
+        const secRaw = String(getVal('section') ?? '').trim();
+        const titleRaw = String(getVal('title') ?? '').trim();
+        const otRes = parseExcelOtPolicy(getVal('otType'), getVal('otFixedVal'));
+
+        const hireDate = parseExcelDate(getVal('hireDate'));
+        const birthDate = parseExcelDate(getVal('birthDate'));
+        const insStartDate = parseExcelDate(getVal('insStartDate'));
+
+        const salaryRaw = getVal('salary');
+        const hasSalary = salaryRaw !== '' && salaryRaw !== null && salaryRaw !== undefined;
+        const allowTransport = parseExcelNumber(getVal('allowTransport'), 0);
+        const allowHousing = parseExcelNumber(getVal('allowHousing'), 0);
+        const allowNature = parseExcelNumber(getVal('allowNature'), 0);
+        const allowOther = parseExcelNumber(getVal('allowOther'), 0);
+        const insuranceYears = parseExcelNumber(getVal('insuranceYears'), 1);
+        const is5Percent = map.is5Percent > -1 ? parseExcelBool(getVal('is5Percent')) : false;
+        const socStatus = map.socStatus > -1 ? parseExcelSocStatus(getVal('socStatus')) : 'مؤمن عليه';
+        const insuranceWage = parseExcelNumber(getVal('insuranceWage'), 0);
+        const healthStatus = map.healthStatus > -1 ? parseExcelHealthStatus(getVal('healthStatus')) : 'تم التسليم للعامل';
+        const annRaw = getVal('annualBalance');
+        const casRaw = getVal('casualBalance');
+        const hasAnn = map.annualBalance > -1 && annRaw !== '' && annRaw !== null && annRaw !== undefined;
+        const hasCas = map.casualBalance > -1 && casRaw !== '' && casRaw !== null && casRaw !== undefined;
+
+        let matchedExisting = null;
+        if (mode !== 'replace') {
+          if (codeClean && existingByCode.has(normalizeExcelHeader(codeClean))) {
+            matchedExisting = existingByCode.get(normalizeExcelHeader(codeClean));
+          } else if (nidClean && nidClean.length === 14 && existingByNid.has(nidClean)) {
+            matchedExisting = existingByNid.get(nidClean);
+          }
+        }
+
+        let action = 'new';
+        if (matchedExisting) {
+          action = mode === 'skip' ? 'skip' : 'update';
+        }
+        if (action === 'new') newCount++;
+        else if (action === 'update') updateCount++;
+        else skipCount++;
+
+        parsed.push({
+          rowNumber: _importState.headerRowIndex + 2 + idx,
+          action,
+          matchedId: matchedExisting ? matchedExisting.id : null,
+          code: codeClean,
+          name: nameRaw,
+          nationalId: nidClean,
+          bankAccount: bankRes.text,
+          dept: deptRaw || (matchedExisting ? matchedExisting.dept : defaultDept),
+          section: secRaw || (matchedExisting ? matchedExisting.section : (deptRaw || (ORG_STRUCTURE[defaultDept]?.[0] || defaultDept))),
+          title: titleRaw || (matchedExisting ? matchedExisting.title : 'موظف / فني'),
+          salary: hasSalary ? parseExcelNumber(salaryRaw, 0) : (matchedExisting ? Number(matchedExisting.salary || 0) : 0),
+          hasSalary,
+          allowTransport: map.allowTransport > -1 ? allowTransport : (matchedExisting ? Number(matchedExisting.allowTransport || 0) : 0),
+          allowHousing: map.allowHousing > -1 ? allowHousing : (matchedExisting ? Number(matchedExisting.allowHousing || 0) : 0),
+          allowNature: map.allowNature > -1 ? allowNature : (matchedExisting ? Number(matchedExisting.allowNature || 0) : 0),
+          allowOther: map.allowOther > -1 ? allowOther : (matchedExisting ? Number(matchedExisting.allowOther || 0) : 0),
+          otType: map.otType > -1 ? otRes.otType : (matchedExisting ? (matchedExisting.otType || 'hourly') : 'hourly'),
+          otFixedVal: map.otType > -1 ? otRes.otFixedVal : (matchedExisting ? (matchedExisting.otFixedVal || 0) : 0),
+          hireDate: hireDate || (matchedExisting ? (matchedExisting.hireDate || '2025-01-01') : new Date().toISOString().slice(0, 10)),
+          birthDate: birthDate || (matchedExisting ? (matchedExisting.birthDate || '1994-01-01') : '1994-01-01'),
+          insuranceYears: map.insuranceYears > -1 ? insuranceYears : (matchedExisting ? Number(matchedExisting.insuranceYears || 1) : 1),
+          is5Percent: map.is5Percent > -1 ? is5Percent : (matchedExisting ? Boolean(matchedExisting.is5Percent) : false),
+          socStatus: map.socStatus > -1 ? socStatus : (matchedExisting ? (matchedExisting.socStatus || 'مؤمن عليه') : 'مؤمن عليه'),
+          socNum: map.socNum > -1 ? socNumRes.text : (matchedExisting ? (matchedExisting.socNum || '') : ''),
+          insStartDate: insStartDate || (matchedExisting ? (matchedExisting.insStartDate || '') : ''),
+          insuranceWage: map.insuranceWage > -1 ? insuranceWage : (matchedExisting ? Number(matchedExisting.insuranceWage || 0) : 0),
+          healthStatus: map.healthStatus > -1 ? healthStatus : (matchedExisting ? (matchedExisting.healthStatus || 'تم التسليم للعامل') : 'تم التسليم للعامل'),
+          hasAnn,
+          annualBalance: hasAnn ? parseExcelNumber(annRaw, 0) : null,
+          hasCas,
+          casualBalance: hasCas ? parseExcelNumber(casRaw, 0) : null,
+          hasSciWarn: Boolean(nidRes.wasScientific || bankRes.wasScientific)
+        });
+      });
+
+      if (sciCount > 0) warnings.push(`تنبيه: تم رصد ${sciCount} صف به رقم قومي/حساب بنكي مخزن بصيغة علمية (مثل 2.95E+13). راجع الأرقام داخل Excel واجعل العمود بصيغة Text قبل الحفظ.`);
+      if (badNidCount > 0) warnings.push(`تنبيه: يوجد ${badNidCount} موظف رقمهم القومي لا يساوي 14 رقماً — يمكنك استيرادهم ومراجعتهم لاحقاً.`);
+      if (missingNameCount > 0) warnings.push(`تم تجاهل ${missingNameCount} صف لأن خانة الاسم فارغة.`);
+
+      _importState.parsedRows = parsed;
+      _importState.warnings = warnings;
+
+      document.getElementById('imp-stat-total').innerText = parsed.length;
+      document.getElementById('imp-stat-new').innerText = newCount;
+      document.getElementById('imp-stat-update').innerText = updateCount;
+      document.getElementById('imp-stat-skip').innerText = skipCount;
+
+      const warnBox = document.getElementById('import-warnings-box');
+      if (warnBox) {
+        if (warnings.length) {
+          warnBox.classList.remove('hidden');
+          warnBox.innerHTML = warnings.map(w => `<div>• ${escapePayslipText(w)}</div>`).join('');
+        } else {
+          warnBox.classList.add('hidden');
+          warnBox.innerHTML = '';
+        }
+      }
+
+      const previewLimit = 30;
+      const shown = parsed.slice(0, previewLimit);
+      const limitNote = document.getElementById('import-preview-limit-note');
+      if (limitNote) {
+        limitNote.innerText = parsed.length > previewLimit
+          ? `يعرض أول ${previewLimit} صفاً من أصل ${parsed.length} صف`
+          : `يعرض جميع الصفوف (${parsed.length} صف)`;
+      }
+
+      const tbody = document.getElementById('import-preview-tbody');
+      if (tbody) {
+        tbody.innerHTML = shown.length
+          ? shown.map((r, i) => {
+              const totalAllow = r.allowTransport + r.allowHousing + r.allowNature + r.allowOther;
+              const gross = r.salary + totalAllow;
+              const actionBadge = r.action === 'new'
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-black text-[10px]">جديد</span>`
+                : (r.action === 'update'
+                  ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black text-[10px]">تحديث</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold text-[10px]">تخطي</span>`);
+              const nidWarnCls = (r.nationalId && !/^\d{14}$/.test(r.nationalId)) || r.hasSciWarn ? 'text-rose-700 font-black' : 'text-slate-700';
+              return `
+                <tr class="hover:bg-slate-50 ${r.action === 'skip' ? 'opacity-50' : ''}">
+                  <td class="p-2 text-slate-500 font-bold">${r.rowNumber}</td>
+                  <td class="p-2">${actionBadge}</td>
+                  <td class="p-2 font-extrabold">${escapePayslipText(r.code || 'تلقائي')}</td>
+                  <td class="p-2 font-bold text-slate-900 whitespace-nowrap">${escapePayslipText(r.name)}</td>
+                  <td class="p-2 font-mono text-[11px] ${nidWarnCls}">${escapePayslipText(r.nationalId || '-')}</td>
+                  <td class="p-2 font-mono text-[10px] text-emerald-800">${escapePayslipText(r.bankAccount || '-')}</td>
+                  <td class="p-2 whitespace-nowrap"><span class="font-bold">${escapePayslipText(r.dept)}</span> <span class="text-slate-500">/ ${escapePayslipText(r.section)}</span></td>
+                  <td class="p-2 text-slate-700 whitespace-nowrap">${escapePayslipText(r.title)}</td>
+                  <td class="p-2 font-bold">${r.salary.toLocaleString()}</td>
+                  <td class="p-2 text-amber-800 font-bold">${totalAllow.toLocaleString()}</td>
+                  <td class="p-2 text-emerald-900 font-black">${gross.toLocaleString()}</td>
+                  <td class="p-2 whitespace-nowrap">${escapePayslipText(r.socStatus)}</td>
+                  <td class="p-2 font-bold text-blue-800">${r.insuranceWage.toLocaleString()}</td>
+                  <td class="p-2 whitespace-nowrap">${escapePayslipText(r.healthStatus)}</td>
+                </tr>`;
+            }).join('')
+          : `<tr><td colspan="14" class="p-6 text-center text-rose-700 font-bold">لا توجد صفوف صالحة للاستيراد — تأكد من مطابقة عمود «اسم الموظف بالكامل» وصف العناوين.</td></tr>`;
+      }
+
+      const toApplyCount = newCount + updateCount;
+      const confirmBtn = document.getElementById('btn-confirm-import');
+      const footStatus = document.getElementById('import-footer-status');
+      if (confirmBtn) {
+        confirmBtn.disabled = !(toApplyCount > 0 && map.name > -1);
+        confirmBtn.innerText = toApplyCount > 0
+          ? `تأكيد الاستيراد وحفظ الموظفين (${toApplyCount} موظف)`
+          : 'تأكيد الاستيراد وحفظ الموظفين';
+      }
+      if (footStatus) {
+        footStatus.innerText = map.name === -1
+          ? 'يرجى ربط عمود «اسم الموظف بالكامل» قبل تأكيد الاستيراد.'
+          : `جاهز لتطبيق ${newCount} موظف جديد و ${updateCount} تحديث.`;
+      }
+    }
+
+    function confirmExcelImport() {
+      if (!canCurrentUserEditEmployees()) {
+        showToast('ليس لديك صلاحية استيراد الموظفين', '🔒');
+        return;
+      }
+      const mode = document.getElementById('import-duplicate-mode')?.value || 'upsert';
+      const rows = _importState.parsedRows || [];
+      if (!rows.length || _importState.columnMap.name === -1) {
+        showToast('لا توجد بيانات صالحة للاستيراد', '⚠️');
+        return;
+      }
+
+      let nextId = employees.length ? Math.max(...employees.map(x => Number(x.id) || 0)) + 1 : 1;
+      let nextAutoCode = 1000 + nextId;
+      let addedCount = 0;
+      let updatedCount = 0;
+      let newEmployeesTarget = mode === 'replace' ? [] : employees;
+
+      if (mode === 'replace') {
+        nextId = 1;
+        nextAutoCode = 101;
+      }
+
+      rows.forEach(r => {
+        if (r.action === 'skip') return;
+
+        // Register dept & section inside ORG_STRUCTURE automatically
+        if (r.dept) {
+          if (!ORG_STRUCTURE[r.dept]) ORG_STRUCTURE[r.dept] = [];
+          if (r.section && !ORG_STRUCTURE[r.dept].includes(r.section)) {
+            ORG_STRUCTURE[r.dept].push(r.section);
+          }
+        }
+
+        const ent = computeLeaveEntitlement({
+          hireDate: r.hireDate,
+          birthDate: r.birthDate,
+          insuranceYears: r.insuranceYears,
+          is5Percent: r.is5Percent
+        });
+
+        if (r.action === 'update' && r.matchedId !== null && mode !== 'replace') {
+          const idx = newEmployeesTarget.findIndex(e => e.id === r.matchedId);
+          if (idx > -1) {
+            const prev = newEmployeesTarget[idx];
+            newEmployeesTarget[idx] = {
+              ...prev,
+              code: r.code || prev.code,
+              name: r.name || prev.name,
+              nationalId: r.nationalId !== '' ? r.nationalId : (prev.nationalId || ''),
+              bankAccount: r.bankAccount !== '' ? r.bankAccount : (prev.bankAccount || ''),
+              dept: r.dept || prev.dept,
+              section: r.section || prev.section,
+              title: r.title || prev.title,
+              salary: r.hasSalary ? r.salary : prev.salary,
+              allowTransport: r.allowTransport,
+              allowHousing: r.allowHousing,
+              allowNature: r.allowNature,
+              allowOther: r.allowOther,
+              otType: r.otType,
+              otFixedVal: r.otFixedVal,
+              hireDate: r.hireDate,
+              birthDate: r.birthDate,
+              insuranceYears: r.insuranceYears,
+              is5Percent: r.is5Percent,
+              socStatus: r.socStatus,
+              socNum: r.socNum !== '' ? r.socNum : (prev.socNum || ''),
+              insStartDate: r.insStartDate !== '' ? r.insStartDate : (prev.insStartDate || ''),
+              insuranceWage: r.insuranceWage,
+              healthStatus: r.healthStatus,
+              annualBalance: r.hasAnn ? r.annualBalance : (prev.annualBalance !== undefined ? prev.annualBalance : ent.regular),
+              casualBalance: r.hasCas ? r.casualBalance : (prev.casualBalance !== undefined ? prev.casualBalance : ent.casual)
+            };
+            updatedCount++;
+          }
+        } else {
+          const finalCode = r.code || String(nextAutoCode++);
+          newEmployeesTarget.push({
+            id: nextId++,
+            code: finalCode,
+            name: r.name,
+            nationalId: r.nationalId || '',
+            bankAccount: r.bankAccount || '',
+            dept: r.dept,
+            section: r.section,
+            title: r.title,
+            salary: r.salary,
+            allowTransport: r.allowTransport,
+            allowHousing: r.allowHousing,
+            allowNature: r.allowNature,
+            allowOther: r.allowOther,
+            otType: r.otType,
+            otFixedVal: r.otFixedVal,
+            hireDate: r.hireDate,
+            birthDate: r.birthDate,
+            insuranceYears: r.insuranceYears,
+            is5Percent: r.is5Percent,
+            socStatus: r.socStatus,
+            socNum: r.socNum || '',
+            insStartDate: r.insStartDate || '',
+            insuranceWage: r.insuranceWage,
+            healthStatus: r.healthStatus,
+            annualBalance: r.hasAnn ? r.annualBalance : ent.regular,
+            casualBalance: r.hasCas ? r.casualBalance : ent.casual
+          });
+          addedCount++;
+        }
+      });
+
+      employees = newEmployeesTarget;
+      persistAll();
+      closeImportExcelModal();
+      refreshAllViews();
+      showToast(`تم الاستيراد بنجاح: ${addedCount} موظف جديد و ${updatedCount} تحديث`);
     }
 
     // --- MONTHLY BONUSES & INCENTIVES (ON BASIC SALARY ONLY) ---
@@ -2628,7 +3847,7 @@
             cycle, empId: e.id, empName: e.name, dept: e.dept, section: e.section,
             type, mode, rawVal, formulaLabel, amount, notes
           };
-          showToast('تم تعديل المكافأة / الحافز بنجاح', '✏️');
+          showToast('تم تعديل المكافأة / الحافز بنجاح');
         }
       } else {
         monthlyBonuses.unshift({
@@ -2645,7 +3864,7 @@
           amount,
           notes
         });
-        showToast('تم اعتماد وإضافة المكافأة / الحافز للشهر بنجاح', '🏆');
+        showToast('تم اعتماد وإضافة المكافأة / الحافز للشهر بنجاح');
       }
 
       resetBonusForm();
@@ -2660,9 +3879,9 @@
       }
       const b = monthlyBonuses.find(x => String(x.id) === String(id));
       if (!b) return;
-      document.getElementById('bonus-form-title').innerText = `✏️ تعديل مكافأة / حافز: ${b.empName}`;
+      document.getElementById('bonus-form-title').innerText = `تعديل مكافأة / حافز: ${b.empName}`;
       document.getElementById('btn-cancel-bonus-edit').classList.remove('hidden');
-      document.getElementById('btn-save-bonus').innerText = '💾 حفظ التعديلات على المكافأة / الحافز';
+      document.getElementById('btn-save-bonus').innerText = 'حفظ التعديلات على المكافأة / الحافز';
       document.getElementById('edit-bonus-id').value = b.id;
       document.getElementById('edit-bonus-cycle').value = b.cycle || document.getElementById('cycle-select')?.value || '2026-12';
       document.getElementById('bonus-emp-select').value = b.empId;
@@ -2676,10 +3895,10 @@
 
     function resetBonusForm() {
       const titleEl = document.getElementById('bonus-form-title');
-      if (titleEl) titleEl.innerText = '🏆 إضافة مكافأة أو حافز خلال الشهر (على الأساسي)';
+      if (titleEl) titleEl.innerText = 'إضافة مكافأة أو حافز خلال الشهر (على الأساسي)';
       document.getElementById('btn-cancel-bonus-edit')?.classList.add('hidden');
       const saveBtn = document.getElementById('btn-save-bonus');
-      if (saveBtn) saveBtn.innerText = '➕ اعتماد وإضافة المكافأة / الحافز للشهر';
+      if (saveBtn) saveBtn.innerText = '+ اعتماد وإضافة المكافأة / الحافز للشهر';
       document.getElementById('edit-bonus-id').value = '';
       document.getElementById('edit-bonus-cycle').value = '';
       document.getElementById('bonus-input-val').value = 2;
@@ -2696,7 +3915,7 @@
       if (String(document.getElementById('edit-bonus-id')?.value) === String(id)) resetBonusForm();
       persistAll();
       refreshAllViews();
-      showToast('تم حذف المكافأة / الحافز', '🗑️');
+      showToast('تم حذف المكافأة / الحافز');
     }
 
     function getEmployeeCycleBonuses(empId, cycleVal) {
@@ -2733,7 +3952,7 @@
             <td class="p-3 text-slate-600">${escapePayslipText(b.notes || '-')}</td>
             <td class="p-3 font-black text-emerald-700">+ ${Number(b.amount || 0).toLocaleString()} ج.م</td>
             <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-              ${canEdit ? `<button onclick="editBonusRecord(${b.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px]">✏️ تعديل</button>
+              ${canEdit ? `<button onclick="editBonusRecord(${b.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px]">تعديل</button>
               <button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px]">حذف</button>` : '-'}
             </td>
           </tr>`).join('')
@@ -2846,7 +4065,7 @@
             cycle, date, empId: e.id, empName: e.name, dept: e.dept, section: e.section,
             otMode, otDay, otNight, fixedOtAmount, fixedOtCount, unexcused, unexcusedRate, excused, notes
           };
-          showToast('تم تعديل سجل الإضافي / الغياب بنجاح', '✏️');
+          showToast('تم تعديل سجل الإضافي / الغياب بنجاح');
         }
       } else {
         attendanceLogs.unshift({
@@ -2867,7 +4086,7 @@
           excused,
           notes
         });
-        showToast('تم حفظ الحركة في سجل الساعات الإضافية والسهرات للموظف', '💾');
+        showToast('تم حفظ الحركة في سجل الساعات الإضافية والسهرات للموظف');
       }
 
       persistAll();
@@ -2882,9 +4101,9 @@
       }
       const log = attendanceLogs.find(x => String(x.id) === String(id));
       if (!log) return;
-      document.getElementById('att-form-title').innerText = `✏️ تعديل حركة محفوظة للموظف: ${log.empName}`;
+      document.getElementById('att-form-title').innerText = `تعديل حركة محفوظة للموظف: ${log.empName}`;
       document.getElementById('btn-cancel-att-edit').classList.remove('hidden');
-      document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ التعديلات على الحركة</span>';
+      document.getElementById('btn-save-att').innerHTML = '<span>حفظ التعديلات على الحركة</span>';
       document.getElementById('edit-att-id').value = log.id;
       document.getElementById('edit-att-cycle').value = log.cycle || document.getElementById('cycle-select').value;
       if (log.cycle) {
@@ -2927,13 +4146,13 @@
       if (String(document.getElementById('edit-att-id').value) === String(id)) resetAttForm();
       persistAll();
       refreshAllViews();
-      showToast('تم حذف الحركة من سجل الموظف', '🗑️');
+      showToast('تم حذف الحركة من سجل الموظف');
     }
 
     function resetAttForm() {
-      document.getElementById('att-form-title').innerText = '🧮 تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)';
+      document.getElementById('att-form-title').innerText = 'تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)';
       document.getElementById('btn-cancel-att-edit').classList.add('hidden');
-      document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
+      document.getElementById('btn-save-att').innerHTML = '<span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
       document.getElementById('edit-att-id').value = '';
       if (document.getElementById('edit-att-cycle')) document.getElementById('edit-att-cycle').value = '';
       document.getElementById('att-ot-day').value = 0;
@@ -2992,13 +4211,13 @@
       const net = Math.max(0, Math.round(basicSalary + allowancesTotal + otTotal + bonusesTotal - unexcusedAmount - excusedAmount - loanInfo.totalDeduction));
 
       box.innerHTML = `
-        <div class="flex justify-between"><span>الموظف:</span><strong>${e.name} (حركات محفوظة: ${saved.count})</strong></div>
+        <div class="flex justify-between"><span>الموظف:</span><strong>${escapePayslipText(e.name)} (حركات محفوظة: ${saved.count})</strong></div>
         <div class="flex justify-between"><span>الراتب الأساسي (مرجع الحسابات):</span><span>${basicSalary.toLocaleString()} ج.م</span></div>
-        <div class="flex justify-between text-sky-300"><span>البدلات الثابتة (${getEmpAllowancesSummary(e)}):</span><span>+ ${allowancesTotal.toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-sky-300"><span>البدلات الثابتة (${escapePayslipText(getEmpAllowancesSummary(e))}):</span><span>+ ${allowancesTotal.toLocaleString()} ج.م</span></div>
         <div class="flex justify-between font-bold text-slate-200 border-b border-slate-700 pb-1"><span>الراتب الشامل:</span><span>${grossSalary.toLocaleString()} ج.م</span></div>
         <div class="flex justify-between text-emerald-400"><span>إجمالي الإضافي والسهرات (محفوظ + حالي):</span><span>+ ${Math.round(otTotal).toLocaleString()} ج.م</span></div>
         <div class="flex justify-between text-emerald-300"><span>المكافآت والحوافز الشهرية (على الأساسي):</span><span>+ ${bonusesTotal.toLocaleString()} ج.م</span></div>
-        <div class="flex justify-between text-rose-400"><span>خصم غياب بدون إذن (${unexcusedTotalDays} يوم ⬅️ ${unexcusedDedDays.toFixed(2)} يوم):</span><span>- ${Math.round(unexcusedAmount).toLocaleString()} ج.م</span></div>
+        <div class="flex justify-between text-rose-400"><span>خصم غياب بدون إذن (${unexcusedTotalDays} يوم ← ${unexcusedDedDays.toFixed(2)} يوم):</span><span>- ${Math.round(unexcusedAmount).toLocaleString()} ج.م</span></div>
         <div class="flex justify-between text-amber-300"><span>خصم غياب بإذن (${excusedTotalDays} يوم × 1.0):</span><span>- ${Math.round(excusedAmount).toLocaleString()} ج.م</span></div>
         <div class="flex justify-between text-amber-400"><span>سُلف شهرية (${loanInfo.monthlyTotal.toLocaleString()}) + أقساط دائمة (${loanInfo.installmentTotal.toLocaleString()}):</span><span>- ${loanInfo.totalDeduction.toLocaleString()} ج.م</span></div>
         <div class="border-t border-slate-700 pt-1.5 flex justify-between text-sm font-black text-emerald-300">
@@ -3128,8 +4347,8 @@
               </td>
               <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                 ${canEdit && (uDays > 0 || exDays > 0) ? `<button onclick="openConvertAbsenceModal(${log.id})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px]">تحويل لإجازة</button>` : ''}
-                ${canEdit ? `<button onclick="editAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">✏️ تعديل</button>
-                <button onclick="deleteAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">🗑️ حذف</button>` : '-'}
+                ${canEdit ? `<button onclick="editAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">تعديل</button>
+                <button onclick="deleteAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">حذف</button>` : '-'}
               </td>
             </tr>`;
         }).join('')
@@ -3227,7 +4446,6 @@
         return;
       }
 
-      const ent = computeLeaveEntitlement(emp);
       if (targetStatus === 'approved' && (leaveType === 'سنوية' || leaveType === 'عارضة')) {
         const avail = getAvailableLeaveBalance(emp, leaveType);
         if (days > avail) {
@@ -3238,7 +4456,6 @@
         if (leaveType === 'عارضة') emp.casualBalance = avail - days;
       }
 
-      // Deduct converted days from unexcused first (higher penalty), then excused
       const curUnex = Number(log.unexcused) || 0;
       const curEx = Number(log.excused) || 0;
       const takenFromUnexcused = Math.min(curUnex, days);
@@ -3295,7 +4512,7 @@
       persistAll();
       closeConvertAbsenceModal();
       refreshAllViews();
-      showToast(`تم تحويل ${days} يوم غياب إلى إجازة (${leaveType}) مع حفظ أصل الحركة ✔️`);
+      showToast(`تم تحويل ${days} يوم غياب إلى إجازة (${leaveType}) مع حفظ أصل الحركة`);
     }
 
     function revertConvertedAbsence(logId, leaveId) {
@@ -3311,7 +4528,6 @@
       if (hIdx === -1) return;
       const h = historyArr[hIdx];
 
-      // Refund linked leave balance if still final approved
       const lv = leaves.find(x => String(x.id) === String(leaveId));
       if (lv) {
         if (isLeaveFinalApproved(lv.status)) {
@@ -3384,7 +4600,6 @@
       const l = leaves.find(x => String(x.id) === String(leaveId));
       if (!l) return;
 
-      // If this leave originated from an absence log that still exists, cleanly restore it
       if (l.sourceAttLogId) {
         const linkedLog = attendanceLogs.find(x => String(x.id) === String(l.sourceAttLogId));
         if (linkedLog && Array.isArray(linkedLog.convertedHistory) && linkedLog.convertedHistory.some(h => String(h.leaveId) === String(l.id))) {
@@ -3467,7 +4682,7 @@
         ];
       });
       downloadCSVFile(`sequoia_payroll_${cycleVal}.csv`, [headers, ...rows]);
-      showToast('تم تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات بنجاح', '📥');
+      showToast('تم تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات بنجاح');
     }
 
     // --- LEAVES ---
@@ -3505,9 +4720,9 @@
       if ((type === 'سنوية' || type === 'عارضة') && reqDays > 0) {
         const targetBal = type === 'سنوية' ? annAvail : casAvail;
         if (reqDays > targetBal) {
-          warningHtml = `<div class="mt-1 text-rose-700 font-extrabold">⚠️ تنبيه: الأيام المطلوبة (${reqDays}) أكبر من الرصيد المسموح (${targetBal} يوم)!</div>`;
+          warningHtml = `<div class="mt-1 text-rose-700 font-extrabold">تنبيه: الأيام المطلوبة (${reqDays}) أكبر من الرصيد المسموح (${targetBal} يوم)!</div>`;
         } else {
-          warningHtml = `<div class="mt-1 text-emerald-800 font-bold">✔️ الرصيد يسمح (المتبقي بعد الاعتماد: ${targetBal - reqDays} يوم)</div>`;
+          warningHtml = `<div class="mt-1 text-emerald-800 font-bold">الرصيد يسمح (المتبقي بعد الاعتماد: ${targetBal - reqDays} يوم)</div>`;
         }
       }
 
@@ -3595,7 +4810,7 @@
             hrApprovedBy: '',
             hrApprovedAt: ''
           };
-          showToast('تم تعديل طلب الإجازة وإعادة رفعه لموافقة المدير المباشر', '✏️');
+          showToast('تم تعديل طلب الإجازة وإعادة رفعه لموافقة المدير المباشر');
         }
       } else {
         leaves.unshift({
@@ -3617,7 +4832,7 @@
           hrApprovedBy: '',
           hrApprovedAt: ''
         });
-        showToast('تم رفع طلب الإجازة للمدير المباشر بنجاح', '📤');
+        showToast('تم رفع طلب الإجازة للمدير المباشر بنجاح');
       }
 
       persistAll();
@@ -3628,9 +4843,9 @@
     function editLeaveRequest(id) {
       const l = leaves.find(x => String(x.id) === String(id));
       if (!l) return;
-      document.getElementById('leave-form-title').innerText = `✏️ تعديل طلب إجازة: ${l.empName}`;
+      document.getElementById('leave-form-title').innerText = `تعديل طلب إجازة: ${l.empName}`;
       document.getElementById('btn-cancel-leave-edit')?.classList.remove('hidden');
-      document.getElementById('btn-submit-leave').innerText = '💾 حفظ التعديلات وإعادة الرفع';
+      document.getElementById('btn-submit-leave').innerText = 'حفظ التعديلات وإعادة الرفع';
       document.getElementById('edit-leave-id').value = l.id;
       document.getElementById('leave-emp-select').value = l.empId;
       document.getElementById('leave-type').value = l.type || 'سنوية';
@@ -3644,10 +4859,10 @@
 
     function resetLeaveForm() {
       const titleEl = document.getElementById('leave-form-title');
-      if (titleEl) titleEl.innerText = '📝 تقديم طلب إجازة (يرفع للمدير المباشر ثم HR)';
+      if (titleEl) titleEl.innerText = 'تقديم طلب إجازة (يرفع للمدير المباشر ثم HR)';
       document.getElementById('btn-cancel-leave-edit')?.classList.add('hidden');
       const submitBtn = document.getElementById('btn-submit-leave');
-      if (submitBtn) submitBtn.innerText = '📤 رفع الطلب للمدير المباشر ✔️';
+      if (submitBtn) submitBtn.innerText = 'رفع الطلب للمدير المباشر';
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setVal('edit-leave-id', '');
       setVal('leave-type', 'سنوية');
@@ -3675,7 +4890,7 @@
       l.mgrApprovedAt = new Date().toISOString().slice(0, 10);
       persistAll();
       refreshAllViews();
-      showToast('تمت موافقة المدير المباشر وتحويل الطلب إلى HR', '✔️');
+      showToast('تمت موافقة المدير المباشر وتحويل الطلب إلى HR');
     }
 
     function hrApproveLeave(id) {
@@ -3708,7 +4923,7 @@
       l.hrApprovedAt = todayStr;
       persistAll();
       refreshAllViews();
-      showToast('تم اعتماد الإجازة نهائياً وخصمها من رصيد الموظف', '✔️');
+      showToast('تم اعتماد الإجازة نهائياً وخصمها من رصيد الموظف');
     }
 
     function cancelLeaveRequest(id) {
@@ -3728,7 +4943,7 @@
       l.status = 'ملغاة / مرفوضة';
       persistAll();
       refreshAllViews();
-      showToast('تم إلغاء طلب الإجازة واسترداد الرصيد إن كان مخصوماً', '🗑️');
+      showToast('تم إلغاء طلب الإجازة واسترداد الرصيد إن كان مخصوماً');
     }
 
     function deleteLeaveRequest(id) {
@@ -3751,7 +4966,7 @@
       }
       persistAll();
       refreshAllViews();
-      showToast('تم حذف سجل الإجازة', '🗑️');
+      showToast('تم حذف سجل الإجازة');
     }
 
     function printLeaveForm(id) {
@@ -3842,13 +5057,13 @@
                   <div class="font-bold text-slate-900">${escapePayslipText(l.type)} (${l.days} يوم)</div>
                   <div class="text-[10px] text-slate-500">${escapePayslipText(l.notes || '-')}</div>
                 </td>
-                <td class="p-3 font-bold text-slate-700 whitespace-nowrap">${escapePayslipText(l.from)} ⬅️ ${escapePayslipText(l.to)}</td>
+                <td class="p-3 font-bold text-slate-700 whitespace-nowrap">${escapePayslipText(l.from)} ← ${escapePayslipText(l.to)}</td>
                 <td class="p-3 space-y-1">
                   <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${escapePayslipText(l.status)}</span>
                   <div class="text-[10px] text-slate-600">
                     1) ${escapePayslipText(l.submittedBy || 'الموظف')} •
-                    2) ${mgrDone ? `✔️ ${escapePayslipText(l.mgrApprovedBy)}` : '⏳ المدير'} •
-                    3) ${isFinal ? `✔️ ${escapePayslipText(l.hrApprovedBy || 'HR')}` : '⏳ HR'}
+                    2) ${mgrDone ? `تم: ${escapePayslipText(l.mgrApprovedBy)}` : 'بانتظار المدير'} •
+                    3) ${isFinal ? `تم: ${escapePayslipText(l.hrApprovedBy || 'HR')}` : 'بانتظار HR'}
                   </div>
                 </td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
@@ -3952,7 +5167,7 @@
             desc,
             settled: remaining <= 0
           };
-          showToast('تم تعديل بيانات السُلفة بنجاح', '✏️');
+          showToast('تم تعديل بيانات السُلفة بنجاح');
         }
       } else {
         loans.unshift({
@@ -3969,7 +5184,7 @@
           desc,
           settled: false
         });
-        showToast('تم تسجيل السُلفة بنجاح', '💸');
+        showToast('تم تسجيل السُلفة بنجاح');
       }
 
       resetLoanForm();
@@ -3980,9 +5195,9 @@
     function editLoanRecord(id) {
       const l = loans.find(x => String(x.id) === String(id));
       if (!l) return;
-      document.getElementById('loan-form-title').innerText = `✏️ تعديل سُلفة: ${l.empName}`;
+      document.getElementById('loan-form-title').innerText = `تعديل سُلفة: ${l.empName}`;
       document.getElementById('btn-cancel-loan-edit')?.classList.remove('hidden');
-      document.getElementById('btn-save-loan').innerText = '💾 حفظ التعديلات على السُلفة';
+      document.getElementById('btn-save-loan').innerText = 'حفظ التعديلات على السُلفة';
       document.getElementById('edit-loan-id').value = l.id;
       document.getElementById('loan-emp-select').value = l.empId;
       document.getElementById('loan-kind').value = l.kind || 'monthly';
@@ -3998,10 +5213,10 @@
 
     function resetLoanForm() {
       const titleEl = document.getElementById('loan-form-title');
-      if (titleEl) titleEl.innerText = '💸 تسجيل سُلفة مالية (شهرية أو مقسطة)';
+      if (titleEl) titleEl.innerText = 'تسجيل سُلفة مالية (شهرية أو مقسطة)';
       document.getElementById('btn-cancel-loan-edit')?.classList.add('hidden');
       const saveBtn = document.getElementById('btn-save-loan');
-      if (saveBtn) saveBtn.innerText = 'تسجيل السُلفة ✔️';
+      if (saveBtn) saveBtn.innerText = 'تسجيل السُلفة';
       document.getElementById('edit-loan-id').value = '';
       document.getElementById('loan-kind').value = 'monthly';
       document.getElementById('loan-amount').value = 500;
@@ -4050,12 +5265,12 @@
         }
       });
       if (!count) {
-        showToast('لا توجد سُلف شهرية مفتوحة للتسوية حالياً', 'ℹ️');
+        showToast('لا توجد سُلف شهرية مفتوحة للتسوية حالياً');
         return;
       }
       persistAll();
       refreshAllViews();
-      showToast(`تمت تسوية وإغلاق ${count} سُلفة شهرية بنجاح`, '🧾');
+      showToast(`تمت تسوية وإغلاق ${count} سُلفة شهرية بنجاح`);
     }
 
     function deleteLoanRecord(id) {
@@ -4063,7 +5278,7 @@
       if (String(document.getElementById('edit-loan-id')?.value) === String(id)) resetLoanForm();
       persistAll();
       refreshAllViews();
-      showToast('تم حذف سجل السُلفة', '🗑️');
+      showToast('تم حذف سجل السُلفة');
     }
 
     function renderLoansTable() {
@@ -4097,7 +5312,7 @@
                 </td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${!isSettled ? `<button onclick="settleLoanRecord(${l.id})" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px]">${l.kind === 'monthly' ? 'تسوية' : 'خصم قسط'}</button>` : `<button onclick="reopenLoanRecord(${l.id})" class="px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-[10px]">إعادة فتح</button>`}
-                  <button onclick="editLoanRecord(${l.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">✏️ تعديل</button>
+                  <button onclick="editLoanRecord(${l.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">تعديل</button>
                   <button onclick="deleteLoanRecord(${l.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">حذف</button>
                 </td>
               </tr>`;
@@ -4132,7 +5347,7 @@
             desc,
             value
           };
-          showToast('تم تعديل بيانات العُهدة بنجاح', '✏️');
+          showToast('تم تعديل بيانات العُهدة بنجاح');
         }
       } else {
         custodyList.unshift({
@@ -4146,7 +5361,7 @@
           date: new Date().toISOString().slice(0, 10),
           status: 'مسلمة للموظف'
         });
-        showToast('تم تسجيل العُهدة بنجاح', '🧰');
+        showToast('تم تسجيل العُهدة بنجاح');
       }
       resetCustodyForm();
       persistAll();
@@ -4156,9 +5371,9 @@
     function editCustodyRecord(id) {
       const c = custodyList.find(x => String(x.id) === String(id));
       if (!c) return;
-      document.getElementById('cust-form-title').innerText = `✏️ تعديل عُهدة: ${c.empName}`;
+      document.getElementById('cust-form-title').innerText = `تعديل عُهدة: ${c.empName}`;
       document.getElementById('btn-cancel-cust-edit')?.classList.remove('hidden');
-      document.getElementById('btn-save-cust').innerText = '💾 حفظ التعديلات على العُهدة';
+      document.getElementById('btn-save-cust').innerText = 'حفظ التعديلات على العُهدة';
       document.getElementById('edit-cust-id').value = c.id;
       document.getElementById('cust-emp-select').value = c.empId;
       document.getElementById('cust-desc').value = c.desc || '';
@@ -4168,10 +5383,10 @@
 
     function resetCustodyForm() {
       const titleEl = document.getElementById('cust-form-title');
-      if (titleEl) titleEl.innerText = '🧰 تسليم عُهدة أو مهمات وقاية';
+      if (titleEl) titleEl.innerText = 'تسليم عُهدة أو مهمات وقاية';
       document.getElementById('btn-cancel-cust-edit')?.classList.add('hidden');
       const saveBtn = document.getElementById('btn-save-cust');
-      if (saveBtn) saveBtn.innerText = 'تسجيل العُهدة ✔️';
+      if (saveBtn) saveBtn.innerText = 'تسجيل العُهدة';
       document.getElementById('edit-cust-id').value = '';
       document.getElementById('cust-desc').value = '';
       document.getElementById('cust-val').value = 1200;
@@ -4191,7 +5406,7 @@
       if (String(document.getElementById('edit-cust-id')?.value) === String(id)) resetCustodyForm();
       persistAll();
       refreshAllViews();
-      showToast('تم حذف سجل العُهدة', '🗑️');
+      showToast('تم حذف سجل العُهدة');
     }
 
     function renderCustodyTable() {
@@ -4212,7 +5427,7 @@
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapePayslipText(c.status)}</span></td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   <button onclick="toggleCustodyStatus(${c.id})" class="px-2.5 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px]">${isReturned ? 'إعادة تسليم' : 'إخلاء طرف'}</button>
-                  <button onclick="editCustodyRecord(${c.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">✏️ تعديل</button>
+                  <button onclick="editCustodyRecord(${c.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">تعديل</button>
                   <button onclick="deleteCustodyRecord(${c.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">حذف</button>
                 </td>
               </tr>`;
@@ -4802,7 +6017,6 @@
 
       return `
         <div class="${wrapperClass}" dir="rtl">
-          <!-- Header -->
           <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#0b5d34] pb-4">
             <div class="flex items-center gap-3">
               <div class="bg-white border border-emerald-200 rounded-xl p-1.5 shrink-0">
@@ -4826,7 +6040,6 @@
             </div>
           </div>
 
-          <!-- Employee Info Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs">
             <div>
               <div class="text-slate-500 font-bold text-[11px]">الرقم الوظيفي (الكود)</div>
@@ -4858,9 +6071,7 @@
             </div>
           </div>
 
-          <!-- Earnings & Deductions Side by Side -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <!-- Earnings -->
             <div class="border border-emerald-200 rounded-xl overflow-hidden flex flex-col">
               <div class="bg-[#0b5d34] text-white px-4 py-2.5 font-extrabold flex items-center justify-between">
                 <span>أولاً: الاستحقاقات والأجور</span>
@@ -4893,7 +6104,6 @@
               </div>
             </div>
 
-            <!-- Deductions -->
             <div class="border border-rose-200 rounded-xl overflow-hidden flex flex-col">
               <div class="bg-rose-800 text-white px-4 py-2.5 font-extrabold flex items-center justify-between">
                 <span>ثانياً: الاستقطاعات والخصومات</span>
@@ -4939,7 +6149,6 @@
             </div>
           </div>
 
-          <!-- Net Pay Highlight -->
           <div class="bg-gradient-to-l from-[#0b5d34] to-[#084225] text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="text-xs font-bold text-emerald-200">صافي الأجر المستحق للصرف عن شهر ${escapePayslipText(cycleInfo.label)}</div>
@@ -4951,7 +6160,6 @@
             </div>
           </div>
 
-          <!-- Signatures & Footer -->
           <div class="grid grid-cols-3 gap-4 pt-6 text-center text-xs font-extrabold text-slate-700">
             <div>
               <div>إعداد الموارد البشرية (HR)</div>
@@ -5018,7 +6226,7 @@
     function populateEmployeeSelects() {
       const scoped = getScopedEmployees();
       const opts = scoped.length
-        ? scoped.map(e => `<option value="${e.id}">[${e.code}] ${e.name} - ${e.section}</option>`).join('')
+        ? scoped.map(e => `<option value="${e.id}">[${escapePayslipText(e.code)}] ${escapePayslipText(e.name)} - ${escapePayslipText(e.section)}</option>`).join('')
         : `<option value="">-- لا يوجد موظفون ضمن نطاق صلاحيتك --</option>`;
       ['att-emp-select', 'bonus-emp-select', 'leave-emp-select', 'loan-emp-select', 'cust-emp-select'].forEach(id => {
         const el = document.getElementById(id);
@@ -5032,7 +6240,7 @@
       if (payslipSel) {
         const prev = _selectedPayslipEmpId ? String(_selectedPayslipEmpId) : (payslipSel.value || '');
         payslipSel.innerHTML = `<option value="">-- اختر موظفاً --</option>` + (scoped.length
-          ? scoped.map(e => `<option value="${e.id}">[${e.code}] ${e.name} - ${e.section}</option>`).join('')
+          ? scoped.map(e => `<option value="${e.id}">[${escapePayslipText(e.code)}] ${escapePayslipText(e.name)} - ${escapePayslipText(e.section)}</option>`).join('')
           : '');
         if (prev && scoped.some(e => String(e.id) === prev)) {
           payslipSel.value = prev;
