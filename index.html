@@ -969,6 +969,11 @@
         <div class="seq-card overflow-hidden">
           <div class="p-4 border-b flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-extrabold text-sm text-slate-900">تفصيل البيانات التأمينية والنسب والربط الشهري للموظفين</h3>
+            <select id="ins-scope-filter" onchange="renderInsuranceTab()" class="border border-emerald-300 bg-white rounded-xl px-3 py-1.5 text-xs font-extrabold text-emerald-950 shadow-sm">
+              <option value="insured">المؤمن عليهم فقط</option>
+              <option value="all">كل الموظفين</option>
+              <option value="uninsured">غير المؤمن عليهم فقط</option>
+            </select>
             <span id="ins-table-rate-note" class="text-[11px] text-slate-500 font-bold">إجمالي النسبة على الموظف المؤمن عليه = 30.75% (11.5% عامل + 19.25% شركة)</span>
           </div>
           <div class="overflow-x-auto">
@@ -1008,6 +1013,12 @@
               <option value="تم التسليم للعامل">تم التسليم للعامل</option>
               <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
               <option value="قيد الاستخراج">قيد الاستخراج</option>
+              <option value="غير مشترك">غير مشترك</option>
+            </select>
+            <select id="health-scope-filter" onchange="renderHealthInsuranceTab()" class="border border-blue-300 bg-white rounded-xl px-3 py-2 font-extrabold text-blue-950 shadow-sm">
+              <option value="insured">المتأمن عليهم صحياً فقط</option>
+              <option value="all">كل الموظفين</option>
+              <option value="uninsured">غير المشتركين فقط</option>
             </select>
             <button onclick="exportHealthInsuranceCSV()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold shadow-sm">
               تصدير كشف التأمين الصحي (Excel)
@@ -1018,7 +1029,7 @@
         <!-- HEALTH KPI CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="seq-card p-5">
-            <div class="text-xs font-bold text-slate-500">إجمالي الموظفين</div>
+            <div class="text-xs font-bold text-slate-500">إجمالي المتأمن عليهم صحياً</div>
             <div id="health-kpi-total" class="text-2xl font-black text-slate-900 mt-1">0 موظف</div>
           </div>
           <div class="seq-card p-5 border-r-4 border-r-emerald-600">
@@ -1338,6 +1349,7 @@
             <option value="تم التسليم للعامل">تم التسليم للعامل</option>
             <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
             <option value="قيد الاستخراج">قيد الاستخراج</option>
+            <option value="غير مشترك">غير مشترك (لا يوجد تأمين صحي)</option>
           </select>
         </div>
       </div>
@@ -6887,8 +6899,13 @@
       const scoped = getScopedEmployees();
       let sumWage = 0, sumEmp = 0, sumComp = 0, insuredCount = 0;
 
-      tbody.innerHTML = scoped.length
-        ? scoped.map(e => {
+      const insScope = document.getElementById('ins-scope-filter')?.value || 'insured';
+      const rowsSource = insScope === 'all'
+        ? scoped
+        : scoped.filter(e => ((e.socStatus || 'مؤمن عليه') === 'مؤمن عليه') === (insScope === 'insured'));
+
+      tbody.innerHTML = rowsSource.length
+        ? rowsSource.map(e => {
             const isInsured = (e.socStatus || 'مؤمن عليه') === 'مؤمن عليه';
             const wage = isInsured ? (Number(e.insuranceWage) || 0) : 0;
             const empShare = wage * rates.emp;
@@ -6927,7 +6944,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجلون حالياً</td></tr>`;
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
 
       const grandTotal = sumEmp + sumComp + ownerMonthly;
       const wEl = document.getElementById('ins-kpi-wage');
@@ -6985,20 +7002,25 @@
       const statusFilter = document.getElementById('health-status-filter')?.value || '';
       const q = (document.getElementById('health-search-input')?.value || '').trim().toLowerCase();
 
+      const insuredOnly = scoped.filter(e => e.healthStatus && e.healthStatus !== 'غير مشترك');
       let delivered = 0, office = 0, pending = 0;
-      scoped.forEach(e => {
-        const hs = e.healthStatus || 'تم التسليم للعامل';
+      insuredOnly.forEach(e => {
+        const hs = e.healthStatus;
         if (hs === 'تم التسليم للعامل') delivered++;
         else if (hs === 'تم الاستخراج بالمكتب') office++;
         else pending++;
       });
-      document.getElementById('health-kpi-total').innerText = `${scoped.length} موظف`;
+      document.getElementById('health-kpi-total').innerText = `${insuredOnly.length} موظف`;
       document.getElementById('health-kpi-delivered').innerText = `${delivered} موظف`;
       document.getElementById('health-kpi-office').innerText = `${office} موظف`;
       document.getElementById('health-kpi-pending').innerText = `${pending} موظف`;
 
+      const scopeFilter = document.getElementById('health-scope-filter')?.value || 'insured';
       const filtered = scoped.filter(e => {
-        const hs = e.healthStatus || 'تم التسليم للعامل';
+        const hs = e.healthStatus || '';
+        const isInsured = Boolean(hs) && hs !== 'غير مشترك';
+        if (scopeFilter === 'insured' && !isInsured) return false;
+        if (scopeFilter === 'uninsured' && isInsured) return false;
         if (statusFilter && hs !== statusFilter) return false;
         if (q) {
           const hay = `${e.code} ${e.name} ${e.nationalId || ''} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
@@ -7009,10 +7031,10 @@
 
       tbody.innerHTML = filtered.length
         ? filtered.map(e => {
-            const hs = e.healthStatus || 'تم التسليم للعامل';
+            const hs = e.healthStatus || 'غير مشترك';
             const cls = hs === 'تم التسليم للعامل'
               ? 'bg-emerald-100 text-emerald-900'
-              : (hs === 'تم الاستخراج بالمكتب' ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-900');
+              : (hs === 'تم الاستخراج بالمكتب' ? 'bg-blue-100 text-blue-900' : (hs === 'غير مشترك' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-900'));
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-extrabold text-slate-700">${escapePayslipText(e.code)}</td>
@@ -7026,6 +7048,7 @@
                     <option value="تم التسليم للعامل" ${hs === 'تم التسليم للعامل' ? 'selected' : ''}>تم التسليم للعامل</option>
                     <option value="تم الاستخراج بالمكتب" ${hs === 'تم الاستخراج بالمكتب' ? 'selected' : ''}>تم الاستخراج بالمكتب</option>
                     <option value="قيد الاستخراج" ${hs === 'قيد الاستخراج' ? 'selected' : ''}>قيد الاستخراج</option>
+                    <option value="غير مشترك" ${hs === 'غير مشترك' ? 'selected' : ''}>غير مشترك</option>
                   </select>
                 </td>
               </tr>`;
@@ -7035,9 +7058,11 @@
 
     function exportHealthInsuranceCSV() {
       const headers = ['الكود', 'اسم الموظف', 'الرقم القومي', 'الإدارة', 'القسم', 'المسمى الوظيفي', 'موقف كتيب التأمين الصحي'];
-      const rows = getScopedEmployees().map(e => [
-        e.code, e.name, e.nationalId || '', e.dept, e.section, e.title, e.healthStatus || 'تم التسليم للعامل'
-      ]);
+      const rows = getScopedEmployees()
+        .filter(e => e.healthStatus && e.healthStatus !== 'غير مشترك')
+        .map(e => [
+          e.code, e.name, e.nationalId || '', e.dept, e.section, e.title, e.healthStatus
+        ]);
       downloadCSVFile('sequoia_health_insurance.csv', [headers, ...rows]);
       showToast('تم تصدير كشف التأمين الصحي بنجاح');
     }
