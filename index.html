@@ -324,7 +324,7 @@
                 <strong>أيام العمل والدورة المالية:</strong> العمل من السبت إلى الأربعاء (الخميس والجمعة عطلة أسبوعية)، والشهر المالي من يوم 25 إلى 24.
               </div>
               <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 hover:shadow-sm transition">
-                <strong>شرائح الإجازات السنوية:</strong> 15 يوم (تعيين جديد &lt; سنة) • 21 يوم (عادي) • 30 يوم (فوق 50 سنة أو +10 سنوات تأمين) • 45 يوم (نسبة 5%).
+                <strong>شرائح الإجازات السنوية:</strong> 15 يوم (تعيين جديد &lt; سنة) • 21 يوم (عادي) • 30 يوم (فوق 50 سنة أو إتمام 10 سنوات تأمين لدى صاحب عمل واحد أو أكثر) • 45 يوم (نسبة 5%).
               </div>
               <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 hover:shadow-sm transition">
                 <strong>قاعدة احتساب الأجور والبدلات:</strong> الراتب الشامل = (الأساسي + البدلات الثابتة). جميع حسابات <strong>الإضافي (1.5x) والمكافآت والحوافز والغيابات</strong> تُحسب على <strong>الراتب الأساسي فقط</strong>.
@@ -1254,15 +1254,25 @@
           <label class="block font-bold mb-1">تاريخ الميلاد (لتحديد سن الـ 50)</label>
           <input type="date" id="m-birth" onchange="previewModalLeaveTier()" class="w-full border border-slate-300 rounded-xl p-2.5" />
         </div>
-        <div>
-          <label class="block font-bold mb-1">سنوات الخدمة التأمينية</label>
-          <input type="number" id="m-ins-years" value="1" min="0" max="45" step="0.5" oninput="previewModalLeaveTier()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
-        </div>
-        <div class="flex items-center pt-5">
-          <label class="flex items-center gap-2 cursor-pointer bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl w-full font-bold text-emerald-900">
-            <input type="checkbox" id="m-is5pct" onchange="previewModalLeaveTier()" class="w-4 h-4 accent-emerald-600" />
-            <span>نسبة 5% ذوي الاحتياجات (45 يوم)</span>
-          </label>
+        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div>
+            <label class="block font-bold text-slate-800 mb-1">إجمالي سنوات الخدمة التأمينية (الحالية + السابقة)</label>
+            <input type="number" id="m-ins-years" value="1" min="0" max="45" step="0.5" oninput="onModalInsYearsInput()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold" />
+            <div class="text-[10px] text-slate-500 font-semibold mt-1">مجموع مدد التأمين بالشركة وخارجها — عند بلوغها 10 سنوات تُفعَّل شريحة 30 يوم تلقائياً.</div>
+          </div>
+          <div class="flex flex-col justify-center gap-2">
+            <label class="flex items-start gap-2 cursor-pointer bg-blue-50 border border-blue-200 px-3 py-2 rounded-xl w-full font-bold text-blue-950 hover:bg-blue-100/70 transition">
+              <input type="checkbox" id="m-is10yrs-ins" onchange="previewModalLeaveTier()" class="w-4 h-4 mt-0.5 accent-blue-600 shrink-0" />
+              <div class="leading-snug">
+                <div>مؤمن عليه 10 سنوات فأكثر (30 يوم إجازة)</div>
+                <div class="text-[10px] text-blue-800 font-semibold">لدى صاحب عمل واحد أو أكثر (ليس شرطاً بالشركة فقط)</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl w-full font-bold text-emerald-950 hover:bg-emerald-100/70 transition">
+              <input type="checkbox" id="m-is5pct" onchange="previewModalLeaveTier()" class="w-4 h-4 accent-emerald-600 shrink-0" />
+              <span>نسبة 5% ذوي الاحتياجات (45 يوم)</span>
+            </label>
+          </div>
         </div>
         <div id="m-tier-preview" class="sm:col-span-2 bg-slate-900 text-white p-3 rounded-xl text-xs font-bold"></div>
         <div class="sm:col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
@@ -2137,7 +2147,7 @@
     }
 
     // --- POLICY CALCULATIONS ---
-    function computeLeaveEntitlement({ hireDate, birthDate, insuranceYears = 0, is5Percent = false }) {
+    function computeLeaveEntitlement({ hireDate, birthDate, insuranceYears = 0, is10YearsInsured = false, is5Percent = false }) {
       const ref = new Date();
       let age = 32;
       if (birthDate) {
@@ -2150,8 +2160,14 @@
         if (!isNaN(h.getTime())) serviceYears = (ref - h) / (1000 * 60 * 60 * 24 * 365.25);
       }
       const ins = Number(insuranceYears) || 0;
+      const has10YearsIns = Boolean(is10YearsInsured) || ins >= 10;
       if (is5Percent) return { total: 45, regular: 38, casual: 7, label: '45 يوم (نسبة 5%)' };
-      if (age > 50 || ins > 10) return { total: 30, regular: 23, casual: 7, label: '30 يوم (+50 سنة / +10 تأمين)' };
+      if (age > 50 || has10YearsIns) {
+        const reasons = [];
+        if (age > 50) reasons.push('+50 سنة');
+        if (has10YearsIns) reasons.push('10 سنوات تأمين فأكثر (صاحب عمل واحد أو أكثر)');
+        return { total: 30, regular: 23, casual: 7, label: `30 يوم (${reasons.join(' / ')})` };
+      }
       if (serviceYears < 1) return { total: 15, regular: 8, casual: 7, label: '15 يوم (أول سنة خدمة)' };
       return { total: 21, regular: 14, casual: 7, label: '21 يوم (عادي)' };
     }
@@ -2455,6 +2471,9 @@
             const otBadge = e.otType && e.otType !== 'hourly'
               ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[11px]">ثابت ${Number(e.otFixedVal || 150)} ج.م</span>`
               : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[11px]">ساعة × 1.5</span>`;
+            const ins10Badge = (e.is10YearsInsured || Number(e.insuranceYears || 0) >= 10)
+              ? `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold text-[10px]">تأمين ≥ 10 سنوات</span></div>`
+              : '';
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-extrabold text-slate-700">${escapePayslipText(e.code)}</td>
@@ -2473,7 +2492,7 @@
                 </td>
                 <td class="p-3 font-black text-emerald-900">${canSeeSalary ? grossSalary.toLocaleString() + ' ج.م' : '***'}</td>
                 <td class="p-3">${otBadge}</td>
-                <td class="p-3"><span class="font-bold text-slate-800">${ent.total} يوم</span> <span class="text-[11px] text-slate-500">(${ann} اعتيادي / ${cas} عارضة)</span></td>
+                <td class="p-3"><span class="font-bold text-slate-800">${ent.total} يوم</span> <span class="text-[11px] text-slate-500">(${ann} اعتيادي / ${cas} عارضة)</span>${ins10Badge}</td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${canEdit ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
                   <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '-'}
@@ -2515,14 +2534,29 @@
       }
     }
 
+    function onModalInsYearsInput() {
+      const insVal = Number(document.getElementById('m-ins-years')?.value) || 0;
+      const cb = document.getElementById('m-is10yrs-ins');
+      if (cb && insVal >= 10) {
+        cb.checked = true;
+      }
+      previewModalLeaveTier();
+    }
+
     function previewModalLeaveTier() {
+      const insYearsVal = Number(document.getElementById('m-ins-years')?.value) || 0;
+      const is10Checked = Boolean(document.getElementById('m-is10yrs-ins')?.checked);
       const ent = computeLeaveEntitlement({
         hireDate: document.getElementById('m-hire').value,
         birthDate: document.getElementById('m-birth').value,
-        insuranceYears: document.getElementById('m-ins-years').value,
+        insuranceYears: insYearsVal,
+        is10YearsInsured: is10Checked,
         is5Percent: document.getElementById('m-is5pct').checked
       });
-      document.getElementById('m-tier-preview').innerText = `شريحة الإجازات المحسوبة: ${ent.label} (${ent.regular} اعتيادية + ${ent.casual} عارضة)`;
+      const extraNote = (!is10Checked && insYearsVal >= 10)
+        ? ' • (تُطبق شريحة 30 يوم لأن إجمالي سنوات التأمين 10 أو أكثر)'
+        : '';
+      document.getElementById('m-tier-preview').innerText = `شريحة الإجازات المحسوبة: ${ent.label} (${ent.regular} اعتيادية + ${ent.casual} عارضة)${extraNote}`;
       if (!document.getElementById('edit-emp-id')?.value) {
         const annInp = document.getElementById('m-annual-balance');
         const casInp = document.getElementById('m-casual-balance');
@@ -2536,6 +2570,7 @@
         hireDate: document.getElementById('m-hire').value,
         birthDate: document.getElementById('m-birth').value,
         insuranceYears: document.getElementById('m-ins-years').value,
+        is10YearsInsured: Boolean(document.getElementById('m-is10yrs-ins')?.checked),
         is5Percent: document.getElementById('m-is5pct').checked
       });
       document.getElementById('m-annual-balance').value = ent.regular;
@@ -2603,6 +2638,7 @@
         document.getElementById('m-hire').value = e.hireDate || '2025-01-01';
         document.getElementById('m-birth').value = e.birthDate || '1993-01-01';
         document.getElementById('m-ins-years').value = e.insuranceYears || 1;
+        document.getElementById('m-is10yrs-ins').checked = Boolean(e.is10YearsInsured || Number(e.insuranceYears || 0) >= 10);
         document.getElementById('m-is5pct').checked = Boolean(e.is5Percent);
         document.getElementById('m-soc-status').value = e.socStatus || 'مؤمن عليه';
         document.getElementById('m-soc-num').value = e.socNum || '';
@@ -2633,6 +2669,7 @@
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
         document.getElementById('m-birth').value = '1994-01-01';
         document.getElementById('m-ins-years').value = 1;
+        document.getElementById('m-is10yrs-ins').checked = false;
         document.getElementById('m-is5pct').checked = false;
       }
       previewModalGrossSalary();
@@ -2663,6 +2700,7 @@
       const hireDate = document.getElementById('m-hire').value;
       const birthDate = document.getElementById('m-birth').value;
       const insuranceYears = Number(document.getElementById('m-ins-years').value) || 0;
+      const is10YearsInsured = Boolean(document.getElementById('m-is10yrs-ins')?.checked);
       const is5Percent = document.getElementById('m-is5pct').checked;
       const socStatus = document.getElementById('m-soc-status').value;
       const socNum = document.getElementById('m-soc-num').value.trim();
@@ -2675,7 +2713,7 @@
         return;
       }
 
-      const ent = computeLeaveEntitlement({ hireDate, birthDate, insuranceYears, is5Percent });
+      const ent = computeLeaveEntitlement({ hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent });
       const rawAnnBal = document.getElementById('m-annual-balance')?.value;
       const rawCasBal = document.getElementById('m-casual-balance')?.value;
 
@@ -2688,7 +2726,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -2698,7 +2736,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -2746,7 +2784,8 @@
       { key: 'otFixedVal', label: 'قيمة السهرة الثابتة', required: false, type: 'number', header: 'قيمة السهرة الثابتة', width: 17, note: 'تُستخدم فقط إذا كان نظام الإضافي ثابت (مثل 150)', example: 0, aliases: ['قيمة السهرة الثابتة', 'قيمة السهرة', 'بدل سهرة', 'السهرة', 'قيمة الاضافي الثابت', 'ot fixed value', 'fixed ot'] },
       { key: 'hireDate', label: 'تاريخ التعيين', required: false, type: 'date', header: 'تاريخ التعيين', width: 16, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2023-03-15', aliases: ['تاريخ التعيين', 'تاريخ الالتحاق', 'تاريخ الاستلام', 'بداية العمل', 'hire date', 'join date'] },
       { key: 'birthDate', label: 'تاريخ الميلاد', required: false, type: 'date', header: 'تاريخ الميلاد', width: 16, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '1992-05-12', aliases: ['تاريخ الميلاد', 'الميلاد', 'birth date', 'dob', 'date of birth'] },
-      { key: 'insuranceYears', label: 'سنوات الخدمة التأمينية', required: false, type: 'number', header: 'سنوات الخدمة التأمينية', width: 19, note: 'لحساب شريحة 30 يوم (+10 سنوات تأمين)', example: 3, aliases: ['سنوات الخدمة التامينية', 'سنوات التامين', 'سنوات الخدمة', 'مدة الخدمة', 'insurance years'] },
+      { key: 'insuranceYears', label: 'سنوات الخدمة التأمينية', required: false, type: 'number', header: 'سنوات الخدمة التأمينية', width: 19, note: 'إجمالي سنوات التأمين الحالية + السابقة (عند وصولها لـ 10 تُحسب 30 يوم)', example: 3, aliases: ['سنوات الخدمة التامينية', 'اجمالي سنوات التامين', 'سنوات التامين', 'سنوات الخدمة', 'مدة الخدمة', 'insurance years'] },
+      { key: 'is10YearsInsured', label: 'مؤمن عليه 10 سنوات فأكثر', required: false, type: 'bool', header: 'مؤمن عليه 10 سنوات فأكثر', width: 22, note: 'اكتب: نعم أو لا (لدى صاحب عمل واحد أو أكثر لمنح 30 يوم إجازة)', example: 'لا', aliases: ['مؤمن عليه 10 سنوات فاكثر', 'مؤمن عليه 10 سنوات', '10 سنوات تامين', 'اتم 10 سنوات تامين', 'تامين 10 سنوات', 'مدد تامينية سابقة', 'is10yearsinsured', '10 years insured'] },
       { key: 'is5Percent', label: 'نسبة 5%', required: false, type: 'bool', header: 'نسبة 5%', width: 12, note: 'اكتب: نعم أو لا (لشريحة 45 يوم)', example: 'لا', aliases: ['نسبة 5 ذوي الاحتياجات', 'نسبة 5', '5 بالمئة', 'ذوي الاحتياجات', 'معاق', 'is5percent'] },
       { key: 'socStatus', label: 'موقف التأمين الاجتماعي', required: false, type: 'socStatus', header: 'موقف التأمين الاجتماعي', width: 22, note: 'مؤمن عليه / غير مؤمن / قيد التأمين / معفى / بالمعاش', example: 'مؤمن عليه', aliases: ['موقف التامين الاجتماعي', 'حالة التامين الاجتماعي', 'التامين الاجتماعي', 'موقف التامين', 'حالة التامين', 'social status', 'insurance status'] },
       { key: 'socNum', label: 'الرقم التأميني', required: false, type: 'id', header: 'الرقم التأميني', width: 18, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: '123456789', aliases: ['الرقم التاميني', 'رقم تاميني', 'رقم التامين', 'social number', 'insurance number'] },
@@ -3076,9 +3115,9 @@
         dept: 'إدارة التشغيلات', section: 'قسم الخراطة', title: 'فني خراطة',
         salary: 7200, allowTransport: 600, allowHousing: 0, allowNature: 500, allowOther: 0,
         otType: 'ثابت 150', otFixedVal: 150, hireDate: '2021-07-01', birthDate: '1989-11-25',
-        insuranceYears: 6, is5Percent: 'لا', socStatus: 'مؤمن عليه', socNum: '987654321',
+        insuranceYears: 6, is10YearsInsured: 'نعم', is5Percent: 'لا', socStatus: 'مؤمن عليه', socNum: '987654321',
         insStartDate: '2021-08-01', insuranceWage: 4800, healthStatus: 'تم الاستخراج بالمكتب',
-        annualBalance: 14, casualBalance: 7
+        annualBalance: 23, casualBalance: 7
       };
       const sample2 = EMP_IMPORT_FIELDS.map(f => sample2Obj[f.key] ?? '');
 
@@ -3162,6 +3201,7 @@
           e.hireDate || '',
           e.birthDate || '',
           Number(e.insuranceYears || 0),
+          e.is10YearsInsured ? 'نعم' : 'لا',
           e.is5Percent ? 'نعم' : 'لا',
           e.socStatus || 'مؤمن عليه',
           String(e.socNum ?? ''),
@@ -3523,6 +3563,7 @@
         const allowNature = parseExcelNumber(getVal('allowNature'), 0);
         const allowOther = parseExcelNumber(getVal('allowOther'), 0);
         const insuranceYears = parseExcelNumber(getVal('insuranceYears'), 1);
+        const is10YearsInsured = map.is10YearsInsured > -1 ? parseExcelBool(getVal('is10YearsInsured')) : false;
         const is5Percent = map.is5Percent > -1 ? parseExcelBool(getVal('is5Percent')) : false;
         const socStatus = map.socStatus > -1 ? parseExcelSocStatus(getVal('socStatus')) : 'مؤمن عليه';
         const insuranceWage = parseExcelNumber(getVal('insuranceWage'), 0);
@@ -3571,6 +3612,7 @@
           hireDate: hireDate || (matchedExisting ? (matchedExisting.hireDate || '2025-01-01') : new Date().toISOString().slice(0, 10)),
           birthDate: birthDate || (matchedExisting ? (matchedExisting.birthDate || '1994-01-01') : '1994-01-01'),
           insuranceYears: map.insuranceYears > -1 ? insuranceYears : (matchedExisting ? Number(matchedExisting.insuranceYears || 1) : 1),
+          is10YearsInsured: map.is10YearsInsured > -1 ? is10YearsInsured : (matchedExisting ? Boolean(matchedExisting.is10YearsInsured) : false),
           is5Percent: map.is5Percent > -1 ? is5Percent : (matchedExisting ? Boolean(matchedExisting.is5Percent) : false),
           socStatus: map.socStatus > -1 ? socStatus : (matchedExisting ? (matchedExisting.socStatus || 'مؤمن عليه') : 'مؤمن عليه'),
           socNum: map.socNum > -1 ? socNumRes.text : (matchedExisting ? (matchedExisting.socNum || '') : ''),
@@ -3704,6 +3746,7 @@
           hireDate: r.hireDate,
           birthDate: r.birthDate,
           insuranceYears: r.insuranceYears,
+          is10YearsInsured: r.is10YearsInsured,
           is5Percent: r.is5Percent
         });
 
@@ -3730,6 +3773,7 @@
               hireDate: r.hireDate,
               birthDate: r.birthDate,
               insuranceYears: r.insuranceYears,
+              is10YearsInsured: r.is10YearsInsured,
               is5Percent: r.is5Percent,
               socStatus: r.socStatus,
               socNum: r.socNum !== '' ? r.socNum : (prev.socNum || ''),
@@ -3762,6 +3806,7 @@
             hireDate: r.hireDate,
             birthDate: r.birthDate,
             insuranceYears: r.insuranceYears,
+            is10YearsInsured: r.is10YearsInsured,
             is5Percent: r.is5Percent,
             socStatus: r.socStatus,
             socNum: r.socNum || '',
