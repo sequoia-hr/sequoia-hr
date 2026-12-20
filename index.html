@@ -414,7 +414,12 @@
         <!-- BONUSES & INCENTIVES DURING MONTH -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">🏆 إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 id="bonus-form-title" class="font-extrabold text-sm text-slate-900">🏆 إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
+              <button id="btn-cancel-bonus-edit" onclick="resetBonusForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
+            </div>
+            <input type="hidden" id="edit-bonus-id" />
+            <input type="hidden" id="edit-bonus-cycle" />
             <div>
               <label class="block font-bold mb-1">اختر الموظف</label>
               <select id="bonus-emp-select" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
@@ -452,15 +457,21 @@
               <label class="block font-bold mb-1">البيان / سبب المكافأة أو الحافز</label>
               <input type="text" id="bonus-notes" placeholder="مثال: تحقيق مستهدف صب الدفعة أو الانضباط الشهري" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
-            <button onclick="addBonusRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
+            <button id="btn-save-bonus" onclick="addBonusRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
               ➕ اعتماد وإضافة المكافأة / الحافز للشهر
             </button>
           </div>
 
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex items-center justify-between border-b pb-2">
-              <h3 class="font-extrabold text-sm text-slate-900">📋 سجل المكافآت والحوافز المعتمدة خلال الدورة المالية</h3>
-              <span class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">📋 سجل المكافآت والحوافز المعتمدة</h3>
+                <span class="text-[11px] text-emerald-800 font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير — يمكنك تعديل أو حذف أي مكافأة</span>
+              </div>
+              <select id="bonus-cycle-filter" onchange="renderBonusesTable()" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
+                <option value="current">الدورة الحالية فقط</option>
+                <option value="all">جميع الدورات (عرض القديم)</option>
+              </select>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-right text-xs">
@@ -471,7 +482,7 @@
                     <th class="p-3">النوع والمعادلة (على الأساسي)</th>
                     <th class="p-3">البيان</th>
                     <th class="p-3">القيمة المستحقة</th>
-                    <th class="p-3 text-center">إجراء</th>
+                    <th class="p-3 text-center">تعديل / حذف</th>
                   </tr>
                 </thead>
                 <tbody id="bonuses-tbody" class="divide-y"></tbody>
@@ -491,6 +502,7 @@
               </div>
             </div>
             <input type="hidden" id="edit-att-id" />
+            <input type="hidden" id="edit-att-cycle" />
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div class="sm:col-span-2">
                 <label class="block font-bold mb-1">اختر الموظف</label>
@@ -589,23 +601,36 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <div>
               <h3 class="font-extrabold text-sm text-slate-900">🕒 سجل حركات الساعات الإضافية والسهرات والغيابات المحفوظة للموظفين</h3>
-              <p class="text-[11px] text-slate-500">كل حركة تُضاف بشكل مستقل وتُجمع تلقائياً في رصيد الموظف، ويمكنك تعديل أو حذف أي سجل قديم عند المراجعة</p>
+              <p class="text-[11px] text-slate-500">يمكنك تعديل أو حذف أي حركة، أو <strong>تحويل أي غياب إلى إجازة</strong> مع حفظ أصل الحركة وإمكانية التراجع في أي وقت</p>
             </div>
-            <input type="text" id="att-ledger-search" oninput="renderAttendanceLedger()" placeholder="🔍 بحث باسم الموظف في السجل..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-60 font-bold" />
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="att-ledger-cycle-filter" onchange="renderAttendanceLedger()" class="border border-emerald-300 bg-emerald-50/40 rounded-xl px-3 py-1.5 text-xs font-extrabold text-emerald-950">
+                <option value="current">الدورة الحالية فقط</option>
+                <option value="all">جميع الدورات (عرض كل القديم)</option>
+              </select>
+              <select id="att-ledger-type-filter" onchange="renderAttendanceLedger()" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
+                <option value="all">كل الحركات</option>
+                <option value="absences">الغيابات المخصومة فقط</option>
+                <option value="converted">المحولة لإجازة فقط</option>
+                <option value="overtime">الإضافي والسهرات فقط</option>
+              </select>
+              <input type="text" id="att-ledger-search" oninput="renderAttendanceLedger()" placeholder="🔍 بحث باسم الموظف..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-48 font-bold" />
+            </div>
           </div>
+          <div id="att-other-cycles-note" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs text-amber-950 font-bold flex flex-wrap items-center justify-between gap-2"></div>
           <div class="overflow-x-auto">
             <table class="w-full text-right text-xs">
               <thead class="bg-[#153e2e] text-white">
                 <tr>
-                  <th class="p-3">التاريخ</th>
+                  <th class="p-3">التاريخ / الدورة</th>
                   <th class="p-3">الموظف</th>
                   <th class="p-3">الإدارة / القسم</th>
                   <th class="p-3">تفاصيل الإضافي / السهرة</th>
                   <th class="p-3">غياب بدون إذن</th>
                   <th class="p-3">غياب بإذن</th>
                   <th class="p-3">صافي أثر الحركة</th>
-                  <th class="p-3">ملاحظات</th>
-                  <th class="p-3 text-center">تعديل / حذف</th>
+                  <th class="p-3">ملاحظات وحالة التحويل</th>
+                  <th class="p-3 text-center">تحويل / تعديل / حذف</th>
                 </tr>
               </thead>
               <tbody id="attendance-ledger-tbody" class="divide-y divide-slate-200"></tbody>
@@ -736,7 +761,11 @@
       <section id="tab-loans" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">💸 تسجيل سُلفة مالية (شهرية أو مقسطة)</h3>
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 id="loan-form-title" class="font-extrabold text-sm text-slate-900">💸 تسجيل سُلفة مالية (شهرية أو مقسطة)</h3>
+              <button id="btn-cancel-loan-edit" onclick="resetLoanForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
+            </div>
+            <input type="hidden" id="edit-loan-id" />
             <div>
               <label class="block font-bold mb-1">الموظف</label>
               <select id="loan-emp-select" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
@@ -757,6 +786,10 @@
                 <label class="block font-bold mb-1">القسط الشهري (ج.م)</label>
                 <input type="number" id="loan-inst" value="500" min="0" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
               </div>
+              <div id="loan-remaining-wrapper" class="hidden">
+                <label class="block font-bold text-amber-800 mb-1">المتبقي للسداد (ج.م)</label>
+                <input type="number" id="loan-remaining" value="0" min="0" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-extrabold text-amber-900" />
+              </div>
               <div id="loan-date-wrapper">
                 <label class="block font-bold mb-1">تاريخ الصرف</label>
                 <input type="date" id="loan-date" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
@@ -766,7 +799,7 @@
               <label class="block font-bold mb-1">بيان السُلفة</label>
               <input type="text" id="loan-desc" placeholder="مثال: سلفة أسبوعية / سلفة زواج" class="w-full border border-slate-300 rounded-xl p-2.5" />
             </div>
-            <button onclick="addLoanRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
+            <button id="btn-save-loan" onclick="addLoanRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
               تسجيل السُلفة ✔️
             </button>
           </div>
@@ -802,7 +835,11 @@
       <section id="tab-custody" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">🧰 تسليم عُهدة أو مهمات وقاية</h3>
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 id="cust-form-title" class="font-extrabold text-sm text-slate-900">🧰 تسليم عُهدة أو مهمات وقاية</h3>
+              <button id="btn-cancel-cust-edit" onclick="resetCustodyForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
+            </div>
+            <input type="hidden" id="edit-cust-id" />
             <div>
               <label class="block font-bold mb-1">الموظف</label>
               <select id="cust-emp-select" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
@@ -815,7 +852,7 @@
               <label class="block font-bold mb-1">القيمة التقديرية (ج.م)</label>
               <input type="number" id="cust-val" value="1200" min="0" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
             </div>
-            <button onclick="addCustodyRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
+            <button id="btn-save-cust" onclick="addCustodyRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
               تسجيل العُهدة ✔️
             </button>
           </div>
@@ -1225,55 +1262,116 @@
           </label>
         </div>
         <div id="m-tier-preview" class="sm:col-span-2 bg-slate-900 text-white p-3 rounded-xl text-xs font-bold"></div>
+        <div class="sm:col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-emerald-950">تعديل الرصيد الفعلي المتاح للإجازات (لا يتم تصفيره عند تعديل بيانات الموظف)</span>
+            <button type="button" onclick="resetModalBalancesToTier()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold text-[11px]">إعادة ضبط حسب الشريحة</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-emerald-900 mb-1">رصيد الاعتيادي المتاح (يوم)</label>
+              <input type="number" id="m-annual-balance" min="0" step="0.5" class="w-full border border-emerald-300 bg-white rounded-lg p-2 font-extrabold text-emerald-900" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-900 mb-1">رصيد العارضة المتاح (يوم)</label>
+              <input type="number" id="m-casual-balance" min="0" step="0.5" class="w-full border border-amber-300 bg-white rounded-lg p-2 font-extrabold text-amber-900" />
+            </div>
+          </div>
+        </div>
         <div>
           <label class="block font-bold mb-1">موقف التأمين الاجتماعي</label>
-          <select id="m-soc-status" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
-            <option value="مؤمن عليه">مؤمن عليه</option>
-            <option value="قيد التأمين">قيد التأمين</option>
-            <option value="غير مؤمن">غير مؤمن</option>
+  <!-- CONVERT ABSENCE TO LEAVE MODAL -->
+  <div id="convert-abs-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">تحويل حركة الغياب إلى إجازة (مع حفظ الأصل)</h3>
+        <button onclick="closeConvertAbsenceModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <input type="hidden" id="conv-att-id" />
+      <div id="conv-abs-summary" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1 text-emerald-950 font-bold"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold mb-1">نوع الإجازة المحوّل إليها *</label>
+          <select id="conv-leave-type" onchange="updateConvAbsHint()" class="w-full border border-emerald-400 bg-white rounded-xl p-2.5 font-extrabold text-emerald-950">
+            <option value="سنوية">اعتيادية (سنوية)</option>
+            <option value="عارضة">عارضة (من أصل 7)</option>
+            <option value="مرضية">مرضية</option>
+            <option value="بدون أجر">بدون أجر (بدون خصم جزاء)</option>
           </select>
         </div>
         <div>
-          <label class="block font-bold mb-1">الرقم التأميني</label>
-          <input type="text" id="m-soc-num" placeholder="اختياري" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+          <label class="block font-bold mb-1">عدد الأيام المطلوب تحويلها *</label>
+          <input type="number" id="conv-days" min="0.5" step="0.5" oninput="updateConvAbsHint()" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold text-emerald-900" />
         </div>
         <div>
-          <label class="block font-bold text-blue-900 mb-1">تاريخ بداية الاشتراك التأميني</label>
-          <input type="date" id="m-ins-start-date" onchange="previewModalInsuranceDuration()" class="w-full border border-blue-300 bg-blue-50/30 rounded-xl p-2.5 font-bold" />
-          <div id="m-ins-duration-preview" class="text-[11px] font-bold text-emerald-800 mt-1"></div>
+          <label class="block font-bold mb-1">من تاريخ</label>
+          <input type="date" id="conv-from" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
         <div>
-          <label class="block font-bold text-blue-900 mb-1">الأجر التأميني (ج.م - للربط الشهري فقط)</label>
-          <input type="number" id="m-ins-wage" value="0" min="0" placeholder="مثال: 2300" class="w-full border border-blue-300 bg-blue-50/40 rounded-xl p-2.5 font-extrabold text-blue-900" />
+          <label class="block font-bold mb-1">إلى تاريخ</label>
+          <input type="date" id="conv-to" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
-        <div>
-          <label class="block font-bold mb-1">موقف كتيب التأمين الصحي</label>
-          <select id="m-health-status" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
-            <option value="تم التسليم للعامل">تم التسليم للعامل</option>
-            <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
-            <option value="قيد الاستخراج">قيد الاستخراج</option>
+        <div class="sm:col-span-2">
+          <label class="block font-bold mb-1">حالة الإجازة بعد التحويل</label>
+          <select id="conv-target-status" onchange="updateConvAbsHint()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold">
+            <option value="approved">اعتماد نهائي فوري (HR) — خصم من رصيد الإجازة وإلغاء خصم الغياب</option>
+            <option value="pending_hr">بانتظار اعتماد HR النهائي (مع رفع خصم الغياب مؤقتاً)</option>
+            <option value="pending_mgr">بانتظار موافقة المدير المباشر (مع رفع خصم الغياب مؤقتاً)</option>
           </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold mb-1">سبب التحويل / اسم المدير الموافق</label>
+          <input type="text" id="conv-notes" placeholder="مثال: بموافقة المدير المباشر يُحسب إجازة بدلاً من غياب" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-3 border-t">
-        <button onclick="closeEmpModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">إلغاء</button>
-        <button onclick="saveEmployeeForm()" class="px-5 py-2 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white text-xs font-extrabold">حفظ البيانات ✔️</button>
+      <div id="conv-abs-hint" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-700"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeConvertAbsenceModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
+        <button onclick="confirmConvertAbsenceToLeave()" class="px-5 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold shadow-sm">تأكيد التحويل إلى إجازة ✔️</button>
       </div>
     </div>
   </div>
 
-  <!-- ORG STRUCTURE EDITOR MODAL -->
-  <div id="org-editor-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+  <!-- CONVERT LEAVE TO ABSENCE MODAL -->
+  <div id="convert-leave-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
       <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="font-extrabold text-base text-slate-900">🏢 إدارة وتعديل الهيكل التنظيمي (الإدارات والأقسام)</h3>
-        <button onclick="document.getElementById('org-editor-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+        <h3 class="font-extrabold text-base text-slate-900">تحويل الإجازة إلى غياب مخصوم بالرواتب</h3>
+        <button onclick="closeConvertLeaveModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
       </div>
-      <div class="flex gap-2">
-        <input type="text" id="new-dept-name" placeholder="اسم إدارة جديدة..." class="flex-1 border border-slate-300 rounded-xl p-2.5 font-bold" />
-        <button onclick="addNewDepartment()" class="px-4 py-2 rounded-xl bg-[#153e2e] text-white font-extrabold">➕ إضافة إدارة</button>
+      <input type="hidden" id="conv-leave-id" />
+      <div id="conv-leave-summary" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1 text-amber-950 font-bold"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold mb-1">تصنيف الغياب *</label>
+          <select id="conv-abs-kind" onchange="onConvAbsKindChange()" class="w-full border border-rose-300 bg-white rounded-xl p-2.5 font-extrabold text-rose-900">
+            <option value="unexcused">غياب بدون إذن</option>
+            <option value="excused">غياب بإذن (يوم بيوم)</option>
+          </select>
+        </div>
+        <div id="conv-abs-rate-wrap">
+          <label class="block font-bold mb-1">معامل الخصم (بدون إذن)</label>
+          <select id="conv-abs-rate" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-extrabold text-rose-900">
+            <option value="1">يوم واحد (1.00x)</option>
+            <option value="1.25">يوم وربع (1.25x)</option>
+            <option value="1.5">يوم ونصف (1.50x)</option>
+            <option value="2">يومان (2.00x)</option>
+            <option value="auto">تلقائي حسب اللائحة</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold mb-1">الدورة المالية التي يُخصم فيها الغياب</label>
+          <select id="conv-abs-cycle" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-extrabold text-slate-800"></select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold mb-1">السبب / ملاحظات</label>
+          <input type="text" id="conv-abs-notes" placeholder="مثال: تم رفض الإجازة أو احتسابها غياب" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
       </div>
-      <div id="org-editor-list" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeConvertLeaveModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
+        <button onclick="confirmConvertLeaveToAbsence()" class="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-extrabold shadow-sm">تأكيد التحويل إلى غياب</button>
+      </div>
     </div>
   </div>
 
@@ -1754,6 +1852,13 @@
       return Boolean(p.approveHr);
     }
 
+    function canCurrentUserEditAttendance() {
+      if (!currentUser) return false;
+      if (Number(currentUser.id) === 1) return true;
+      const p = currentUser.perms || {};
+      return Boolean(p.editAtt || (p.editAtt === undefined && p.salary));
+    }
+
     function applyEmployeePresetPerms() {
       ['perm-dashboard','perm-employees','perm-edit-emp','perm-export-emp','perm-salary','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-mgr','perm-approve-hr','perm-custody','perm-insurance','perm-users']
         .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
@@ -2198,6 +2303,24 @@
         is5Percent: document.getElementById('m-is5pct').checked
       });
       document.getElementById('m-tier-preview').innerText = `شريحة الإجازات المحسوبة: ${ent.label} (${ent.regular} اعتيادية + ${ent.casual} عارضة)`;
+      if (!document.getElementById('edit-emp-id')?.value) {
+        const annInp = document.getElementById('m-annual-balance');
+        const casInp = document.getElementById('m-casual-balance');
+        if (annInp) annInp.value = ent.regular;
+        if (casInp) casInp.value = ent.casual;
+      }
+    }
+
+    function resetModalBalancesToTier() {
+      const ent = computeLeaveEntitlement({
+        hireDate: document.getElementById('m-hire').value,
+        birthDate: document.getElementById('m-birth').value,
+        insuranceYears: document.getElementById('m-ins-years').value,
+        is5Percent: document.getElementById('m-is5pct').checked
+      });
+      document.getElementById('m-annual-balance').value = ent.regular;
+      document.getElementById('m-casual-balance').value = ent.casual;
+      showToast('تمت إعادة ضبط حقلي الرصيد حسب الشريحة (اضغط حفظ للتأكيد)');
     }
 
     function calculateInsuranceDurationText(startDateStr) {
@@ -2266,6 +2389,9 @@
         document.getElementById('m-ins-start-date').value = e.insStartDate || '';
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
+        const entEdit = computeLeaveEntitlement(e);
+        document.getElementById('m-annual-balance').value = e.annualBalance !== undefined ? e.annualBalance : entEdit.regular;
+        document.getElementById('m-casual-balance').value = e.casualBalance !== undefined ? e.casualBalance : entEdit.casual;
       } else {
         document.getElementById('emp-modal-title').innerText = '➕ إضافة موظف جديد';
         document.getElementById('edit-emp-id').value = '';
@@ -2325,16 +2451,21 @@
       }
 
       const ent = computeLeaveEntitlement({ hireDate, birthDate, insuranceYears, is5Percent });
+      const rawAnnBal = document.getElementById('m-annual-balance')?.value;
+      const rawCasBal = document.getElementById('m-casual-balance')?.value;
 
       if (idVal) {
         const idx = employees.findIndex(x => x.id === Number(idVal));
         if (idx > -1) {
+          const prevAnnual = employees[idx].annualBalance !== undefined ? employees[idx].annualBalance : ent.regular;
+          const prevCasual = employees[idx].casualBalance !== undefined ? employees[idx].casualBalance : ent.casual;
           employees[idx] = {
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
             hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
-            annualBalance: ent.regular, casualBalance: ent.casual
+            annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
+            casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
         }
       } else {
@@ -2343,7 +2474,8 @@
           id: newId, code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
           hireDate, birthDate, insuranceYears, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
-          annualBalance: ent.regular, casualBalance: ent.casual
+          annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
+          casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
       }
 
@@ -2462,11 +2594,17 @@
     }
 
     function addBonusRecord() {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية تسجيل أو تعديل المكافآت والحوافز', '🔒');
+        return;
+      }
+      const editId = document.getElementById('edit-bonus-id')?.value;
+      const editCycle = document.getElementById('edit-bonus-cycle')?.value;
       const empId = Number(document.getElementById('bonus-emp-select').value);
       const e = employees.find(x => x.id === empId);
       if (!e) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
 
-      const cycle = document.getElementById('cycle-select')?.value || '2026-12';
+      const cycle = editCycle || document.getElementById('cycle-select')?.value || '2026-12';
       const type = document.getElementById('bonus-type').value;
       const mode = document.getElementById('bonus-calc-mode').value;
       const rawVal = Number(document.getElementById('bonus-input-val').value) || 0;
@@ -2482,29 +2620,80 @@
         ? `${rawVal} يوم من الأساسي`
         : (mode === 'percent' ? `${rawVal}% من الأساسي` : 'مبلغ مقطوع');
 
-      monthlyBonuses.unshift({
-        id: Date.now(),
-        cycle,
-        empId: e.id,
-        empName: e.name,
-        dept: e.dept,
-        section: e.section,
-        type,
-        mode,
-        rawVal,
-        formulaLabel,
-        amount,
-        notes
-      });
+      if (editId) {
+        const idx = monthlyBonuses.findIndex(b => String(b.id) === String(editId));
+        if (idx > -1) {
+          monthlyBonuses[idx] = {
+            ...monthlyBonuses[idx],
+            cycle, empId: e.id, empName: e.name, dept: e.dept, section: e.section,
+            type, mode, rawVal, formulaLabel, amount, notes
+          };
+          showToast('تم تعديل المكافأة / الحافز بنجاح', '✏️');
+        }
+      } else {
+        monthlyBonuses.unshift({
+          id: Date.now(),
+          cycle,
+          empId: e.id,
+          empName: e.name,
+          dept: e.dept,
+          section: e.section,
+          type,
+          mode,
+          rawVal,
+          formulaLabel,
+          amount,
+          notes
+        });
+        showToast('تم اعتماد وإضافة المكافأة / الحافز للشهر بنجاح', '🏆');
+      }
 
-      document.getElementById('bonus-notes').value = '';
+      resetBonusForm();
       persistAll();
       refreshAllViews();
-      showToast('تم اعتماد وإضافة المكافأة / الحافز للشهر بنجاح', '🏆');
+    }
+
+    function editBonusRecord(id) {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية تعديل المكافآت والحوافز', '🔒');
+        return;
+      }
+      const b = monthlyBonuses.find(x => String(x.id) === String(id));
+      if (!b) return;
+      document.getElementById('bonus-form-title').innerText = `✏️ تعديل مكافأة / حافز: ${b.empName}`;
+      document.getElementById('btn-cancel-bonus-edit').classList.remove('hidden');
+      document.getElementById('btn-save-bonus').innerText = '💾 حفظ التعديلات على المكافأة / الحافز';
+      document.getElementById('edit-bonus-id').value = b.id;
+      document.getElementById('edit-bonus-cycle').value = b.cycle || document.getElementById('cycle-select')?.value || '2026-12';
+      document.getElementById('bonus-emp-select').value = b.empId;
+      document.getElementById('bonus-type').value = b.type || 'حافز إنتاج / تميز';
+      document.getElementById('bonus-calc-mode').value = b.mode || 'fixed';
+      document.getElementById('bonus-input-val').value = b.rawVal !== undefined ? b.rawVal : (b.amount || 0);
+      document.getElementById('bonus-notes').value = b.notes || '';
+      calcBonusPreview();
+      document.getElementById('bonus-form-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetBonusForm() {
+      const titleEl = document.getElementById('bonus-form-title');
+      if (titleEl) titleEl.innerText = '🏆 إضافة مكافأة أو حافز خلال الشهر (على الأساسي)';
+      document.getElementById('btn-cancel-bonus-edit')?.classList.add('hidden');
+      const saveBtn = document.getElementById('btn-save-bonus');
+      if (saveBtn) saveBtn.innerText = '➕ اعتماد وإضافة المكافأة / الحافز للشهر';
+      document.getElementById('edit-bonus-id').value = '';
+      document.getElementById('edit-bonus-cycle').value = '';
+      document.getElementById('bonus-input-val').value = 2;
+      document.getElementById('bonus-notes').value = '';
+      calcBonusPreview();
     }
 
     function deleteBonusRecord(id) {
-      monthlyBonuses = monthlyBonuses.filter(b => b.id !== id);
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية حذف المكافآت والحوافز', '🔒');
+        return;
+      }
+      monthlyBonuses = monthlyBonuses.filter(b => String(b.id) !== String(id));
+      if (String(document.getElementById('edit-bonus-id')?.value) === String(id)) resetBonusForm();
       persistAll();
       refreshAllViews();
       showToast('تم حذف المكافأة / الحافز', '🗑️');
@@ -2520,32 +2709,35 @@
       const tbody = document.getElementById('bonuses-tbody');
       if (!tbody) return;
       const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
-      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
-      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+      const cycleFilter = document.getElementById('bonus-cycle-filter')?.value || 'current';
+      const canEdit = canCurrentUserEditAttendance();
 
       const list = monthlyBonuses.filter(b => {
-        if (b.cycle && b.cycle !== cycleVal) return false;
-        if (scopeDept && b.dept !== scopeDept) return false;
-        if (scopeSec && b.section !== scopeSec) return false;
+        if (cycleFilter === 'current' && b.cycle && b.cycle !== cycleVal) return false;
+        if (!isEmployeeInUserScope({ dept: b.dept, section: b.section }, currentUser)) return false;
         return true;
       });
 
       tbody.innerHTML = list.length
         ? list.map(b => `
           <tr class="hover:bg-slate-50">
-            <td class="p-3 font-extrabold text-slate-900">${b.empName}</td>
-            <td class="p-3 text-slate-600">${b.dept} - ${b.section}</td>
-            <td class="p-3">
-              <div class="font-bold text-emerald-800">${b.type}</div>
-              <div class="text-[11px] text-slate-500">${b.formulaLabel || ''}</div>
+            <td class="p-3 font-extrabold text-slate-900">
+              <div>${escapePayslipText(b.empName)}</div>
+              ${cycleFilter === 'all' ? `<div class="text-[10px] text-slate-500">دورة: ${escapePayslipText(b.cycle || '-')}</div>` : ''}
             </td>
-            <td class="p-3 text-slate-600">${b.notes || '-'}</td>
+            <td class="p-3 text-slate-600">${escapePayslipText(b.dept)} - ${escapePayslipText(b.section)}</td>
+            <td class="p-3">
+              <div class="font-bold text-emerald-800">${escapePayslipText(b.type)}</div>
+              <div class="text-[11px] text-slate-500">${escapePayslipText(b.formulaLabel || '')}</div>
+            </td>
+            <td class="p-3 text-slate-600">${escapePayslipText(b.notes || '-')}</td>
             <td class="p-3 font-black text-emerald-700">+ ${Number(b.amount || 0).toLocaleString()} ج.م</td>
-            <td class="p-3 text-center">
-              <button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>
+            <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              ${canEdit ? `<button onclick="editBonusRecord(${b.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px]">✏️ تعديل</button>
+              <button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px]">حذف</button>` : '-'}
             </td>
           </tr>`).join('')
-        : `<tr><td colspan="6" class="p-5 text-center text-slate-400 font-bold">لا توجد مكافآت أو حوافز مسجلة في هذه الدورة المالية بعد</td></tr>`;
+        : `<tr><td colspan="6" class="p-5 text-center text-slate-400 font-bold">لا توجد مكافآت أو حوافز مسجلة في هذا النطاق بعد</td></tr>`;
     }
 
     // --- ATTENDANCE & PAYROLL ---
@@ -2615,12 +2807,17 @@
     }
 
     function saveAttendanceEntry() {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية تسجيل أو تعديل حركات الحضور والإضافي والغياب', '🔒');
+        return;
+      }
       const editId = document.getElementById('edit-att-id').value;
+      const editCycle = document.getElementById('edit-att-cycle')?.value;
       const empId = Number(document.getElementById('att-emp-select').value);
       const e = employees.find(x => x.id === empId);
       if (!e) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
 
-      const cycle = document.getElementById('cycle-select').value;
+      const cycle = editCycle || document.getElementById('cycle-select').value;
       const date = document.getElementById('att-date').value || new Date().toISOString().slice(0, 10);
       const otMode = document.getElementById('att-ot-mode')?.value || 'hourly';
       const otDay = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
@@ -2633,8 +2830,10 @@
       const defaultNote = otMode === 'fixed' ? `سهرة / إضافي ثابت (${fixedOtAmount} ج.م × ${fixedOtCount})` : 'حركة إضافي / حضور';
       const notes = document.getElementById('att-notes').value.trim() || defaultNote;
 
+      const existing = editId ? attendanceLogs.find(x => String(x.id) === String(editId)) : null;
+      const hasConverted = existing && Array.isArray(existing.convertedHistory) && existing.convertedHistory.length > 0;
       const hasOt = otMode === 'hourly' ? (otDay > 0 || otNight > 0) : (fixedOtAmount > 0 && fixedOtCount > 0);
-      if (!hasOt && unexcused === 0 && excused === 0) {
+      if (!hasOt && unexcused === 0 && excused === 0 && !hasConverted) {
         showToast('أدخل ساعات إضافي أو سهرة ثابتة أو أيام غياب لحفظها', '⚠️');
         return;
       }
@@ -2677,12 +2876,23 @@
     }
 
     function editAttendanceEntry(id) {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية تعديل حركات الحضور والغياب', '🔒');
+        return;
+      }
       const log = attendanceLogs.find(x => String(x.id) === String(id));
       if (!log) return;
       document.getElementById('att-form-title').innerText = `✏️ تعديل حركة محفوظة للموظف: ${log.empName}`;
       document.getElementById('btn-cancel-att-edit').classList.remove('hidden');
       document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ التعديلات على الحركة</span>';
       document.getElementById('edit-att-id').value = log.id;
+      document.getElementById('edit-att-cycle').value = log.cycle || document.getElementById('cycle-select').value;
+      if (log.cycle) {
+        const cycleSel = document.getElementById('cycle-select');
+        if (cycleSel && Array.from(cycleSel.options).some(o => o.value === log.cycle)) {
+          cycleSel.value = log.cycle;
+        }
+      }
       document.getElementById('att-emp-select').value = log.empId;
       document.getElementById('att-date').value = log.date || '';
       const modeSel = document.getElementById('att-ot-mode');
@@ -2709,6 +2919,10 @@
     }
 
     function deleteAttendanceEntry(id) {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية حذف حركات الحضور والغياب', '🔒');
+        return;
+      }
       attendanceLogs = attendanceLogs.filter(x => String(x.id) !== String(id));
       if (String(document.getElementById('edit-att-id').value) === String(id)) resetAttForm();
       persistAll();
@@ -2721,6 +2935,7 @@
       document.getElementById('btn-cancel-att-edit').classList.add('hidden');
       document.getElementById('btn-save-att').innerHTML = '<span>💾</span> <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
       document.getElementById('edit-att-id').value = '';
+      if (document.getElementById('edit-att-cycle')) document.getElementById('edit-att-cycle').value = '';
       document.getElementById('att-ot-day').value = 0;
       document.getElementById('att-ot-night').value = 0;
       document.getElementById('att-fixed-count').value = 1;
@@ -2831,14 +3046,36 @@
       const tbody = document.getElementById('attendance-ledger-tbody');
       if (!tbody) return;
       const cycleVal = document.getElementById('cycle-select')?.value || '2026-12';
+      const cycleFilter = document.getElementById('att-ledger-cycle-filter')?.value || 'current';
+      const typeFilter = document.getElementById('att-ledger-type-filter')?.value || 'all';
       const q = (document.getElementById('att-ledger-search')?.value || '').trim().toLowerCase();
-      const scopeDept = currentUser && currentUser.deptScope ? currentUser.deptScope : '';
-      const scopeSec = currentUser && currentUser.secScope ? currentUser.secScope : '';
+      const canEdit = canCurrentUserEditAttendance();
 
-      const list = attendanceLogs.filter(log => {
-        if (log.cycle && log.cycle !== cycleVal) return false;
-        if (scopeDept && log.dept !== scopeDept) return false;
-        if (scopeSec && log.section !== scopeSec) return false;
+      const scopedAll = attendanceLogs.filter(log => isEmployeeInUserScope({ dept: log.dept, section: log.section }, currentUser));
+      const otherCyclesCount = scopedAll.filter(log => log.cycle && log.cycle !== cycleVal).length;
+      const noteEl = document.getElementById('att-other-cycles-note');
+      if (noteEl) {
+        if (cycleFilter === 'current' && otherCyclesCount > 0) {
+          noteEl.classList.remove('hidden');
+          noteEl.innerHTML = `
+            <span>يوجد عدد <strong>${otherCyclesCount}</strong> حركة محفوظة في دورات مالية أخرى (سابقة أو قادمة).</span>
+            <button type="button" onclick="document.getElementById('att-ledger-cycle-filter').value='all'; renderAttendanceLedger();" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px]">عرض جميع الدورات الآن</button>
+          `;
+        } else {
+          noteEl.classList.add('hidden');
+        }
+      }
+
+      const list = scopedAll.filter(log => {
+        if (cycleFilter === 'current' && log.cycle && log.cycle !== cycleVal) return false;
+        const hasAbs = (Number(log.unexcused || 0) > 0) || (Number(log.excused || 0) > 0);
+        const hasConv = Array.isArray(log.convertedHistory) && log.convertedHistory.length > 0;
+        const hasOt = log.otMode === 'fixed'
+          ? (Number(log.fixedOtAmount || 0) * Number(log.fixedOtCount || 0) > 0)
+          : (Number(log.otDay || 0) + Number(log.otNight || 0) > 0);
+        if (typeFilter === 'absences' && !hasAbs) return false;
+        if (typeFilter === 'converted' && !hasConv) return false;
+        if (typeFilter === 'overtime' && !hasOt) return false;
         if (q && !(log.empName || '').toLowerCase().includes(q)) return false;
         return true;
       });
@@ -2853,35 +3090,356 @@
           const uRate = log.unexcusedRate || 'auto';
           const uEffDays = calculateUnexcusedDeductionDays(uDays, uRate);
           const unexcusedVal = uEffDays * dayRate;
-          const excusedVal = (Number(log.excused) || 0) * dayRate;
+          const exDays = Number(log.excused || 0);
+          const excusedVal = exDays * dayRate;
           const netEffect = Math.round(otVal - unexcusedVal - excusedVal);
+          const convHistory = Array.isArray(log.convertedHistory) ? log.convertedHistory : [];
 
           const otDesc = log.otMode === 'fixed'
             ? `<span class="font-extrabold text-emerald-800">${Number(log.fixedOtCount || 0)} سهرة ثابتة × ${Number(log.fixedOtAmount || 0)} ج.م</span>`
             : `${Number(log.otDay || 0)} نهاري / ${Number(log.otNight || 0)} ليلي`;
 
+          const convBadgesHtml = convHistory.map(h => `
+            <div class="mt-1 p-1.5 rounded-lg bg-blue-50 border border-blue-200 text-[10px] text-blue-950 flex flex-wrap items-center justify-between gap-1">
+              <span><strong>محوّل لإجازة (${escapePayslipText(h.leaveType)}):</strong> ${h.days} يوم (الأصل: ${h.takenFromUnexcused ? h.takenFromUnexcused + ' بدون إذن ' : ''}${h.takenFromExcused ? h.takenFromExcused + ' بإذن' : ''})</span>
+              ${canEdit ? `<button type="button" onclick="revertConvertedAbsence(${log.id}, ${h.leaveId})" class="px-1.5 py-0.5 rounded bg-white border border-blue-300 hover:bg-rose-50 hover:text-rose-700 font-extrabold text-[10px]">تراجع لإرجاعه غياب</button>` : ''}
+            </div>`).join('');
+
           return `
-            <tr class="hover:bg-slate-50">
-              <td class="p-3 font-bold text-slate-700">${log.date || '-'}</td>
-              <td class="p-3 font-extrabold text-slate-900">${log.empName}</td>
-              <td class="p-3 text-slate-600">${log.dept} - ${log.section}</td>
+            <tr class="hover:bg-slate-50 ${convHistory.length && uDays === 0 && exDays === 0 ? 'bg-blue-50/20' : ''}">
+              <td class="p-3 font-bold text-slate-700 whitespace-nowrap">
+                <div>${escapePayslipText(log.date || '-')}</div>
+                <div class="text-[10px] text-slate-500">${escapePayslipText(log.cycle || '')}</div>
+              </td>
+              <td class="p-3 font-extrabold text-slate-900">${escapePayslipText(log.empName)}</td>
+              <td class="p-3 text-slate-600">${escapePayslipText(log.dept)} - ${escapePayslipText(log.section)}</td>
               <td class="p-3">
                 <div>${otDesc}</div>
                 <div class="text-[11px] font-bold text-emerald-700">+ ${Math.round(otVal).toLocaleString()} ج.م</div>
               </td>
               <td class="p-3 text-rose-700 font-bold">
-                ${uDays > 0 ? `<div>${uDays} يوم (${getUnexcusedRateLabel(uRate)})</div><div class="text-[10px]">خصم ${uEffDays.toFixed(2)} يوم (-${Math.round(unexcusedVal).toLocaleString()} ج.م)</div>` : '-'}
+                ${uDays > 0 ? `<div>${uDays} يوم (${getUnexcusedRateLabel(uRate)})</div><div class="text-[10px]">خصم ${uEffDays.toFixed(2)} يوم (-${Math.round(unexcusedVal).toLocaleString()} ج.م)</div>` : '<span class="text-slate-400">-</span>'}
               </td>
-              <td class="p-3 text-amber-700 font-bold">${Number(log.excused) > 0 ? `${log.excused} يوم (-${Math.round(excusedVal).toLocaleString()} ج.م)` : '-'}</td>
+              <td class="p-3 text-amber-700 font-bold">${exDays > 0 ? `${exDays} يوم (-${Math.round(excusedVal).toLocaleString()} ج.م)` : '<span class="text-slate-400">-</span>'}</td>
               <td class="p-3 font-black ${netEffect >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${netEffect >= 0 ? '+' : ''}${netEffect.toLocaleString()} ج.م</td>
-              <td class="p-3 text-slate-600">${log.notes || '-'}</td>
+              <td class="p-3 text-slate-600 min-w-[200px]">
+                <div>${escapePayslipText(log.notes || '-')}</div>
+                ${convBadgesHtml}
+              </td>
               <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-                <button onclick="editAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[11px]">✏️ تعديل</button>
-                <button onclick="deleteAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">🗑️ حذف</button>
+                ${canEdit && (uDays > 0 || exDays > 0) ? `<button onclick="openConvertAbsenceModal(${log.id})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px]">تحويل لإجازة</button>` : ''}
+                ${canEdit ? `<button onclick="editAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">✏️ تعديل</button>
+                <button onclick="deleteAttendanceEntry(${log.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">🗑️ حذف</button>` : '-'}
               </td>
             </tr>`;
         }).join('')
-        : `<tr><td colspan="9" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات إضافي أو غيابات محفوظة في هذه الدورة بعد</td></tr>`;
+        : `<tr><td colspan="9" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات إضافي أو غيابات مطابقة للتصفية الحالية</td></tr>`;
+    }
+
+    // --- CONVERT ABSENCE <-> LEAVE (FULL AUDIT TRAIL PRESERVATION) ---
+    function openConvertAbsenceModal(logId) {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية تحويل حركات الغياب', '🔒');
+        return;
+      }
+      const log = attendanceLogs.find(x => String(x.id) === String(logId));
+      if (!log) return;
+      const totalAbsDays = (Number(log.unexcused) || 0) + (Number(log.excused) || 0);
+      if (totalAbsDays <= 0) {
+        showToast('لا توجد أيام غياب متبقية في هذه الحركة لتحويلها', '⚠️');
+        return;
+      }
+      document.getElementById('conv-att-id').value = log.id;
+      document.getElementById('conv-days').value = totalAbsDays;
+      document.getElementById('conv-days').max = totalAbsDays;
+      const baseDate = log.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('conv-from').value = baseDate;
+      document.getElementById('conv-to').value = baseDate;
+      document.getElementById('conv-leave-type').value = 'سنوية';
+      document.getElementById('conv-target-status').value = canCurrentUserFinalApproveLeave() ? 'approved' : (canCurrentUserManagerApproveLeave() ? 'pending_hr' : 'pending_mgr');
+      document.getElementById('conv-notes').value = '';
+
+      const emp = employees.find(x => x.id === log.empId);
+      const annAvail = emp ? getAvailableLeaveBalance(emp, 'سنوية') : 0;
+      const casAvail = emp ? getAvailableLeaveBalance(emp, 'عارضة') : 0;
+      document.getElementById('conv-abs-summary').innerHTML = `
+        <div>الموظف: <strong>${escapePayslipText(log.empName)}</strong> • تاريخ الحركة: <strong>${escapePayslipText(baseDate)}</strong></div>
+        <div>المسجل حالياً: <span class="text-rose-700">${Number(log.unexcused || 0)} يوم بدون إذن</span> • <span class="text-amber-700">${Number(log.excused || 0)} يوم بإذن</span> (الإجمالي: ${totalAbsDays} يوم)</div>
+        <div>رصيد الإجازات الحالي: <span class="text-emerald-800">${annAvail} اعتيادي</span> | <span class="text-amber-800">${casAvail} عارضة</span></div>
+      `;
+      updateConvAbsHint();
+      document.getElementById('convert-abs-modal').classList.remove('hidden');
+    }
+
+    function closeConvertAbsenceModal() {
+      document.getElementById('convert-abs-modal')?.classList.add('hidden');
+    }
+
+    function updateConvAbsHint() {
+      const logId = document.getElementById('conv-att-id')?.value;
+      const log = attendanceLogs.find(x => String(x.id) === String(logId));
+      const hint = document.getElementById('conv-abs-hint');
+      if (!log || !hint) return;
+      const emp = employees.find(x => x.id === log.empId);
+      const leaveType = document.getElementById('conv-leave-type').value;
+      const reqDays = Number(document.getElementById('conv-days').value) || 0;
+      const targetStatus = document.getElementById('conv-target-status').value;
+      const totalAbs = (Number(log.unexcused) || 0) + (Number(log.excused) || 0);
+
+      if (reqDays <= 0 || reqDays > totalAbs) {
+        hint.className = 'p-2.5 rounded-xl bg-rose-50 border border-rose-200 font-bold text-rose-800';
+        hint.innerText = `عدد الأيام يجب أن يكون بين 0.5 و ${totalAbs} يوم.`;
+        return;
+      }
+      if (emp && targetStatus === 'approved' && (leaveType === 'سنوية' || leaveType === 'عارضة')) {
+        const avail = getAvailableLeaveBalance(emp, leaveType);
+        if (reqDays > avail) {
+          hint.className = 'p-2.5 rounded-xl bg-rose-50 border border-rose-200 font-bold text-rose-800';
+          hint.innerText = `تنبيه: رصيد (${leaveType}) المتاح هو ${avail} يوم فقط ولا يكفي لخصم ${reqDays} يوم. اختر نوعاً آخر (مثل بدون أجر) أو عدّل رصيد الموظف أولاً.`;
+          return;
+        }
+        hint.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-900';
+        hint.innerText = `سيتم إلغاء خصم ${reqDays} يوم غياب، وخصمها من رصيد (${leaveType}) ليصبح المتبقي ${avail - reqDays} يوم، مع حفظ أصل حركة الغياب في السجل.`;
+        return;
+      }
+      hint.className = 'p-2.5 rounded-xl bg-blue-50 border border-blue-200 font-bold text-blue-900';
+      hint.innerText = `سيتم رفع خصم ${reqDays} يوم غياب من الراتب وإنشاء طلب إجازة (${leaveType}) مع حفظ أصل حركة الغياب للمراجعة.`;
+    }
+
+    function confirmConvertAbsenceToLeave() {
+      const logId = document.getElementById('conv-att-id')?.value;
+      const logIdx = attendanceLogs.findIndex(x => String(x.id) === String(logId));
+      if (logIdx === -1) return;
+      const log = attendanceLogs[logIdx];
+      const emp = employees.find(x => x.id === log.empId);
+      if (!emp) { showToast('تعذر العثور على ملف الموظف', '⚠️'); return; }
+
+      const totalAbs = (Number(log.unexcused) || 0) + (Number(log.excused) || 0);
+      const days = Number(document.getElementById('conv-days').value) || 0;
+      const leaveType = document.getElementById('conv-leave-type').value;
+      const from = document.getElementById('conv-from').value || log.date || new Date().toISOString().slice(0, 10);
+      const to = document.getElementById('conv-to').value || from;
+      const targetStatus = document.getElementById('conv-target-status').value;
+      const convNotes = (document.getElementById('conv-notes').value || '').trim() || 'تم التحويل من غياب بموافقة الإدارة';
+
+      if (days <= 0 || days > totalAbs) {
+        showToast(`أدخل عدداً صحيحاً من الأيام (الحد الأقصى ${totalAbs} يوم)`, '⚠️');
+        return;
+      }
+
+      const ent = computeLeaveEntitlement(emp);
+      if (targetStatus === 'approved' && (leaveType === 'سنوية' || leaveType === 'عارضة')) {
+        const avail = getAvailableLeaveBalance(emp, leaveType);
+        if (days > avail) {
+          showToast(`الرصيد المتاح (${avail} يوم) لا يكفي لنوع الإجازة (${leaveType})`, '⚠️');
+          return;
+        }
+        if (leaveType === 'سنوية') emp.annualBalance = avail - days;
+        if (leaveType === 'عارضة') emp.casualBalance = avail - days;
+      }
+
+      // Deduct converted days from unexcused first (higher penalty), then excused
+      const curUnex = Number(log.unexcused) || 0;
+      const curEx = Number(log.excused) || 0;
+      const takenFromUnexcused = Math.min(curUnex, days);
+      const takenFromExcused = Math.min(curEx, Math.max(0, days - takenFromUnexcused));
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const leaveId = Date.now();
+      const statusText = targetStatus === 'approved'
+        ? 'معتمدة نهائياً (HR)'
+        : (targetStatus === 'pending_hr' ? 'بانتظار اعتماد HR النهائي' : 'بانتظار موافقة المدير المباشر');
+
+      leaves.unshift({
+        id: leaveId,
+        empId: emp.id,
+        empName: emp.name,
+        dept: emp.dept,
+        section: emp.section,
+        type: leaveType,
+        days,
+        from,
+        to,
+        notes: `${convNotes} (محوّلة من حركة غياب بتاريخ ${log.date || todayStr})`,
+        status: statusText,
+        submittedBy: currentUser?.displayName || 'الموارد البشرية',
+        submittedAt: todayStr,
+        mgrApprovedBy: targetStatus !== 'pending_mgr' ? (currentUser?.displayName || 'المدير المباشر') : '',
+        mgrApprovedAt: targetStatus !== 'pending_mgr' ? todayStr : '',
+        hrApprovedBy: targetStatus === 'approved' ? (currentUser?.displayName || 'الموارد البشرية') : '',
+        hrApprovedAt: targetStatus === 'approved' ? todayStr : '',
+        sourceAttLogId: log.id
+      });
+
+      const historyArr = Array.isArray(log.convertedHistory) ? log.convertedHistory : [];
+      historyArr.push({
+        leaveId,
+        leaveType,
+        days,
+        from,
+        to,
+        takenFromUnexcused,
+        takenFromExcused,
+        convertedAt: todayStr,
+        convertedBy: currentUser?.displayName || 'الموارد البشرية',
+        notes: convNotes
+      });
+
+      attendanceLogs[logIdx] = {
+        ...log,
+        unexcused: Math.max(0, curUnex - takenFromUnexcused),
+        excused: Math.max(0, curEx - takenFromExcused),
+        convertedHistory: historyArr
+      };
+
+      persistAll();
+      closeConvertAbsenceModal();
+      refreshAllViews();
+      showToast(`تم تحويل ${days} يوم غياب إلى إجازة (${leaveType}) مع حفظ أصل الحركة ✔️`);
+    }
+
+    function revertConvertedAbsence(logId, leaveId) {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية التراجع عن تحويل الغياب', '🔒');
+        return;
+      }
+      const logIdx = attendanceLogs.findIndex(x => String(x.id) === String(logId));
+      if (logIdx === -1) return;
+      const log = attendanceLogs[logIdx];
+      const historyArr = Array.isArray(log.convertedHistory) ? log.convertedHistory : [];
+      const hIdx = historyArr.findIndex(h => String(h.leaveId) === String(leaveId));
+      if (hIdx === -1) return;
+      const h = historyArr[hIdx];
+
+      // Refund linked leave balance if still final approved
+      const lv = leaves.find(x => String(x.id) === String(leaveId));
+      if (lv) {
+        if (isLeaveFinalApproved(lv.status)) {
+          const emp = employees.find(x => x.id === lv.empId);
+          if (emp) {
+            const ent = computeLeaveEntitlement(emp);
+            if (lv.type === 'سنوية') {
+              emp.annualBalance = (emp.annualBalance !== undefined ? Number(emp.annualBalance) : ent.regular) + Number(lv.days || 0);
+            } else if (lv.type === 'عارضة') {
+              emp.casualBalance = (emp.casualBalance !== undefined ? Number(emp.casualBalance) : ent.casual) + Number(lv.days || 0);
+            }
+          }
+        }
+        lv.status = 'ملغاة (تم إرجاعها غياب)';
+      }
+
+      historyArr.splice(hIdx, 1);
+      attendanceLogs[logIdx] = {
+        ...log,
+        unexcused: (Number(log.unexcused) || 0) + (Number(h.takenFromUnexcused) || 0),
+        excused: (Number(log.excused) || 0) + (Number(h.takenFromExcused) || 0),
+        convertedHistory: historyArr,
+        notes: `${log.notes || ''} [تراجع عن تحويل إجازة ${h.days} يوم]`.trim()
+      };
+
+      persistAll();
+      refreshAllViews();
+      showToast(`تم التراجع وإعادة ${h.days} يوم كغياب في السجل واسترداد رصيد الإجازة`);
+    }
+
+    function openConvertLeaveModal(leaveId) {
+      if (!canCurrentUserEditAttendance()) {
+        showToast('ليس لديك صلاحية تحويل الإجازات إلى غياب', '🔒');
+        return;
+      }
+      const l = leaves.find(x => String(x.id) === String(leaveId));
+      if (!l) return;
+      document.getElementById('conv-leave-id').value = l.id;
+      document.getElementById('conv-abs-kind').value = 'unexcused';
+      document.getElementById('conv-abs-rate').value = '1';
+      document.getElementById('conv-abs-notes').value = '';
+      onConvAbsKindChange();
+
+      const mainCycleSel = document.getElementById('cycle-select');
+      const convCycleSel = document.getElementById('conv-abs-cycle');
+      if (mainCycleSel && convCycleSel) {
+        convCycleSel.innerHTML = mainCycleSel.innerHTML;
+        convCycleSel.value = mainCycleSel.value;
+      }
+
+      document.getElementById('conv-leave-summary').innerHTML = `
+        <div>الموظف: <strong>${escapePayslipText(l.empName)}</strong> • الإجازة: <strong>${escapePayslipText(l.type)} (${l.days} يوم)</strong></div>
+        <div>الفترة: ${escapePayslipText(l.from)} إلى ${escapePayslipText(l.to)} • الحالة الحالية: ${escapePayslipText(l.status)}</div>
+        ${isLeaveFinalApproved(l.status) ? '<div class="text-emerald-800">سيتم استرداد أيام الإجازة تلقائياً إلى رصيد الموظف عند التحويل.</div>' : ''}
+      `;
+      document.getElementById('convert-leave-modal').classList.remove('hidden');
+    }
+
+    function closeConvertLeaveModal() {
+      document.getElementById('convert-leave-modal')?.classList.add('hidden');
+    }
+
+    function onConvAbsKindChange() {
+      const kind = document.getElementById('conv-abs-kind')?.value || 'unexcused';
+      document.getElementById('conv-abs-rate-wrap')?.classList.toggle('hidden', kind !== 'unexcused');
+    }
+
+    function confirmConvertLeaveToAbsence() {
+      const leaveId = document.getElementById('conv-leave-id')?.value;
+      const l = leaves.find(x => String(x.id) === String(leaveId));
+      if (!l) return;
+
+      // If this leave originated from an absence log that still exists, cleanly restore it
+      if (l.sourceAttLogId) {
+        const linkedLog = attendanceLogs.find(x => String(x.id) === String(l.sourceAttLogId));
+        if (linkedLog && Array.isArray(linkedLog.convertedHistory) && linkedLog.convertedHistory.some(h => String(h.leaveId) === String(l.id))) {
+          closeConvertLeaveModal();
+          revertConvertedAbsence(linkedLog.id, l.id);
+          return;
+        }
+      }
+
+      const absKind = document.getElementById('conv-abs-kind').value;
+      const absRate = absKind === 'unexcused' ? document.getElementById('conv-abs-rate').value : '1';
+      const cycle = document.getElementById('conv-abs-cycle').value || document.getElementById('cycle-select').value;
+      const convNotes = (document.getElementById('conv-abs-notes').value || '').trim() || 'تحويل إجازة إلى غياب';
+      const days = Number(l.days) || 0;
+
+      if (isLeaveFinalApproved(l.status)) {
+        const emp = employees.find(x => x.id === l.empId);
+        if (emp) {
+          const ent = computeLeaveEntitlement(emp);
+          if (l.type === 'سنوية') {
+            emp.annualBalance = (emp.annualBalance !== undefined ? Number(emp.annualBalance) : ent.regular) + days;
+          } else if (l.type === 'عارضة') {
+            emp.casualBalance = (emp.casualBalance !== undefined ? Number(emp.casualBalance) : ent.casual) + days;
+          }
+        }
+      }
+
+      const newLogId = Date.now();
+      attendanceLogs.unshift({
+        id: newLogId,
+        cycle,
+        date: l.from || new Date().toISOString().slice(0, 10),
+        empId: l.empId,
+        empName: l.empName,
+        dept: l.dept,
+        section: l.section,
+        otMode: 'hourly',
+        otDay: 0,
+        otNight: 0,
+        fixedOtAmount: 0,
+        fixedOtCount: 0,
+        unexcused: absKind === 'unexcused' ? days : 0,
+        unexcusedRate: absRate,
+        excused: absKind === 'excused' ? days : 0,
+        notes: `${convNotes} (أصلها إجازة ${l.type})`,
+        sourceLeaveId: l.id
+      });
+
+      l.status = 'محولة إلى غياب';
+      l.convertedToAttId = newLogId;
+
+      persistAll();
+      closeConvertLeaveModal();
+      refreshAllViews();
+      showToast(`تم تحويل إجازة ${l.empName} (${days} يوم) إلى غياب مخصوم بالرواتب`);
     }
 
     function exportPayrollCSV() {
@@ -3269,11 +3827,13 @@
       tbody.innerHTML = scopedLeaves.length
         ? scopedLeaves.map(l => {
             const isCanceled = (l.status || '').startsWith('ملغاة');
+            const isConvertedToAbs = l.status === 'محولة إلى غياب';
+            const isInactive = isCanceled || isConvertedToAbs;
             const isFinal = isLeaveFinalApproved(l.status);
             const mgrDone = Boolean(l.mgrApprovedBy);
             const badgeCls = isFinal
               ? 'bg-emerald-100 text-emerald-800'
-              : (isCanceled ? 'bg-rose-100 text-rose-700' : (mgrDone ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'));
+              : (isInactive ? 'bg-rose-100 text-rose-700' : (mgrDone ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'));
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-3 font-extrabold text-slate-900">${escapePayslipText(l.empName)}</td>
@@ -3292,10 +3852,11 @@
                   </div>
                 </td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-                  ${!isCanceled && !mgrDone && !isFinal && canMgr ? `<button onclick="managerApproveLeave(${l.id})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px]">موافقة المدير</button>` : ''}
-                  ${!isCanceled && !isFinal && canHr ? `<button onclick="hrApproveLeave(${l.id})" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px]">اعتماد HR</button>` : ''}
+                  ${!isInactive && !mgrDone && !isFinal && canMgr ? `<button onclick="managerApproveLeave(${l.id})" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px]">موافقة المدير</button>` : ''}
+                  ${!isInactive && !isFinal && canHr ? `<button onclick="hrApproveLeave(${l.id})" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px]">اعتماد HR</button>` : ''}
+                  ${!isInactive && canCurrentUserEditAttendance() ? `<button onclick="openConvertLeaveModal(${l.id})" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px]">تحويل لغياب</button>` : ''}
                   <button onclick="printLeaveForm(${l.id})" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[10px]">طباعة</button>
-                  ${!isCanceled ? `<button onclick="editLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">تعديل</button>
+                  ${!isInactive ? `<button onclick="editLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">تعديل</button>
                   <button onclick="cancelLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">إلغاء</button>` : ''}
                   <button onclick="deleteLeaveRequest(${l.id})" class="px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">حذف</button>
                 </td>
@@ -3315,11 +3876,16 @@
     }
 
     function onLoanAmountInput() {
+      const editId = document.getElementById('edit-loan-id')?.value;
       const kind = document.getElementById('loan-kind')?.value || 'monthly';
       if (kind === 'monthly') {
         const amt = Number(document.getElementById('loan-amount')?.value) || 0;
         const instEl = document.getElementById('loan-inst');
         if (instEl) instEl.value = amt;
+        if (editId) {
+          const remEl = document.getElementById('loan-remaining');
+          if (remEl && Number(remEl.value) > amt) remEl.value = amt;
+        }
       }
     }
 
@@ -3345,6 +3911,7 @@
     }
 
     function addLoanRecord() {
+      const editId = document.getElementById('edit-loan-id')?.value;
       const empId = Number(document.getElementById('loan-emp-select')?.value);
       const e = employees.find(x => x.id === empId);
       if (!e) {
@@ -3366,25 +3933,93 @@
         return;
       }
 
-      loans.unshift({
-        id: Date.now(),
-        empId: e.id,
-        empName: e.name,
-        dept: e.dept,
-        section: e.section,
-        kind,
-        amount,
-        remaining: amount,
-        installment,
-        date,
-        desc,
-        settled: false
-      });
+      if (editId) {
+        const idx = loans.findIndex(x => String(x.id) === String(editId));
+        if (idx > -1) {
+          const remInput = Number(document.getElementById('loan-remaining')?.value);
+          const remaining = !isNaN(remInput) ? Math.max(0, Math.min(amount, remInput)) : amount;
+          loans[idx] = {
+            ...loans[idx],
+            empId: e.id,
+            empName: e.name,
+            dept: e.dept,
+            section: e.section,
+            kind,
+            amount,
+            remaining,
+            installment,
+            date,
+            desc,
+            settled: remaining <= 0
+          };
+          showToast('تم تعديل بيانات السُلفة بنجاح', '✏️');
+        }
+      } else {
+        loans.unshift({
+          id: Date.now(),
+          empId: e.id,
+          empName: e.name,
+          dept: e.dept,
+          section: e.section,
+          kind,
+          amount,
+          remaining: amount,
+          installment,
+          date,
+          desc,
+          settled: false
+        });
+        showToast('تم تسجيل السُلفة بنجاح', '💸');
+      }
 
-      document.getElementById('loan-desc').value = '';
+      resetLoanForm();
       persistAll();
       refreshAllViews();
-      showToast('تم تسجيل السُلفة بنجاح', '💸');
+    }
+
+    function editLoanRecord(id) {
+      const l = loans.find(x => String(x.id) === String(id));
+      if (!l) return;
+      document.getElementById('loan-form-title').innerText = `✏️ تعديل سُلفة: ${l.empName}`;
+      document.getElementById('btn-cancel-loan-edit')?.classList.remove('hidden');
+      document.getElementById('btn-save-loan').innerText = '💾 حفظ التعديلات على السُلفة';
+      document.getElementById('edit-loan-id').value = l.id;
+      document.getElementById('loan-emp-select').value = l.empId;
+      document.getElementById('loan-kind').value = l.kind || 'monthly';
+      onLoanKindChange();
+      document.getElementById('loan-amount').value = l.amount || 0;
+      document.getElementById('loan-inst').value = l.installment || l.amount || 0;
+      document.getElementById('loan-remaining-wrapper')?.classList.remove('hidden');
+      document.getElementById('loan-remaining').value = l.remaining !== undefined ? l.remaining : (l.amount || 0);
+      document.getElementById('loan-date').value = l.date || '';
+      document.getElementById('loan-desc').value = l.desc || '';
+      document.getElementById('loan-form-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetLoanForm() {
+      const titleEl = document.getElementById('loan-form-title');
+      if (titleEl) titleEl.innerText = '💸 تسجيل سُلفة مالية (شهرية أو مقسطة)';
+      document.getElementById('btn-cancel-loan-edit')?.classList.add('hidden');
+      const saveBtn = document.getElementById('btn-save-loan');
+      if (saveBtn) saveBtn.innerText = 'تسجيل السُلفة ✔️';
+      document.getElementById('edit-loan-id').value = '';
+      document.getElementById('loan-kind').value = 'monthly';
+      document.getElementById('loan-amount').value = 500;
+      document.getElementById('loan-inst').value = 500;
+      document.getElementById('loan-remaining').value = 0;
+      document.getElementById('loan-remaining-wrapper')?.classList.add('hidden');
+      document.getElementById('loan-desc').value = '';
+      onLoanKindChange();
+    }
+
+    function reopenLoanRecord(id) {
+      const l = loans.find(x => String(x.id) === String(id));
+      if (!l) return;
+      l.remaining = Number(l.amount || 0);
+      l.settled = false;
+      persistAll();
+      refreshAllViews();
+      showToast(`تمت إعادة فتح سُلفة ${l.empName} بكامل المبلغ (${l.remaining.toLocaleString()} ج.م)`);
     }
 
     function settleLoanRecord(id) {
@@ -3425,6 +4060,7 @@
 
     function deleteLoanRecord(id) {
       loans = loans.filter(x => String(x.id) !== String(id));
+      if (String(document.getElementById('edit-loan-id')?.value) === String(id)) resetLoanForm();
       persistAll();
       refreshAllViews();
       showToast('تم حذف سجل السُلفة', '🗑️');
@@ -3460,7 +4096,8 @@
                   ${isSettled ? 'مُسددة بالكامل' : `${dueThisMonth.toLocaleString()} ج.م`}
                 </td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-                  ${!isSettled ? `<button onclick="settleLoanRecord(${l.id})" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px]">${l.kind === 'monthly' ? 'تسوية' : 'خصم قسط'}</button>` : ''}
+                  ${!isSettled ? `<button onclick="settleLoanRecord(${l.id})" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px]">${l.kind === 'monthly' ? 'تسوية' : 'خصم قسط'}</button>` : `<button onclick="reopenLoanRecord(${l.id})" class="px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-[10px]">إعادة فتح</button>`}
+                  <button onclick="editLoanRecord(${l.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">✏️ تعديل</button>
                   <button onclick="deleteLoanRecord(${l.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">حذف</button>
                 </td>
               </tr>`;
@@ -3470,6 +4107,7 @@
 
     // --- CUSTODY MODULE ---
     function addCustodyRecord() {
+      const editId = document.getElementById('edit-cust-id')?.value;
       const empId = Number(document.getElementById('cust-emp-select')?.value);
       const e = employees.find(x => x.id === empId);
       if (!e) {
@@ -3482,21 +4120,61 @@
         showToast('أدخل وصف العُهدة أو مهمات الوقاية', '⚠️');
         return;
       }
-      custodyList.unshift({
-        id: Date.now(),
-        empId: e.id,
-        empName: e.name,
-        dept: e.dept,
-        section: e.section,
-        desc,
-        value,
-        date: new Date().toISOString().slice(0, 10),
-        status: 'مسلمة للموظف'
-      });
-      document.getElementById('cust-desc').value = '';
+      if (editId) {
+        const idx = custodyList.findIndex(x => String(x.id) === String(editId));
+        if (idx > -1) {
+          custodyList[idx] = {
+            ...custodyList[idx],
+            empId: e.id,
+            empName: e.name,
+            dept: e.dept,
+            section: e.section,
+            desc,
+            value
+          };
+          showToast('تم تعديل بيانات العُهدة بنجاح', '✏️');
+        }
+      } else {
+        custodyList.unshift({
+          id: Date.now(),
+          empId: e.id,
+          empName: e.name,
+          dept: e.dept,
+          section: e.section,
+          desc,
+          value,
+          date: new Date().toISOString().slice(0, 10),
+          status: 'مسلمة للموظف'
+        });
+        showToast('تم تسجيل العُهدة بنجاح', '🧰');
+      }
+      resetCustodyForm();
       persistAll();
       refreshAllViews();
-      showToast('تم تسجيل العُهدة بنجاح', '🧰');
+    }
+
+    function editCustodyRecord(id) {
+      const c = custodyList.find(x => String(x.id) === String(id));
+      if (!c) return;
+      document.getElementById('cust-form-title').innerText = `✏️ تعديل عُهدة: ${c.empName}`;
+      document.getElementById('btn-cancel-cust-edit')?.classList.remove('hidden');
+      document.getElementById('btn-save-cust').innerText = '💾 حفظ التعديلات على العُهدة';
+      document.getElementById('edit-cust-id').value = c.id;
+      document.getElementById('cust-emp-select').value = c.empId;
+      document.getElementById('cust-desc').value = c.desc || '';
+      document.getElementById('cust-val').value = c.value || 0;
+      document.getElementById('cust-form-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetCustodyForm() {
+      const titleEl = document.getElementById('cust-form-title');
+      if (titleEl) titleEl.innerText = '🧰 تسليم عُهدة أو مهمات وقاية';
+      document.getElementById('btn-cancel-cust-edit')?.classList.add('hidden');
+      const saveBtn = document.getElementById('btn-save-cust');
+      if (saveBtn) saveBtn.innerText = 'تسجيل العُهدة ✔️';
+      document.getElementById('edit-cust-id').value = '';
+      document.getElementById('cust-desc').value = '';
+      document.getElementById('cust-val').value = 1200;
     }
 
     function toggleCustodyStatus(id) {
@@ -3510,6 +4188,7 @@
 
     function deleteCustodyRecord(id) {
       custodyList = custodyList.filter(x => String(x.id) !== String(id));
+      if (String(document.getElementById('edit-cust-id')?.value) === String(id)) resetCustodyForm();
       persistAll();
       refreshAllViews();
       showToast('تم حذف سجل العُهدة', '🗑️');
@@ -3533,6 +4212,7 @@
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapePayslipText(c.status)}</span></td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   <button onclick="toggleCustodyStatus(${c.id})" class="px-2.5 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px]">${isReturned ? 'إعادة تسليم' : 'إخلاء طرف'}</button>
+                  <button onclick="editCustodyRecord(${c.id})" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">✏️ تعديل</button>
                   <button onclick="deleteCustodyRecord(${c.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">حذف</button>
                 </td>
               </tr>`;
@@ -4342,7 +5022,11 @@
         : `<option value="">-- لا يوجد موظفون ضمن نطاق صلاحيتك --</option>`;
       ['att-emp-select', 'bonus-emp-select', 'leave-emp-select', 'loan-emp-select', 'cust-emp-select'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = opts;
+        if (el) {
+          const prev = el.value;
+          el.innerHTML = opts;
+          if (prev && scoped.some(e => String(e.id) === String(prev))) el.value = prev;
+        }
       });
       const payslipSel = document.getElementById('payslip-emp-select');
       if (payslipSel) {
@@ -4372,7 +5056,7 @@
       document.getElementById('kpi-insured').innerText = `${insured} مؤمن عليه`;
       document.getElementById('kpi-uninsured').innerText = `${scoped.length - insured} غير مؤمن / قيد التأمين`;
 
-      const pendingLvs = leaves.filter(l => !isLeaveFinalApproved(l.status) && !l.status.startsWith('ملغاة')).length;
+      const pendingLvs = leaves.filter(l => !isLeaveFinalApproved(l.status) && !l.status.startsWith('ملغاة') && l.status !== 'محولة إلى غياب').length;
       document.getElementById('kpi-pending-leaves').innerText = `${pendingLvs} طلب`;
       const totalBonusesAll = monthlyBonuses.reduce((s, b) => s + Number(b.amount || 0), 0);
       const bonusKpiEl = document.getElementById('kpi-total-bonuses-kpi');
