@@ -285,6 +285,89 @@
           </div>
         </div>
 
+        <!-- PAYROLL ANALYTICS -->
+        <div class="seq-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <div>
+              <h3 class="font-black text-base text-slate-900">تحليل الرواتب والإضافي</h3>
+              <p class="text-[11px] text-slate-500 font-semibold">اختر إدارات أو أقساماً محددة لتعرف رواتبها وإضافيها ونسبتها من إجمالي المصنع.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dash-cycle-select" onchange="renderPayrollAnalytics()" class="border border-emerald-300 bg-white rounded-xl px-3 py-2 font-extrabold text-emerald-900 shadow-sm text-xs"></select>
+              <button onclick="toggleDashScopePanel()" class="px-3 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white text-xs font-extrabold shadow-sm">تحديد الإدارات والأقسام</button>
+              <button onclick="resetDashScope()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold shadow-sm">إجمالي المصنع</button>
+            </div>
+          </div>
+
+          <div id="dash-scope-panel" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-[11px] font-extrabold text-slate-700">حدد الإدارات أو الأقسام المطلوبة (اختيار إدارة يشمل كل أقسامها)</div>
+              <button onclick="toggleDashScopePanel()" class="text-[11px] font-extrabold text-emerald-800">إغلاق</button>
+            </div>
+            <div id="dash-scope-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div id="dash-scope-label" class="text-[11px] font-bold text-emerald-800">النطاق الحالي: إجمالي المصنع</div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[10px] font-bold text-emerald-800">إجمالي الرواتب (شامل البدلات)</div>
+              <div id="kpi-anal-gross" class="text-lg font-black text-emerald-900 mt-1">0 ج.م</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[10px] font-bold text-blue-800">إجمالي الإضافي</div>
+              <div id="kpi-anal-ot" class="text-lg font-black text-blue-900 mt-1">0 ج.م</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-[10px] font-bold text-amber-800">نسبة الإضافي من الرواتب</div>
+              <div id="kpi-anal-otpct" class="text-lg font-black text-amber-900 mt-1">0%</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[10px] font-bold text-indigo-800">إجمالي المكافآت</div>
+              <div id="kpi-anal-bonus" class="text-lg font-black text-indigo-900 mt-1">0 ج.م</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300">
+              <div class="text-[10px] font-bold text-slate-700">صافي المستحق للصرف</div>
+              <div id="kpi-anal-net" class="text-lg font-black text-slate-900 mt-1">0 ج.م</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-xs text-slate-900">مقارنة الرواتب والإضافي لكل إدارة</h4>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">تفاعلي</span>
+              </div>
+              <div class="relative h-64 w-full"><canvas id="chart-anal-dept"></canvas></div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-[11px]">
+                <thead class="bg-[#0b5d34] text-white">
+                  <tr>
+                    <th class="p-2">الإدارة</th>
+                    <th class="p-2">عدد</th>
+                    <th class="p-2">الرواتب</th>
+                    <th class="p-2">الإضافي</th>
+                    <th class="p-2">نسبة الإضافي</th>
+                    <th class="p-2">من إجمالي إضافي المصنع</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-anal-tbody" class="divide-y divide-slate-200"></tbody>
+                <tfoot>
+                  <tr class="bg-emerald-50 font-black text-emerald-950">
+                    <td class="p-2">الإجمالي</td>
+                    <td class="p-2" id="dash-anal-count">0</td>
+                    <td class="p-2" id="dash-anal-gross">0</td>
+                    <td class="p-2" id="dash-anal-ot">0</td>
+                    <td class="p-2" id="dash-anal-otpct">0%</td>
+                    <td class="p-2" id="dash-anal-share">0%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- INTERACTIVE CHARTS ROW 1 -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="seq-card p-5 lg:col-span-2 space-y-3">
@@ -4459,6 +4542,13 @@
         sel.innerHTML = keys.map(k => `<option value="${k}">${getCycleLabel(k)}</option>`).join('');
         sel.value = keys.includes(cur) ? cur : (keys[keys.length - 1] || '2026-12');
       }
+      const dashCycle = document.getElementById('dash-cycle-select');
+      if (dashCycle) {
+        const mainCycleD = document.getElementById('cycle-select')?.value || '2026-12';
+        const curD = dashCycle.value || mainCycleD;
+        dashCycle.innerHTML = keys.map(k => `<option value="${k}">${getCycleLabel(k)}</option>`).join('');
+        dashCycle.value = keys.includes(curD) ? curD : mainCycleD;
+      }
       const bankCycle = document.getElementById('bank-cycle-select');
       if (bankCycle) {
         const mainCycleB = document.getElementById('cycle-select')?.value || '2026-12';
@@ -7473,6 +7563,163 @@
     }
 
     // --- DASHBOARD & INTERACTIVE CHARTS ---
+    let _dashScope = new Set();
+    let _dashScopeItems = [];
+    let _chartAnalInstance = null;
+
+    function toggleDashScopePanel() {
+      document.getElementById('dash-scope-panel')?.classList.toggle('hidden');
+    }
+
+    function resetDashScope() {
+      _dashScope = new Set();
+      renderDashScopePanel();
+      renderPayrollAnalytics();
+    }
+
+    function setDashScope(idx, checked) {
+      const it = _dashScopeItems[idx];
+      if (!it) return;
+      if (checked) _dashScope.add(it.key); else _dashScope.delete(it.key);
+      renderPayrollAnalytics();
+    }
+
+    function renderDashScopePanel() {
+      const box = document.getElementById('dash-scope-list');
+      if (!box) return;
+      const scoped = getScopedEmployees();
+      const deptMap = {};
+      scoped.forEach(e => {
+        const d = e.dept || 'غير محدد';
+        const s = e.section || 'غير محدد';
+        if (!deptMap[d]) deptMap[d] = new Set();
+        deptMap[d].add(s);
+      });
+      _dashScopeItems = [];
+      const parts = [];
+      Object.keys(deptMap).sort().forEach(d => {
+        const dIdx = _dashScopeItems.length;
+        _dashScopeItems.push({ key: d, type: 'dept', label: d });
+        const secs = [...deptMap[d]].sort().map(s => {
+          const idx = _dashScopeItems.length;
+          _dashScopeItems.push({ key: d + '||' + s, type: 'section', label: s });
+          return `<label class="flex items-center gap-2 text-[10px] text-slate-600 font-bold">
+            <input type="checkbox" ${_dashScope.has(d + '||' + s) ? 'checked' : ''} onchange="setDashScope(${idx}, this.checked)" class="accent-emerald-500" />
+            ${escapePayslipText(s)}
+          </label>`;
+        }).join('');
+        parts.push(`<div class="border rounded-xl p-2 bg-white">
+          <label class="flex items-center gap-2 font-extrabold text-[11px] text-slate-800">
+            <input type="checkbox" ${_dashScope.has(d) ? 'checked' : ''} onchange="setDashScope(${dIdx}, this.checked)" class="accent-emerald-600" />
+            ${escapePayslipText(d)}
+          </label>
+          <div class="mt-1 space-y-1 pr-5">${secs}</div>
+        </div>`);
+      });
+      box.innerHTML = parts.join('') || '<div class="text-[11px] font-bold text-slate-500">لا توجد بيانات</div>';
+    }
+
+    function _inDashScope(e) {
+      if (!_dashScope.size) return true;
+      const d = e.dept || 'غير محدد';
+      const s = e.section || 'غير محدد';
+      return _dashScope.has(d) || _dashScope.has(d + '||' + s);
+    }
+
+    function renderPayrollAnalytics() {
+      const tbody = document.getElementById('dash-anal-tbody');
+      if (!tbody) return;
+      if (!_dashScopeItems.length) renderDashScopePanel();
+      const cycle = document.getElementById('dash-cycle-select')?.value || document.getElementById('cycle-select')?.value || '2026-12';
+      const all = getScopedEmployees();
+      const computed = all.map(e => ({ emp: e, d: buildPayslipData(e, cycle) }));
+      const factoryOt = computed.reduce((s, x) => s + (x.d.att.otAmount || 0), 0);
+
+      const rows = computed.filter(x => _inDashScope(x.emp)).map(x => ({
+        emp: x.emp,
+        gross: x.d.gross || 0,
+        ot: x.d.att.otAmount || 0,
+        bonus: x.d.bonusesTotal || 0,
+        net: x.d.netSalary || 0
+      }));
+
+      const sum = k => rows.reduce((s, r) => s + (r[k] || 0), 0);
+      const gross = sum('gross'), ot = sum('ot'), bonus = sum('bonus'), net = sum('net');
+      const pct = (a, b) => b > 0 ? ((a / b) * 100) : 0;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setTxt('kpi-anal-gross', Math.round(gross).toLocaleString() + ' ج.م');
+      setTxt('kpi-anal-ot', Math.round(ot).toLocaleString() + ' ج.م');
+      setTxt('kpi-anal-otpct', pct(ot, gross).toFixed(1) + '%');
+      setTxt('kpi-anal-bonus', Math.round(bonus).toLocaleString() + ' ج.م');
+      setTxt('kpi-anal-net', Math.round(net).toLocaleString() + ' ج.م');
+
+      const labelEl = document.getElementById('dash-scope-label');
+      if (labelEl) {
+        labelEl.innerText = _dashScope.size
+          ? `النطاق الحالي: ${rows.length} موظف في ${_dashScope.size} اختيار`
+          : `النطاق الحالي: إجمالي المصنع (${rows.length} موظف)`;
+      }
+
+      // group by dept
+      const byDept = {};
+      rows.forEach(r => {
+        const d = r.emp.dept || 'غير محدد';
+        if (!byDept[d]) byDept[d] = { count: 0, gross: 0, ot: 0 };
+        byDept[d].count++;
+        byDept[d].gross += r.gross;
+        byDept[d].ot += r.ot;
+      });
+      const deptKeys = Object.keys(byDept).sort((a, b) => byDept[b].ot - byDept[a].ot);
+
+      tbody.innerHTML = deptKeys.length
+        ? deptKeys.map(d => {
+            const x = byDept[d];
+            return `<tr class="hover:bg-slate-50">
+              <td class="p-2 font-extrabold text-slate-900">${escapePayslipText(d)}</td>
+              <td class="p-2 font-bold text-slate-700">${x.count}</td>
+              <td class="p-2 font-bold text-slate-800">${Math.round(x.gross).toLocaleString()}</td>
+              <td class="p-2 font-bold text-blue-900">${Math.round(x.ot).toLocaleString()}</td>
+              <td class="p-2 font-bold text-amber-800">${pct(x.ot, x.gross).toFixed(1)}%</td>
+              <td class="p-2 font-bold text-emerald-800">${pct(x.ot, factoryOt).toFixed(1)}%</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="6" class="p-4 text-center text-slate-400 font-bold">لا توجد بيانات</td></tr>`;
+
+      setTxt('dash-anal-count', rows.length);
+      setTxt('dash-anal-gross', Math.round(gross).toLocaleString());
+      setTxt('dash-anal-ot', Math.round(ot).toLocaleString());
+      setTxt('dash-anal-otpct', pct(ot, gross).toFixed(1) + '%');
+      setTxt('dash-anal-share', pct(ot, factoryOt).toFixed(1) + '%');
+
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('chart-anal-dept');
+      if (!ctx) return;
+      if (_chartAnalInstance) _chartAnalInstance.destroy();
+      _chartAnalInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: deptKeys,
+          datasets: [
+            { label: 'الرواتب', data: deptKeys.map(d => Math.round(byDept[d].gross)), backgroundColor: 'rgba(11,93,52,0.85)', borderRadius: 8, borderSkipped: false },
+            { label: 'الإضافي', data: deptKeys.map(d => Math.round(byDept[d].ot)), backgroundColor: 'rgba(59,130,246,0.85)', borderRadius: 8, borderSkipped: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 11 } } },
+            tooltip: { callbacks: { label: c => c.dataset.label + ': ' + Number(c.raw).toLocaleString() + ' ج.م' } }
+          },
+          scales: {
+            x: { ticks: { font: { family: 'Cairo', size: 10 } } },
+            y: { beginAtZero: true, ticks: { font: { family: 'Cairo', size: 10 }, callback: v => Number(v).toLocaleString() } }
+          }
+        }
+      });
+    }
+
     function renderDashboard() {
       const scoped = getScopedEmployees();
       const depts = Object.keys(ORG_STRUCTURE);
@@ -7631,6 +7878,7 @@
       populateCycleDropdowns();
       populateEmployeeSelects();
       renderDashboard();
+      renderPayrollAnalytics();
       renderEmployeesTable();
       renderBonusesTable();
       renderAttendanceLedger();
