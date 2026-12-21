@@ -200,6 +200,9 @@
           <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>التأمين الصحي</span>
           </button>
+          <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>بنك أبوظبي الإسلامي (ADIB)</span>
+          </button>
           <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>المستخدمون والصلاحيات</span>
           </button>
@@ -650,9 +653,17 @@
               <h3 class="font-black text-base text-slate-900">استخراج وطباعة قسيمة المرتب الشهرية</h3>
               <p class="text-xs text-slate-500 font-semibold">أدخل الرقم الوظيفي (كود الموظف) أو اختر من القائمة لعرض تفاصيل راتب الشهر الحالي وطباعة القسيمة</p>
             </div>
-            <button id="btn-print-payslip" onclick="printCurrentPayslip()" class="px-5 py-2.5 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] active:scale-[0.98] text-white text-xs font-extrabold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-              طباعة قسيمة الراتب (A4)
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-print-payslip" onclick="printCurrentPayslip()" class="px-5 py-2.5 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] active:scale-[0.98] text-white text-xs font-extrabold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                طباعة قسيمة الراتب (A4)
+              </button>
+              <button onclick="sendPayslipWhatsApp(true)" class="px-4 py-2.5 rounded-xl bg-[#25D366] hover:brightness-95 active:scale-[0.98] text-white text-xs font-extrabold shadow-md transition">
+                واتساب: ملخص المرتب
+              </button>
+              <button onclick="sendPayslipWhatsApp(false)" class="px-4 py-2.5 rounded-xl bg-white border-2 border-[#25D366] text-[#128C7E] hover:bg-emerald-50 active:scale-[0.98] text-xs font-extrabold shadow-sm transition">
+                واتساب: للملف
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs items-end">
@@ -1072,6 +1083,41 @@
       </section>
 
       <!-- TAB 7: USERS & PERMISSIONS -->
+      <section id="tab-bank" class="hidden p-5 space-y-5">
+        <div class="seq-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-black text-base text-slate-900">كشف تحويل رواتب بنك أبوظبي الإسلامي (ADIB)</h3>
+              <p class="text-xs text-slate-500 font-semibold">يشمل الموظفين المسجل لهم رقم حساب بنكي فقط، بصافي راتب الدورة المختارة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="bank-cycle-select" onchange="renderBankTab()" class="border border-emerald-300 bg-white rounded-xl px-3 py-2 font-extrabold text-emerald-900 shadow-sm"></select>
+              <button onclick="exportBankSheet()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white text-xs font-extrabold shadow-sm">تصدير كشف البنك (Excel)</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-[#0b5d34] text-white">
+                <tr>
+                  <th class="p-3">م</th>
+                  <th class="p-3">اسم الموظف</th>
+                  <th class="p-3">رقم الحساب البنكي</th>
+                  <th class="p-3">صافي الراتب</th>
+                </tr>
+              </thead>
+              <tbody id="bank-table-body" class="divide-y divide-slate-200"></tbody>
+              <tfoot>
+                <tr class="bg-emerald-50 font-black text-emerald-950">
+                  <td class="p-3" colspan="3">إجمالي صافي الرواتب</td>
+                  <td class="p-3" id="bank-total">0 ج.م</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div id="bank-count-note" class="text-[11px] font-bold text-slate-500"></div>
+        </div>
+      </section>
+
       <section id="tab-users" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
@@ -1220,6 +1266,11 @@
         <div>
           <label class="block font-bold mb-1">رقم الحساب البنكي / IBAN</label>
           <input type="text" id="m-bank-acc" placeholder="مثال: EG3800..." class="w-full border border-slate-300 rounded-xl p-2.5 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">رقم واتساب الموظف</label>
+          <input type="text" id="m-phone" placeholder="مثال: 01012345678" class="w-full border border-emerald-300 bg-emerald-50/30 rounded-xl p-2.5 font-mono font-extrabold text-emerald-900" />
+          <div class="text-[10px] text-slate-500 font-semibold mt-1">يستخدم في إرسال قسيمة المرتب على واتساب.</div>
         </div>
         <div>
           <label class="block font-bold text-emerald-900 mb-1">الراتب الأساسي الشهري (ج.م) *</label>
@@ -2297,6 +2348,7 @@
         custody: 'nav-custody',
         insurance: 'nav-insurance',
         healthInsurance: 'nav-health-insurance',
+        bank: 'nav-bank',
         users: 'nav-users'
       };
       let firstAllowed = null;
@@ -2309,6 +2361,8 @@
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'leaves') {
           isAllowed = Boolean(isSuperAdmin || p.leaves || p.approveMgr || p.approveHr);
+        } else if (permKey === 'bank') {
+          isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'insurance' || permKey === 'healthInsurance') {
           isAllowed = Boolean(isSuperAdmin || p.insurance || (p.insurance === undefined && (p.employees || p.salary)));
         } else {
@@ -2389,10 +2443,11 @@
         custody: 'العُهد ومهمات الوقاية الشخصية',
         insurance: 'التأمينات الاجتماعية والربط الشهري',
         'health-insurance': 'التأمين الصحي ومتابعة الكتيبات',
+        bank: 'كشف رواتب بنك أبوظبي الإسلامي (ADIB)',
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'attendance', 'payslip', 'leaves', 'loans', 'custody', 'insurance', 'health-insurance', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'attendance', 'payslip', 'leaves', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -2899,6 +2954,7 @@
         document.getElementById('m-title').value = e.title;
         document.getElementById('m-nid').value = e.nationalId || '';
         document.getElementById('m-bank-acc').value = e.bankAccount || '';
+        document.getElementById('m-phone').value = e.phone || '';
         document.getElementById('m-salary').value = e.salary;
         document.getElementById('m-ot-type').value = e.otType || 'hourly';
         document.getElementById('m-ot-fixed-val').value = e.otFixedVal || 150;
@@ -2928,6 +2984,7 @@
         document.getElementById('m-title').value = '';
         document.getElementById('m-nid').value = '';
         document.getElementById('m-bank-acc').value = '';
+        document.getElementById('m-phone').value = '';
         document.getElementById('m-salary').value = 6500;
         document.getElementById('m-soc-num').value = '';
         document.getElementById('m-ins-start-date').value = '';
@@ -2962,6 +3019,7 @@
       const title = document.getElementById('m-title').value.trim();
       const nationalId = document.getElementById('m-nid').value.trim();
       const bankAccount = document.getElementById('m-bank-acc').value.trim();
+      const phone = (document.getElementById('m-phone')?.value || '').trim();
       const salary = Number(document.getElementById('m-salary').value) || 0;
       const otType = document.getElementById('m-ot-type')?.value || 'hourly';
       const otFixedVal = otType === 'hourly' ? 0 : (Number(document.getElementById('m-ot-fixed-val')?.value) || 150);
@@ -2996,7 +3054,7 @@
           const prevCasual = employees[idx].casualBalance !== undefined ? employees[idx].casualBalance : ent.casual;
           employees[idx] = {
             ...employees[idx],
-            code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
+            code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
             hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
@@ -3006,7 +3064,7 @@
       } else {
         const newId = employees.length ? Math.max(...employees.map(x => Number(x.id) || 0)) + 1 : 1;
         employees.unshift({
-          id: newId, code, name, dept, section, title, nationalId, bankAccount, salary, otType, otFixedVal,
+          id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
           hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
@@ -4396,6 +4454,13 @@
         sel.innerHTML = keys.map(k => `<option value="${k}">${getCycleLabel(k)}</option>`).join('');
         sel.value = keys.includes(cur) ? cur : (keys[keys.length - 1] || '2026-12');
       }
+      const bankCycle = document.getElementById('bank-cycle-select');
+      if (bankCycle) {
+        const mainCycleB = document.getElementById('cycle-select')?.value || '2026-12';
+        const curB = bankCycle.value || mainCycleB;
+        bankCycle.innerHTML = keys.map(k => `<option value="${k}">${getCycleLabel(k)}</option>`).join('');
+        bankCycle.value = keys.includes(curB) ? curB : mainCycleB;
+      }
       const psCycle = document.getElementById('payslip-cycle-select');
       if (psCycle) {
         const mainCycle = document.getElementById('cycle-select')?.value || '2026-12';
@@ -5283,6 +5348,40 @@
       const printArea = document.getElementById('print-area');
       printArea.innerHTML = `<div class="p-4">${generatePayslipHTML(emp, cycle)}</div>`;
       window.print();
+    }
+
+    function normalizeWhatsAppPhone(raw) {
+      let d = String(raw || '').replace(/[^0-9]/g, '');
+      if (!d) return '';
+      if (d.indexOf('00') === 0) d = d.slice(2);
+      if (d.charAt(0) === '0') d = '20' + d.slice(1);
+      else if (d.length === 10 && d.charAt(0) === '1') d = '20' + d;
+      return d;
+    }
+
+    function sendPayslipWhatsApp(withSummary) {
+      const emp = employees.find(e => e.id === Number(_selectedPayslipEmpId) && isEmployeeInUserScope(e, currentUser));
+      if (!emp) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
+      const phone = normalizeWhatsAppPhone(emp.phone);
+      if (!phone) {
+        showToast('سجّل رقم واتساب الموظف في بياناته الأول', '⚠️');
+        return;
+      }
+      const cycle = document.getElementById('payslip-cycle-select')?.value || document.getElementById('cycle-select')?.value || '2026-12';
+      let url = 'https://wa.me/' + phone;
+      if (withSummary) {
+        const d = buildPayslipData(emp, cycle);
+        const cycleLabel = typeof getCycleLabel === 'function' ? getCycleLabel(cycle) : cycle;
+        const msg = 'السلام عليكم ' + (emp.name || '') + '\n' +
+          'قسيمة مرتب شهر ' + cycleLabel + '\n' +
+          'الأساسي والبدلات: ' + d.gross.toLocaleString() + ' ج.م\n' +
+          'الإضافي: ' + Math.round(d.att.otAmount || 0).toLocaleString() + ' ج.م\n' +
+          'المكافآت: ' + Math.round(d.bonusesTotal || 0).toLocaleString() + ' ج.م\n' +
+          'الخصومات: ' + Math.round(d.totalDeductions || 0).toLocaleString() + ' ج.م\n' +
+          'الصافي المستحق: ' + Math.round(d.netSalary || 0).toLocaleString() + ' ج.م';
+        url += '?text=' + encodeURIComponent(msg);
+      }
+      window.open(url, '_blank');
     }
 
     // --- LEAVES ---
@@ -7144,6 +7243,60 @@
       else showToast('كل الحسابات اتفعلت بنجاح (' + ok + ')');
     };
 
+    // --- ADIB BANK SALARY SHEET ---
+    function getBankRows(cycle) {
+      const cyc = cycle || document.getElementById('bank-cycle-select')?.value || '2026-12';
+      return getScopedEmployees()
+        .filter(e => String(e.bankAccount || '').trim() !== '')
+        .map(e => ({ emp: e, net: Math.round(buildPayslipData(e, cyc).netSalary || 0) }));
+    }
+
+    function renderBankTab() {
+      const tbody = document.getElementById('bank-table-body');
+      if (!tbody) return;
+      const cycle = document.getElementById('bank-cycle-select')?.value || '2026-12';
+      const rows = getBankRows(cycle);
+      let total = 0;
+      tbody.innerHTML = rows.length
+        ? rows.map((r, i) => {
+            total += r.net;
+            return `<tr class="hover:bg-slate-50">
+              <td class="p-3 font-bold text-slate-700">${i + 1}</td>
+              <td class="p-3 font-extrabold text-slate-900">${escapePayslipText(r.emp.name)}</td>
+              <td class="p-3 font-mono text-[11px]">${escapePayslipText(r.emp.bankAccount)}</td>
+              <td class="p-3 font-black text-emerald-900">${r.net.toLocaleString()} ج.م</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="4" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مسجل لهم حساب بنكي</td></tr>`;
+      const tEl = document.getElementById('bank-total');
+      if (tEl) tEl.innerText = total.toLocaleString() + ' ج.م';
+      const note = document.getElementById('bank-count-note');
+      if (note) {
+        const all = getScopedEmployees().length;
+        note.innerText = `عدد الموظفين في الكشف: ${rows.length} من ${all}. الموظفون بدون رقم حساب بنكي لا يظهرون في الكشف.`;
+      }
+    }
+
+    function exportBankSheet() {
+      const cycle = document.getElementById('bank-cycle-select')?.value || '2026-12';
+      const rows = getBankRows(cycle);
+      if (!rows.length) { showToast('لا يوجد موظفون مسجل لهم حساب بنكي', '⚠️'); return; }
+      const headers = ['م', 'اسم الموظف', 'رقم الحساب البنكي', 'صافي الراتب'];
+      const data = rows.map((r, i) => [i + 1, r.emp.name, String(r.emp.bankAccount || ''), r.net]);
+      const total = rows.reduce((s, r) => s + r.net, 0);
+      data.push(['', 'الإجمالي', '', total]);
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+      ws['!cols'] = [{ wch: 6 }, { wch: 30 }, { wch: 30 }, { wch: 14 }];
+      for (let r = 1; r < data.length; r++) {
+        const ref = XLSX.utils.encode_cell({ r: r, c: 2 });
+        if (ws[ref]) { ws[ref].t = 's'; ws[ref].z = '@'; }
+      }
+      XLSX.utils.book_append_sheet(wb, ws, 'ADIB');
+      XLSX.writeFile(wb, `ADIB_salaries_${cycle}.xlsx`);
+      showToast('تم تصدير كشف البنك');
+    }
+
     // --- USERS & PERMISSIONS (FLEXIBLE MULTI-DEPT / MULTI-SECTION SCOPES & GRANULAR PERMS) ---
     function resetUserForm() {
       document.getElementById('edit-user-id').value = '';
@@ -7483,6 +7636,7 @@
       renderCustodyTable();
       renderInsuranceTab();
       renderHealthInsuranceTab();
+      renderBankTab();
       renderUsersTable();
     }
 
