@@ -1996,10 +1996,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
-    window._fbModule = { initializeApp, deleteApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut, getFirestore, doc, setDoc, onSnapshot };
+    window._fbModule = { initializeApp, deleteApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc, onSnapshot };
     if (typeof window.bootAuth === 'function') {
       window.bootAuth();
     }
@@ -2085,6 +2085,8 @@
     let _cloudStarted = false;
     let _cloudDb = null;
     let _cloudDocRef = null;
+    let _credsRef = null;
+    let _credsMap = {};
     let _isApplyingRemoteUpdate = false;
     let _chartDeptInstance = null;
     let _chartInsInstance = null;
@@ -2140,6 +2142,13 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'sequoia-hr-prod';
         _cloudDb = db;
         _cloudDocRef = mod.doc(db, 'artifacts', appId, 'public', 'data', 'sequoia_state', 'master_v1');
+        _credsRef = mod.doc(db, 'hr_private', 'credentials');
+        try {
+          const credsSnap = await mod.getDoc(_credsRef);
+          if (credsSnap.exists()) _credsMap = credsSnap.data() || {};
+        } catch (e) {
+          console.warn('credentials not readable:', e && e.code);
+        }
 
         mod.onSnapshot(_cloudDocRef, (snap) => {
           updateCloudBadge('متصل بالسحابة ومُزامَن لحظياً', true);
@@ -2171,6 +2180,7 @@
           if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           saveToLocalCacheOnly();
           refreshAllViews();
+          ensureCredentialsMigrated();
           _isApplyingRemoteUpdate = false;
         }, (err) => {
           console.error('Cloud sync error:', err);
@@ -7301,6 +7311,35 @@
       showToast('تم تصدير كشف التأمين الصحي بنجاح');
     }
 
+    // --- PRIVATE CREDENTIALS (passwords live outside the shared document) ---
+    function _credsKey(username) { return (username || '').trim().toLowerCase(); }
+
+    async function saveCredentialsDoc() {
+      const mod = window._fbModule;
+      if (!mod || !_credsRef) return false;
+      try {
+        await mod.setDoc(_credsRef, _credsMap, { merge: true });
+        return true;
+      } catch (e) {
+        console.warn('credentials write failed:', e && e.code);
+        return false;
+      }
+    }
+
+    async function ensureCredentialsMigrated() {
+      const mod = window._fbModule;
+      if (!mod || !_credsRef) return;
+      if (!currentUser || Number(currentUser.id) !== 1) return;
+      const pending = systemUsers.filter(u => u.password);
+      if (!pending.length) return;
+      pending.forEach(u => { _credsMap[_credsKey(u.username)] = u.password; });
+      const ok = await saveCredentialsDoc();
+      if (!ok) return;
+      systemUsers = systemUsers.map(u => { const c = { ...u }; delete c.password; return c; });
+      persistAll();
+      renderUsersTable();
+    }
+
     // --- IN-APP USER ACCOUNT SYNC (creates Firebase login accounts from the system users) ---
     function _fbEmailFor(username) {
       const u = (username || '').trim().toLowerCase();
@@ -7371,7 +7410,7 @@
       }
       let ok = 0; const failed = [];
       for (const u of systemUsers) {
-        const r = await syncFirebaseAccount(u.username, u.password, null);
+        const r = await syncFirebaseAccount(u.username, _credsMap[_credsKey(u.username)] || '', null);
         if (r.ok) ok++; else failed.push(u.username + ' (' + r.reason + ')');
       }
       if (failed.length) showToast('اتفعل ' + ok + ' حساب. لم يتفعل: ' + failed.join('، '), '⚠️');
@@ -7470,7 +7509,7 @@
       document.getElementById('btn-cancel-user-edit').classList.remove('hidden');
       document.getElementById('u-display-name').value = u.displayName;
       document.getElementById('u-username').value = u.username;
-      document.getElementById('u-password').value = u.password;
+      document.getElementById('u-password').value = _credsMap[_credsKey(u.username)] || '';
 
       const dScopes = Array.isArray(u.deptScopes) ? u.deptScopes : (u.deptScope && !u.secScope ? [u.deptScope] : []);
       const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
@@ -7504,7 +7543,7 @@
       const username = document.getElementById('u-username').value.trim();
       const password = document.getElementById('u-password').value.trim();
       const _prevUser = editId ? systemUsers.find(x => x.id === Number(editId)) : null;
-      const _oldPassword = _prevUser ? _prevUser.password : null;
+      const _oldPassword = _prevUser ? (_credsMap[_credsKey(_prevUser.username)] || null) : null;
       const { deptScopes, secScopes } = getSelectedUserScopes();
       const isEditingMainAdmin = editId && Number(editId) === 1;
       const perms = {
@@ -7531,7 +7570,8 @@
       if (editId) {
         const idx = systemUsers.findIndex(x => x.id === Number(editId));
         if (idx > -1) {
-          systemUsers[idx] = { ...systemUsers[idx], displayName, username, password, deptScope: '', secScope: '', deptScopes, secScopes, perms };
+          systemUsers[idx] = { ...systemUsers[idx], displayName, username, deptScope: '', secScope: '', deptScopes, secScopes, perms };
+          delete systemUsers[idx].password;
           if (currentUser && currentUser.id === Number(editId)) {
             currentUser = systemUsers[idx];
             document.getElementById('active-user-label').innerText = currentUser.displayName;
@@ -7540,12 +7580,17 @@
       } else {
         const dup = systemUsers.some(x => x.username.toLowerCase() === username.toLowerCase());
         if (dup) { showToast('اسم المستخدم موجود بالفعل، اختر اسماً آخر', '⚠️'); return; }
-        systemUsers.push({ id: Date.now(), displayName, username, password, deptScope: '', secScope: '', deptScopes, secScopes, perms });
+        systemUsers.push({ id: Date.now(), displayName, username, deptScope: '', secScope: '', deptScopes, secScopes, perms });
       }
+      if (password) {
+        _credsMap[_credsKey(username)] = password;
+        await saveCredentialsDoc();
+      }
+      const _pwdToUse = password || (_credsMap[_credsKey(username)] || '');
       persistAll();
       resetUserForm();
       renderUsersTable();
-      const _sync = await syncFirebaseAccount(username, password, _oldPassword);
+      const _sync = await syncFirebaseAccount(username, _pwdToUse, _oldPassword);
       if (_sync.ok) {
         showToast('تم حفظ الحساب، وحساب الدخول جاهز للاستخدام');
       } else if (_sync.reason === 'auth/weak-password') {
@@ -7565,7 +7610,12 @@
       systemUsers = systemUsers.filter(x => x.id !== id);
       persistAll();
       renderUsersTable();
-      if (_gone) deleteFirebaseAccount(_gone.username, _gone.password);
+      if (_gone) {
+        const _p = _credsMap[_credsKey(_gone.username)] || '';
+        delete _credsMap[_credsKey(_gone.username)];
+        saveCredentialsDoc();
+        deleteFirebaseAccount(_gone.username, _p);
+      }
       showToast('تم حذف حساب المستخدم');
     }
 
@@ -7594,7 +7644,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-bold text-slate-900">${escapePayslipText(u.displayName)}</td>
-            <td class="p-3 font-mono text-[11px]">${escapePayslipText(u.username)} / <span class="text-slate-400">${escapePayslipText(u.password)}</span></td>
+            <td class="p-3 font-mono text-[11px]">${escapePayslipText(u.username)} / <span class="text-slate-400">${escapePayslipText(_credsMap[_credsKey(u.username)] || '••••')}</span></td>
             <td class="p-3 font-bold text-emerald-800">${scopeLabel}</td>
             <td class="p-3"><div class="flex flex-wrap gap-1">${tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${t}</span>`).join('')}</div></td>
             <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
