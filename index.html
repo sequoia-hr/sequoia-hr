@@ -7874,6 +7874,8 @@
         byEmp[emp.id] = { empId: emp.id, name: emp.name, ot: Math.round(ot * 2) / 2, weekend: weekend, absent: 0, days: days, missing: missing };
       });
 
+      const _now = new Date();
+      const todayKey = _now.getFullYear() + '-' + _attPad(_now.getMonth() + 1) + '-' + _attPad(_now.getDate());
       if (wantAbsence) {
         Object.keys(byEmp).forEach(function (id) {
           const fpKey = Object.keys(punches).find(function (fp) {
@@ -7885,6 +7887,7 @@
           });
           if (!fpKey) return;
           dateList.forEach(function (dk) {
+            if (dk >= todayKey) return;
             const dow = new Date(dk + 'T00:00:00').getDay();
             if (dow === 4 || dow === 5) return;
             if (!punches[fpKey][dk]) byEmp[id].absent += 1;
@@ -7916,6 +7919,7 @@
         '<div class="font-bold text-slate-600">الفترة: ' + escapePayslipText(from) + ' ← ' + escapePayslipText(to) + ' • مواعيد العمل: ' + escapePayslipText(shiftLabel) + ' • الإضافي بيتحسب بعد نهاية العمل</div>' +
         unmatchedHtml +
         (missingTotal > 0 ? '<div class="bg-amber-50 border border-amber-200 p-3 rounded-xl font-bold text-amber-900 leading-6">في ' + missingTotal + ' يوم بصمة ناقصة (حضور بدون انصراف أو العكس). الأيام دي بتتحسب حضور عادي بدون إضافي — تقدر تصححها من جدول الحركات بعد الحفظ.</div>' : '') +
+        (wantAbsence ? '<div class="bg-slate-50 border border-slate-200 p-2 rounded-xl font-bold text-slate-600">الغياب بيتحسب لحد أمس بس — النهاردة مش بيتحسب غياب.</div>' : '') +
         '<div class="overflow-x-auto border rounded-xl"><table class="w-full text-[11px]"><thead class="bg-slate-50"><tr><th class="p-2 text-right">الموظف</th><th class="p-2">أيام حضور</th><th class="p-2">ساعات إضافي</th><th class="p-2">أيام راحة</th><th class="p-2">غياب</th><th class="p-2">بصمة ناقصة</th></tr></thead><tbody class="divide-y">' + shown + '</tbody></table></div>' +
         (summary.length > 40 ? '<div class="text-slate-500 font-bold">معروض أول 40 من ' + summary.length + '</div>' : '');
       document.getElementById('btn-apply-fp-att').classList.toggle('hidden', summary.length === 0);
