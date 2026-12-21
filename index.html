@@ -182,6 +182,9 @@
           <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>البصمة والرواتب والمكافآت</span>
           </button>
+          <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
+            <span>المكافآت والحوافز</span>
+          </button>
           <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>قسيمة المرتبات</span>
           </button>
@@ -500,86 +503,6 @@
           </div>
         </div>
 
-        <!-- BONUSES & INCENTIVES DURING MONTH -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="bonus-form-title" class="font-extrabold text-sm text-slate-900">إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
-              <button id="btn-cancel-bonus-edit" onclick="resetBonusForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
-            </div>
-            <input type="hidden" id="edit-bonus-id" />
-            <input type="hidden" id="edit-bonus-cycle" />
-            <div>
-              <label class="block font-bold mb-1">اختر الموظف</label>
-              <select id="bonus-emp-select" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-bold mb-1">نوع الاستحقاق</label>
-                <select id="bonus-type" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
-                  <option value="حافز إنتاج / تميز">حافز إنتاج / تميز</option>
-                  <option value="مكافأة تشجيعية">مكافأة تشجيعية</option>
-                  <option value="حافز انتظام">حافز انتظام</option>
-                  <option value="مكافأة خاصة">مكافأة خاصة</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold mb-1">طريقة الاحتساب</label>
-                <select id="bonus-calc-mode" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
-                  <option value="days">بعدَد أيام من الأساسي</option>
-                  <option value="percent">نسبة % من الأساسي</option>
-                  <option value="fixed">مبلغ مقطوع (ج.م)</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label id="bonus-input-label" class="block font-bold mb-1">عدد الأيام (من الأساسي)</label>
-                <input type="number" id="bonus-input-val" value="2" min="0" step="0.25" oninput="calcBonusPreview()" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-extrabold text-emerald-900" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">القيمة المحسوبة (ج.م)</label>
-                <input type="text" id="bonus-computed-display" readonly class="w-full border border-slate-200 bg-slate-100 rounded-xl p-2.5 font-black text-emerald-800" />
-              </div>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">البيان / سبب المكافأة أو الحافز</label>
-              <input type="text" id="bonus-notes" placeholder="مثال: تحقيق مستهدف صب الدفعة أو الانضباط الشهري" class="w-full border border-slate-300 rounded-xl p-2.5" />
-            </div>
-            <button id="btn-save-bonus" onclick="addBonusRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
-              + اعتماد وإضافة المكافأة / الحافز للشهر
-            </button>
-          </div>
-
-          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-              <div>
-                <h3 class="font-extrabold text-sm text-slate-900">سجل المكافآت والحوافز المعتمدة</h3>
-                <span class="text-[11px] text-emerald-800 font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير — يمكنك تعديل أو حذف أي مكافأة</span>
-              </div>
-              <select id="bonus-cycle-filter" onchange="renderBonusesTable()" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
-                <option value="current">الدورة الحالية فقط</option>
-                <option value="all">جميع الدورات (عرض القديم)</option>
-              </select>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-right text-xs">
-                <thead class="bg-slate-100 text-slate-700">
-                  <tr>
-                    <th class="p-3">الموظف</th>
-                    <th class="p-3">الإدارة / القسم</th>
-                    <th class="p-3">النوع والمعادلة (على الأساسي)</th>
-                    <th class="p-3">البيان</th>
-                    <th class="p-3">القيمة المستحقة</th>
-                    <th class="p-3 text-center">تعديل / حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="bonuses-tbody" class="divide-y"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
         <!-- PAYROLL CALCULATOR & EXPORT -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
@@ -729,6 +652,98 @@
       </section>
 
       <!-- TAB 3B: MONTHLY PAYSLIP (SEARCH BY CODE & PRINT) -->
+      <!-- TAB 3B: BONUSES & INCENTIVES (INDEPENDENT) -->
+      <section id="tab-bonuses" class="hidden p-5 space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-xs">
+          <h3 class="font-black text-sm text-emerald-950">المكافآت والحوافز</h3>
+          <p class="text-emerald-900 font-semibold">قسم مستقل لإضافة واعتماد المكافآت والحوافز، منفصل عن الإضافي والغيابات، وله صلاحية خاصة به.</p>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="font-extrabold text-emerald-950">الشهر المالي:</span>
+            <select id="bonus-cycle-select" onchange="renderBonusesTable()" class="border border-emerald-300 bg-white rounded-xl px-3 py-1.5 font-extrabold text-emerald-900"></select>
+          </div>
+        </div>
+        <!-- BONUSES & INCENTIVES DURING MONTH -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 id="bonus-form-title" class="font-extrabold text-sm text-slate-900">إضافة مكافأة أو حافز خلال الشهر (على الأساسي)</h3>
+              <button id="btn-cancel-bonus-edit" onclick="resetBonusForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
+            </div>
+            <input type="hidden" id="edit-bonus-id" />
+            <input type="hidden" id="edit-bonus-cycle" />
+            <div>
+              <label class="block font-bold mb-1">اختر الموظف</label>
+              <select id="bonus-emp-select" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold mb-1">نوع الاستحقاق</label>
+                <select id="bonus-type" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+                  <option value="حافز إنتاج / تميز">حافز إنتاج / تميز</option>
+                  <option value="مكافأة تشجيعية">مكافأة تشجيعية</option>
+                  <option value="حافز انتظام">حافز انتظام</option>
+                  <option value="مكافأة خاصة">مكافأة خاصة</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">طريقة الاحتساب</label>
+                <select id="bonus-calc-mode" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold">
+                  <option value="days">بعدَد أيام من الأساسي</option>
+                  <option value="percent">نسبة % من الأساسي</option>
+                  <option value="fixed">مبلغ مقطوع (ج.م)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label id="bonus-input-label" class="block font-bold mb-1">عدد الأيام (من الأساسي)</label>
+                <input type="number" id="bonus-input-val" value="2" min="0" step="0.25" oninput="calcBonusPreview()" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-extrabold text-emerald-900" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">القيمة المحسوبة (ج.م)</label>
+                <input type="text" id="bonus-computed-display" readonly class="w-full border border-slate-200 bg-slate-100 rounded-xl p-2.5 font-black text-emerald-800" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">البيان / سبب المكافأة أو الحافز</label>
+              <input type="text" id="bonus-notes" placeholder="مثال: تحقيق مستهدف صب الدفعة أو الانضباط الشهري" class="w-full border border-slate-300 rounded-xl p-2.5" />
+            </div>
+            <button id="btn-save-bonus" onclick="addBonusRecord()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
+              + اعتماد وإضافة المكافأة / الحافز للشهر
+            </button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">سجل المكافآت والحوافز المعتمدة</h3>
+                <span class="text-[11px] text-emerald-800 font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير — يمكنك تعديل أو حذف أي مكافأة</span>
+              </div>
+              <select id="bonus-cycle-filter" onchange="renderBonusesTable()" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
+                <option value="current">الدورة الحالية فقط</option>
+                <option value="all">جميع الدورات (عرض القديم)</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="p-3">الموظف</th>
+                    <th class="p-3">الإدارة / القسم</th>
+                    <th class="p-3">النوع والمعادلة (على الأساسي)</th>
+                    <th class="p-3">البيان</th>
+                    <th class="p-3">القيمة المستحقة</th>
+                    <th class="p-3 text-center">تعديل / حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="bonuses-tbody" class="divide-y"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
       <section id="tab-payslip" class="hidden p-5 space-y-5">
         <div class="seq-card p-5 space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
@@ -1258,7 +1273,8 @@
               <div class="space-y-1 pt-1 border-t border-slate-200">
                 <div class="text-[10px] font-black text-slate-500">البصمة والرواتب والمكافآت</div>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-att" class="accent-emerald-600" /> تسجيل/تعديل الإضافي والسهرات والغياب والمكافآت</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-att" class="accent-emerald-600" /> تسجيل/تعديل الإضافي والسهرات والغياب</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-bonuses" class="accent-emerald-600" /> إضافة واعتماد المكافآت والحوافز</label>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-export-payroll" class="accent-emerald-600" /> تصدير كشف الرواتب الشهري (Excel)</label>
               </div>
 
@@ -2425,6 +2441,7 @@
         dashboard: 'nav-dashboard',
         employees: 'nav-employees',
         salary: 'nav-attendance',
+        bonuses: 'nav-bonuses',
         payslip: 'nav-payslip',
         leaves: 'nav-leaves',
         loans: 'nav-loans',
@@ -2444,6 +2461,8 @@
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'leaves') {
           isAllowed = Boolean(isSuperAdmin || p.leaves || p.approveMgr || p.approveHr);
+        } else if (permKey === 'bonuses') {
+          isAllowed = Boolean(isSuperAdmin || p.bonuses);
         } else if (permKey === 'bank') {
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'insurance' || permKey === 'healthInsurance') {
@@ -2492,6 +2511,19 @@
       return Boolean(p.editAtt || (p.editAtt === undefined && p.salary));
     }
 
+    function canCurrentUserEditBonuses() {
+      if (!currentUser) return false;
+      if (Number(currentUser.id) === 1) return true;
+      const p = currentUser.perms || {};
+      return Boolean(p.bonuses || p.editAtt);
+    }
+
+    function getBonusCycle() {
+      return document.getElementById('bonus-cycle-select')?.value
+        || document.getElementById('cycle-select')?.value
+        || '2026-12';
+    }
+
     function canCurrentUserEditEmployees() {
       if (!currentUser) return false;
       if (Number(currentUser.id) === 1) return true;
@@ -2519,7 +2551,8 @@
       const titles = {
         dashboard: 'الرئيسية والمؤشرات العامة',
         employees: 'سجل الموظفين والهيكل التنظيمي والبدلات',
-        attendance: 'البصمة والإضافي والسهرات والمكافآت وكشف المرتبات',
+        attendance: 'البصمة والإضافي والسهرات وكشف المرتبات',
+        bonuses: 'المكافآت والحوافز الشهرية',
         payslip: 'قسيمة المرتبات الشهرية',
         leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ← المدير ← HR)',
         loans: 'السُلف الشهرية والأقساط الدائمة',
@@ -2530,7 +2563,7 @@
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'attendance', 'payslip', 'leaves', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'attendance', 'bonuses', 'payslip', 'leaves', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -4346,7 +4379,7 @@
     }
 
     function addBonusRecord() {
-      if (!canCurrentUserEditAttendance()) {
+      if (!canCurrentUserEditBonuses()) {
         showToast('ليس لديك صلاحية تسجيل أو تعديل المكافآت والحوافز', '🔒');
         return;
       }
@@ -4359,7 +4392,7 @@
       const inputVal = Number(document.getElementById('bonus-input-val').value) || 0;
       const notes = document.getElementById('bonus-notes').value.trim();
       const origCycle = document.getElementById('edit-bonus-cycle')?.value;
-      const cycle = (editIdVal && origCycle) ? origCycle : document.getElementById('cycle-select').value;
+      const cycle = (editIdVal && origCycle) ? origCycle : getBonusCycle();
       if (inputVal <= 0) { showToast('أدخل قيمة أكبر من صفر', '⚠️'); return; }
 
       const basic = Number(emp.salary) || 0;
@@ -4401,7 +4434,7 @@
     }
 
     function editBonusRecord(id) {
-      if (!canCurrentUserEditAttendance()) {
+      if (!canCurrentUserEditBonuses()) {
         showToast('ليس لديك صلاحية تعديل المكافآت والحوافز', '🔒');
         return;
       }
@@ -4439,7 +4472,7 @@
     }
 
     function deleteBonusRecord(id) {
-      if (!canCurrentUserEditAttendance()) {
+      if (!canCurrentUserEditBonuses()) {
         showToast('ليس لديك صلاحية حذف المكافآت والحوافز', '🔒');
         return;
       }
@@ -4453,9 +4486,9 @@
     function renderBonusesTable() {
       const tbody = document.getElementById('bonuses-tbody');
       if (!tbody) return;
-      const cycle = document.getElementById('cycle-select')?.value || '2026-12';
+      const cycle = getBonusCycle();
       const scopeFilter = document.getElementById('bonus-cycle-filter')?.value || 'current';
-      const canEdit = canCurrentUserEditAttendance();
+      const canEdit = canCurrentUserEditBonuses();
       const list = monthlyBonuses.filter(b => {
         if (scopeFilter === 'current' && b.cycle !== cycle) return false;
         const emp = employees.find(x => x.id === b.empId);
@@ -4541,6 +4574,13 @@
         const cur = sel.value || '2026-12';
         sel.innerHTML = keys.map(k => `<option value="${k}">${getCycleLabel(k)}</option>`).join('');
         sel.value = keys.includes(cur) ? cur : (keys[keys.length - 1] || '2026-12');
+      }
+      const bonusCycleSel = document.getElementById('bonus-cycle-select');
+      if (bonusCycleSel) {
+        const mainCycleBo = document.getElementById('cycle-select')?.value || '2026-12';
+        const curBo = bonusCycleSel.value || mainCycleBo;
+        bonusCycleSel.innerHTML = keys.map(k => `<option value="${k}">${getCycleLabel(k)}</option>`).join('');
+        bonusCycleSel.value = keys.includes(curBo) ? curBo : mainCycleBo;
       }
       const dashCycle = document.getElementById('dash-cycle-select');
       if (dashCycle) {
@@ -7407,6 +7447,7 @@
       document.getElementById('perm-export-emp').checked = false;
       document.getElementById('perm-salary').checked = false;
       document.getElementById('perm-edit-att').checked = false;
+      document.getElementById('perm-bonuses').checked = false;
       document.getElementById('perm-export-payroll').checked = false;
       document.getElementById('perm-leaves').checked = true;
       document.getElementById('perm-approve-mgr').checked = false;
@@ -7442,6 +7483,7 @@
       document.getElementById('perm-export-emp').checked = Boolean(p.exportEmp !== undefined ? p.exportEmp : p.employees);
       document.getElementById('perm-salary').checked = Boolean(p.salary);
       document.getElementById('perm-edit-att').checked = Boolean(p.editAtt !== undefined ? p.editAtt : p.salary);
+      document.getElementById('perm-bonuses').checked = Boolean(p.bonuses);
       document.getElementById('perm-export-payroll').checked = Boolean(p.exportPayroll !== undefined ? p.exportPayroll : p.salary);
       document.getElementById('perm-leaves').checked = Boolean(p.leaves);
       document.getElementById('perm-approve-mgr').checked = Boolean(p.approveMgr);
@@ -7472,6 +7514,7 @@
         exportEmp: document.getElementById('perm-export-emp').checked,
         salary: document.getElementById('perm-salary').checked,
         editAtt: document.getElementById('perm-edit-att').checked,
+        bonuses: document.getElementById('perm-bonuses').checked,
         exportPayroll: document.getElementById('perm-export-payroll').checked,
         leaves: document.getElementById('perm-leaves').checked,
         approveMgr: document.getElementById('perm-approve-mgr').checked,
