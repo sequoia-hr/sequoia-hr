@@ -7845,11 +7845,20 @@
       const unmatched = [];
       const summary = [];
       const byEmp = {};
+      const dev = document.getElementById('fp-att-device') ? (document.getElementById('fp-att-device').value || 'main') : 'main';
+      const _fpFieldOf = function (e) {
+        const f = dev === 'admin' ? e.fpIdAdmin : e.fpId;
+        return String(f || '').trim();
+      };
+      // كل موظف عنده رقم بصمة على الجهاز ده يبدأ بصفر — عشان الأيام اللي ملهاش بصمة تتحسب غياب
+      employees.forEach(function (e) {
+        if (!_fpFieldOf(e)) return;
+        byEmp[e.id] = { empId: e.id, name: e.name, ot: 0, weekend: 0, absent: 0, days: 0, missing: 0 };
+      });
       Object.keys(punches).forEach(function (fp) {
-        const dev = document.getElementById('fp-att-device') ? (document.getElementById('fp-att-device').value || 'main') : 'main';
         const emp = employees.find(function (e) {
-          const field = dev === 'admin' ? e.fpIdAdmin : e.fpId;
-          return String(field || '').trim() !== '' && _fpNorm(field) === _fpNorm(fp);
+          const field = _fpFieldOf(e);
+          return field !== '' && _fpNorm(field) === _fpNorm(fp);
         });
         if (!emp) { unmatched.push({ fp: fp, name: names[fp] || '' }); return; }
         let ot = 0, weekend = 0, days = 0, missing = 0;
@@ -7878,24 +7887,24 @@
       const todayKey = _now.getFullYear() + '-' + _attPad(_now.getMonth() + 1) + '-' + _attPad(_now.getDate());
       if (wantAbsence) {
         Object.keys(byEmp).forEach(function (id) {
-          const fpKey = Object.keys(punches).find(function (fp) {
-            const emp = employees.find(function (e) { return String(e.id) === String(id); });
-            if (!emp) return false;
-            const dev2 = document.getElementById('fp-att-device') ? (document.getElementById('fp-att-device').value || 'main') : 'main';
-            const f2 = dev2 === 'admin' ? emp.fpIdAdmin : emp.fpId;
-            return String(f2 || '').trim() !== '' && _fpNorm(f2) === _fpNorm(fp);
-          });
-          if (!fpKey) return;
+          const emp = employees.find(function (e) { return String(e.id) === String(id); });
+          if (!emp) return;
+          const myFp = _fpFieldOf(emp);
+          if (!myFp) return;
+          const fpKey = Object.keys(punches).find(function (fp) { return _fpNorm(fp) === _fpNorm(myFp); });
           dateList.forEach(function (dk) {
             if (dk >= todayKey) return;
             const dow = new Date(dk + 'T00:00:00').getDay();
             if (dow === 4 || dow === 5) return;
-            if (!punches[fpKey][dk]) byEmp[id].absent += 1;
+            if (!fpKey || !punches[fpKey][dk]) byEmp[id].absent += 1;
           });
         });
       }
 
-      Object.keys(byEmp).forEach(function (id) { summary.push(byEmp[id]); });
+      Object.keys(byEmp).forEach(function (id) {
+        const x = byEmp[id];
+        if (x.ot || x.weekend || x.absent || x.days) summary.push(x);
+      });
       summary.sort(function (a, b) { return (b.ot + b.weekend * 8 + b.absent) - (a.ot + a.weekend * 8 + a.absent); });
       _attSummary = summary;
 
