@@ -551,15 +551,12 @@
                 </select>
               </div>
 
-              <div id="att-hourly-inputs" class="grid grid-cols-2 gap-3">
+              <div id="att-hourly-inputs" class="grid grid-cols-1 gap-3">
                 <div>
-                  <label class="block font-bold mb-1">إضافي نهاري (ساعات × 1.5)</label>
+                  <label class="block font-bold mb-1">ساعات إضافية (كل ساعة × 1.5)</label>
                   <input type="number" id="att-ot-day" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold" />
                 </div>
-                <div>
-                  <label class="block font-bold mb-1">إضافي ليلي (ساعات × 1.5)</label>
-                  <input type="number" id="att-ot-night" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold" />
-                </div>
+                <input type="hidden" id="att-ot-night" value="0" />
               </div>
 
               <div id="att-fixed-inputs" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1516,6 +1513,14 @@
             <option value="قيد الاستخراج">قيد الاستخراج</option>
             <option value="غير مشترك">غير مشترك (لا يوجد تأمين صحي)</option>
           </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">بداية الشيفت (اختياري)</label>
+          <input type="time" id="m-shift-start" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">نهاية الشيفت (اختياري)</label>
+          <input type="time" id="m-shift-end" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
         <div class="sm:col-span-2">
           <label class="block font-bold mb-1">رقم البصمة في جهاز الحضور</label>
@@ -3329,6 +3334,8 @@
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
         document.getElementById('m-fp-id').value = e.fpId || '';
+        document.getElementById('m-shift-start').value = e.shiftStart || '';
+        document.getElementById('m-shift-end').value = e.shiftEnd || '';
         const entEdit = computeLeaveEntitlement(e);
         document.getElementById('m-annual-balance').value = e.annualBalance !== undefined ? e.annualBalance : entEdit.regular;
         document.getElementById('m-casual-balance').value = e.casualBalance !== undefined ? e.casualBalance : entEdit.casual;
@@ -3357,6 +3364,8 @@
         document.getElementById('m-is10yrs-ins').checked = false;
         document.getElementById('m-is5pct').checked = false;
         document.getElementById('m-fp-id').value = '';
+        document.getElementById('m-shift-start').value = '';
+        document.getElementById('m-shift-end').value = '';
       }
       previewModalGrossSalary();
       previewModalLeaveTier();
@@ -3395,6 +3404,8 @@
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
       const fpId = (document.getElementById('m-fp-id')?.value || '').trim();
+      const shiftStart = document.getElementById('m-shift-start')?.value || '';
+      const shiftEnd = document.getElementById('m-shift-end')?.value || '';
 
       if (!code || !name || !title) {
         showToast('أدخل الكود واسم الموظف والمسمى الوظيفي', '⚠️');
@@ -3414,7 +3425,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -3424,7 +3435,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -4879,11 +4890,12 @@
 
     function getEmployeeCycleAttendanceTotals(empId, cycle) {
       const logs = attendanceLogs.filter(x => x.empId === empId && x.cycle === cycle);
-      let otDayHours = 0, otNightHours = 0, otAmount = 0, fixedCount = 0;
+      let otDayHours = 0, otNightHours = 0, otAmount = 0, fixedCount = 0, weekendDays = 0;
       let unexcusedDays = 0, excusedDays = 0, unexcusedDedDays = 0, absDeductionAmount = 0;
       logs.forEach(l => {
         otDayHours += Number(l.otDayHours || 0);
         otNightHours += Number(l.otNightHours || 0);
+        weekendDays += Number(l.weekendDays || 0);
         fixedCount += Number(l.fixedCount || 0);
         otAmount += Number(l.otValue || 0);
         if (!l.convertedToLeave) {
@@ -4894,7 +4906,7 @@
         }
       });
       return {
-        otDayHours, otNightHours, fixedCount, otAmount: Math.round(otAmount),
+        otDayHours, otNightHours, weekendDays, fixedCount, otAmount: Math.round(otAmount),
         unexcusedDays, excusedDays, unexcusedDedDays, absDeductionAmount: Math.round(absDeductionAmount)
       };
     }
@@ -4923,9 +4935,8 @@
         otDesc = `${fCnt} × ${fAmt} ج.م`;
       } else {
         const otDay = Number(document.getElementById('att-ot-day')?.value) || 0;
-        const otNight = Number(document.getElementById('att-ot-night')?.value) || 0;
-        otVal = (otDay + otNight) * hourRate * 1.5;
-        otDesc = `${otDay + otNight} س × 1.5`;
+        otVal = otDay * hourRate * 1.5;
+        otDesc = `${otDay} س × 1.5`;
       }
       const wkDays = Number(document.getElementById('att-weekend-days')?.value) || 0;
       if (wkDays > 0) {
@@ -4976,7 +4987,7 @@
       const date = document.getElementById('att-date').value || new Date().toISOString().slice(0, 10);
       const otMode = document.getElementById('att-ot-mode').value || 'hourly';
       const otDayHours = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
-      const otNightHours = otMode === 'hourly' ? (Number(document.getElementById('att-ot-night').value) || 0) : 0;
+      const otNightHours = 0;
       const fixedRate = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-amount').value) || 0) : 0;
       const fixedCount = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-count').value) || 0) : 0;
       const unexcusedDays = Number(document.getElementById('att-unexcused').value) || 0;
@@ -5052,8 +5063,8 @@
       document.getElementById('att-date').value = l.date || '';
       document.getElementById('att-ot-mode').value = l.otMode || 'hourly';
       onAttOtModeChange();
-      document.getElementById('att-ot-day').value = l.otDayHours || 0;
-      document.getElementById('att-ot-night').value = l.otNightHours || 0;
+      document.getElementById('att-ot-day').value = (Number(l.otDayHours) || 0) + (Number(l.otNightHours) || 0);
+      document.getElementById('att-ot-night').value = 0;
       if (l.otMode === 'fixed') {
         const fAmt = Number(l.fixedRate || 150);
         document.getElementById('att-fixed-rate').value = [150, 80, 50].includes(fAmt) ? String(fAmt) : 'custom';
@@ -5316,8 +5327,8 @@
             const hasAbs = (Number(l.unexcusedDays) || 0) + (Number(l.excusedDays) || 0) > 0;
             const otDesc = l.otMode === 'fixed'
               ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">سهرة ثابتة: ${l.fixedCount} × ${l.fixedRate}ج</span> <span class="font-bold text-emerald-700">(+${Number(l.otValue).toLocaleString()}ج)</span>`
-              : (l.otDayHours || l.otNightHours
-                ? `<span class="font-bold text-emerald-800">${l.otDayHours} نهاري / ${l.otNightHours} ليلي</span> <span class="font-bold text-emerald-700">(+${Number(l.otValue).toLocaleString()}ج)</span>`
+              : ((Number(l.otDayHours) || 0) + (Number(l.otNightHours) || 0) > 0
+                ? `<span class="font-bold text-emerald-800">${(Number(l.otDayHours) || 0) + (Number(l.otNightHours) || 0)} ساعة × 1.5</span> <span class="font-bold text-emerald-700">(+${Number(l.otValue).toLocaleString()}ج)</span>`
                 : '<span class="text-slate-400">-</span>');
             const wkTag = Number(l.weekendDays || 0) > 0
               ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">أيام راحة: ${l.weekendDays} × 1.5 يوم</span> `
@@ -5387,7 +5398,7 @@
       const headers = [
         'الكود', 'الاسم', 'الإدارة', 'القسم', 'الرقم القومي', 'رقم الحساب البنكي',
         'الراتب الأساسي', 'بدل انتقال', 'بدل سكن', 'بدل طبيعة عمل', 'بدلات أخرى', 'إجمالي البدلات', 'الراتب الشامل',
-        'ساعات إضافي نهاري', 'ساعات إضافي ليلي', 'عدد السهرات الثابتة', 'إجمالي قيمة الإضافي والسهرات (ج.م)',
+        'ساعات إضافي', 'أيام راحة (×1.5)', 'عدد السهرات الثابتة', 'إجمالي قيمة الإضافي والسهرات (ج.م)',
         'غياب بدون إذن (أيام)', 'غياب بإذن (أيام)', 'خصم الغيابات (ج.م)',
         'المكافآت والحوافز (ج.م)', 'أقساط السلف (ج.م)', 'الصافي النهائي المستحق'
       ];
@@ -5404,7 +5415,7 @@
         return [
           e.code, e.name, e.dept, e.section, e.nationalId || '', e.bankAccount || '',
           e.salary, e.allowTransport || 0, e.allowHousing || 0, e.allowNature || 0, e.allowOther || 0, allowTotal, gross,
-          att.otDayHours, att.otNightHours, att.fixedCount, att.otAmount,
+          (Number(att.otDayHours) || 0) + (Number(att.otNightHours) || 0), att.weekendDays || 0, att.fixedCount, att.otAmount,
           att.unexcusedDays, att.excusedDays, att.absDeductionAmount,
           empBonus, loanDed, net
         ];
@@ -5509,8 +5520,9 @@
       const issueDate = new Date().toLocaleDateString('ar-EG');
 
       const otSubtitleParts = [];
-      if (d.att.otDayHours > 0) otSubtitleParts.push(`${d.att.otDayHours} س نهاري`);
-      if (d.att.otNightHours > 0) otSubtitleParts.push(`${d.att.otNightHours} س ليلي`);
+      const _otTotal = (Number(d.att.otDayHours) || 0) + (Number(d.att.otNightHours) || 0);
+      if (_otTotal > 0) otSubtitleParts.push(`${_otTotal} ساعة × 1.5`);
+      if (Number(d.att.weekendDays) > 0) otSubtitleParts.push(`${d.att.weekendDays} يوم راحة × 1.5`);
       if (d.att.fixedCount > 0) otSubtitleParts.push(`${d.att.fixedCount} سهرة ثابتة`);
       const otSubtitle = otSubtitleParts.length ? otSubtitleParts.join(' + ') : 'لا توجد ساعات إضافية';
 
@@ -7769,6 +7781,7 @@
       if (endM == null) endM = 16 * 60 + 30;
       if (endM <= startM) endM += 1440;
       const shiftLabel = document.getElementById('fp-att-start').value + ' - ' + document.getElementById('fp-att-end').value;
+      let missingTotal = 0;
       const wantAbsence = Boolean(document.getElementById('fp-att-absence').checked);
       const punches = {};
       const names = {};
@@ -7807,18 +7820,26 @@
       Object.keys(punches).forEach(function (fp) {
         const emp = employees.find(function (e) { return String(e.fpId || '').trim() !== '' && _fpNorm(e.fpId) === _fpNorm(fp); });
         if (!emp) { unmatched.push({ fp: fp, name: names[fp] || '' }); return; }
-        let ot = 0, weekend = 0, days = 0;
+        let ot = 0, weekend = 0, days = 0, missing = 0;
+        let eStart = _attTimeMin(emp.shiftStart);
+        if (eStart == null) eStart = startM;
+        let eEnd = _attTimeMin(emp.shiftEnd);
+        if (eEnd == null) eEnd = endM;
+        if (eEnd <= eStart) eEnd += 1440;
         Object.keys(punches[fp]).forEach(function (dk) {
           const ms = punches[fp][dk].slice().sort(function (a, b) { return a - b; });
           const inM = ms[0];
           let outM = ms[ms.length - 1];
+          let incomplete = ms.length < 2 || outM === inM;
           if (outM < inM) outM += 1440;
           days++;
+          if (incomplete) { missing++; return; }
           const dow = new Date(dk + 'T00:00:00').getDay();
           if (dow === 4 || dow === 5) weekend += 1;
-          else if (outM > endM) ot += (outM - endM) / 60;
+          else if (outM > eEnd) ot += (outM - eEnd) / 60;
         });
-        byEmp[emp.id] = { empId: emp.id, name: emp.name, ot: Math.round(ot * 2) / 2, weekend: weekend, absent: 0, days: days };
+        missingTotal += missing;
+        byEmp[emp.id] = { empId: emp.id, name: emp.name, ot: Math.round(ot * 2) / 2, weekend: weekend, absent: 0, days: days, missing: missing };
       });
 
       if (wantAbsence) {
@@ -7845,7 +7866,7 @@
       const totWk = summary.reduce(function (a, x) { return a + x.weekend; }, 0);
       const totAbs = summary.reduce(function (a, x) { return a + x.absent; }, 0);
       const shown = summary.slice(0, 40).map(function (x) {
-        return '<tr><td class="p-2 font-bold">' + escapePayslipText(x.name) + '</td><td class="p-2 text-center font-mono">' + x.days + '</td><td class="p-2 text-center font-mono font-extrabold text-emerald-800">' + x.ot + '</td><td class="p-2 text-center font-mono font-extrabold text-blue-800">' + x.weekend + '</td><td class="p-2 text-center font-mono font-extrabold text-rose-700">' + x.absent + '</td></tr>';
+        return '<tr><td class="p-2 font-bold">' + escapePayslipText(x.name) + '</td><td class="p-2 text-center font-mono">' + x.days + '</td><td class="p-2 text-center font-mono font-extrabold text-emerald-800">' + x.ot + '</td><td class="p-2 text-center font-mono font-extrabold text-blue-800">' + x.weekend + '</td><td class="p-2 text-center font-mono font-extrabold text-rose-700">' + x.absent + '</td><td class="p-2 text-center font-mono font-extrabold text-amber-700">' + (x.missing || 0) + '</td></tr>';
       }).join('');
       const unmatchedHtml = unmatched.length
         ? '<div class="bg-amber-50 border border-amber-200 p-3 rounded-xl font-bold text-amber-900 leading-6">أرقام بصمة مش موجودة في النظام (' + unmatched.length + '): ' + unmatched.slice(0, 15).map(function (u) { return escapePayslipText(u.fp) + (u.name ? ' - ' + escapePayslipText(u.name) : ''); }).join('، ') + (unmatched.length > 15 ? ' ...' : '') + '<br />ضيف الرقم ده في بيانات الموظف لو تبع حد عندك.</div>'
@@ -7859,7 +7880,8 @@
         '</div>' +
         '<div class="font-bold text-slate-600">الفترة: ' + escapePayslipText(from) + ' ← ' + escapePayslipText(to) + ' • مواعيد العمل: ' + escapePayslipText(shiftLabel) + ' • الإضافي بيتحسب بعد نهاية العمل</div>' +
         unmatchedHtml +
-        '<div class="overflow-x-auto border rounded-xl"><table class="w-full text-[11px]"><thead class="bg-slate-50"><tr><th class="p-2 text-right">الموظف</th><th class="p-2">أيام حضور</th><th class="p-2">ساعات إضافي</th><th class="p-2">أيام راحة</th><th class="p-2">غياب</th></tr></thead><tbody class="divide-y">' + shown + '</tbody></table></div>' +
+        (missingTotal > 0 ? '<div class="bg-amber-50 border border-amber-200 p-3 rounded-xl font-bold text-amber-900 leading-6">في ' + missingTotal + ' يوم بصمة ناقصة (حضور بدون انصراف أو العكس). الأيام دي بتتحسب حضور عادي بدون إضافي — تقدر تصححها من جدول الحركات بعد الحفظ.</div>' : '') +
+        '<div class="overflow-x-auto border rounded-xl"><table class="w-full text-[11px]"><thead class="bg-slate-50"><tr><th class="p-2 text-right">الموظف</th><th class="p-2">أيام حضور</th><th class="p-2">ساعات إضافي</th><th class="p-2">أيام راحة</th><th class="p-2">غياب</th><th class="p-2">بصمة ناقصة</th></tr></thead><tbody class="divide-y">' + shown + '</tbody></table></div>' +
         (summary.length > 40 ? '<div class="text-slate-500 font-bold">معروض أول 40 من ' + summary.length + '</div>' : '');
       document.getElementById('btn-apply-fp-att').classList.toggle('hidden', summary.length === 0);
     }
