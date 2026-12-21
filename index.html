@@ -1522,11 +1522,15 @@
           <label class="block font-bold mb-1">نهاية الشيفت (اختياري)</label>
           <input type="time" id="m-shift-end" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
-        <div class="sm:col-span-2">
-          <label class="block font-bold mb-1">رقم البصمة في جهاز الحضور</label>
+        <div>
+          <label class="block font-bold mb-1">رقم البصمة — الجهاز الأساسي</label>
           <input type="text" id="m-fp-id" placeholder="مثال: 1005" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-mono font-extrabold text-emerald-900" />
-          <div class="text-[11px] font-bold text-slate-500 mt-1">الرقم اللي بيظهر في جهاز البصمة — بيستخدم لمطابقة ملف الحضور تلقائياً.</div>
         </div>
+        <div>
+          <label class="block font-bold mb-1">رقم البصمة — جهاز الإداريين</label>
+          <input type="text" id="m-fp-id-admin" placeholder="اتركه فاضي لو مش مسجل فوق" class="w-full border border-blue-300 bg-blue-50/40 rounded-xl p-2.5 font-mono font-extrabold text-blue-900" />
+        </div>
+        <div class="sm:col-span-2 text-[11px] font-bold text-slate-500">كل جهاز ليه أرقامه، فممكن الرقم يتكرر بينهم. النظام بيميّز كل موظف بالجهاز اللي انت واقف عليه وقت الاستيراد.</div>
       </div>
       <div class="flex justify-end gap-2 pt-3 border-t">
         <button type="button" onclick="closeEmpModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-xs">إلغاء</button>
@@ -2009,6 +2013,13 @@
           <input type="time" id="fp-att-end" value="16:30" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold" />
         </div>
         <div>
+          <label class="block font-bold mb-1">الجهاز</label>
+          <select id="fp-att-device" onchange="fpAttReparse()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-extrabold">
+            <option value="main">الجهاز الأساسي (تحت)</option>
+            <option value="admin">جهاز الإداريين (فوق)</option>
+          </select>
+        </div>
+        <div>
           <label class="block font-bold mb-1">الشهر المالي</label>
           <select id="fp-att-cycle" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-extrabold"></select>
         </div>
@@ -2037,6 +2048,13 @@
       <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl font-bold text-emerald-950 leading-6">
         الملف يكون فيه 3 أعمدة: الرقم الوظيفي، اسم الموظف، رقم البصمة.<br />
         الاستيراد بيحدّث <strong>رقم البصمة بس</strong> — أي بيانات تانية للموظف مش بتتغير خالص.
+      </div>
+      <div>
+        <label class="block font-bold mb-1">الملف بتاع أنهي جهاز؟</label>
+        <select id="fp-device" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-extrabold">
+          <option value="main">الجهاز الأساسي (تحت)</option>
+          <option value="admin">جهاز الإداريين (فوق)</option>
+        </select>
       </div>
       <input type="file" id="fp-file" accept=".xlsx,.xls,.csv" onchange="fpFileSelected(this)" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
       <div id="fp-preview" class="space-y-3"></div>
@@ -3334,6 +3352,7 @@
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
         document.getElementById('m-fp-id').value = e.fpId || '';
+        document.getElementById('m-fp-id-admin').value = e.fpIdAdmin || '';
         document.getElementById('m-shift-start').value = e.shiftStart || '';
         document.getElementById('m-shift-end').value = e.shiftEnd || '';
         const entEdit = computeLeaveEntitlement(e);
@@ -3364,6 +3383,7 @@
         document.getElementById('m-is10yrs-ins').checked = false;
         document.getElementById('m-is5pct').checked = false;
         document.getElementById('m-fp-id').value = '';
+        document.getElementById('m-fp-id-admin').value = '';
         document.getElementById('m-shift-start').value = '';
         document.getElementById('m-shift-end').value = '';
       }
@@ -3404,6 +3424,7 @@
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
       const fpId = (document.getElementById('m-fp-id')?.value || '').trim();
+      const fpIdAdmin = (document.getElementById('m-fp-id-admin')?.value || '').trim();
       const shiftStart = document.getElementById('m-shift-start')?.value || '';
       const shiftEnd = document.getElementById('m-shift-end')?.value || '';
 
@@ -3425,7 +3446,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -3435,7 +3456,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -7649,9 +7670,11 @@
     function applyFpImport() {
       const ok = _fpRows.filter(function (r) { return r.status === 'ok'; });
       if (!ok.length) return;
+      const device = document.getElementById('fp-device').value || 'main';
       ok.forEach(function (r) {
         const e = employees.find(function (x) { return x.id === r.empId; });
-        if (e) e.fpId = r.fp;
+        if (!e) return;
+        if (device === 'admin') e.fpIdAdmin = r.fp; else e.fpId = r.fp;
       });
       persistAll();
       refreshAllViews();
@@ -7731,6 +7754,11 @@
         if (ok) return { headerRow: r, map: map };
       }
       return null;
+    }
+
+    function fpAttReparse() {
+      const inp = document.getElementById('fp-att-file');
+      if (inp && inp.files && inp.files.length) fpAttFileSelected(inp);
     }
 
     function fpAttFileSelected(input) {
@@ -7818,7 +7846,11 @@
       const summary = [];
       const byEmp = {};
       Object.keys(punches).forEach(function (fp) {
-        const emp = employees.find(function (e) { return String(e.fpId || '').trim() !== '' && _fpNorm(e.fpId) === _fpNorm(fp); });
+        const dev = document.getElementById('fp-att-device') ? (document.getElementById('fp-att-device').value || 'main') : 'main';
+        const emp = employees.find(function (e) {
+          const field = dev === 'admin' ? e.fpIdAdmin : e.fpId;
+          return String(field || '').trim() !== '' && _fpNorm(field) === _fpNorm(fp);
+        });
         if (!emp) { unmatched.push({ fp: fp, name: names[fp] || '' }); return; }
         let ot = 0, weekend = 0, days = 0, missing = 0;
         let eStart = _attTimeMin(emp.shiftStart);
@@ -7846,7 +7878,10 @@
         Object.keys(byEmp).forEach(function (id) {
           const fpKey = Object.keys(punches).find(function (fp) {
             const emp = employees.find(function (e) { return String(e.id) === String(id); });
-            return emp && _fpNorm(emp.fpId) === _fpNorm(fp);
+            if (!emp) return false;
+            const dev2 = document.getElementById('fp-att-device') ? (document.getElementById('fp-att-device').value || 'main') : 'main';
+            const f2 = dev2 === 'admin' ? emp.fpIdAdmin : emp.fpId;
+            return String(f2 || '').trim() !== '' && _fpNorm(f2) === _fpNorm(fp);
           });
           if (!fpKey) return;
           dateList.forEach(function (dk) {
@@ -7889,8 +7924,11 @@
     function applyFpAttImport() {
       if (!canCurrentUserEditAttendance()) { showToast('ليس لديك صلاحية تسجيل الإضافي والغياب', '🔒'); return; }
       const cycle = document.getElementById('fp-att-cycle').value;
+      const device = document.getElementById('fp-att-device') ? (document.getElementById('fp-att-device').value || 'main') : 'main';
       if (!_attSummary.length || !cycle) return;
-      attendanceLogs = attendanceLogs.filter(function (l) { return !(l.source === 'fingerprint' && l.cycle === cycle); });
+      attendanceLogs = attendanceLogs.filter(function (l) {
+        return !(l.source === 'fingerprint' && l.cycle === cycle && (l.device || 'main') === device);
+      });
       const stamp = Date.now();
       _attSummary.forEach(function (x, i) {
         const emp = employees.find(function (e) { return e.id === x.empId; });
@@ -7908,9 +7946,9 @@
           weekendDays: x.weekend, weekendValue: weekendValue, otValue: otValue,
           unexcusedDays: x.absent, unexcusedRateMode: '1', unexcusedDedDays: x.absent,
           excusedDays: 0, absDedValue: Math.round(x.absent * dayRate),
-          notes: 'استيراد بصمة — ' + x.days + ' يوم حضور',
+          notes: 'استيراد بصمة — ' + x.days + ' يوم حضور' + (device === 'admin' ? ' (جهاز الإداريين)' : ''),
           convertedToLeave: false, linkedLeaveId: null, convertedNote: '',
-          source: 'fingerprint'
+          source: 'fingerprint', device: device
         });
       });
       persistAll();
