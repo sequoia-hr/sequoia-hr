@@ -180,13 +180,13 @@
             <span id="nav-emp-label">سجل الموظفين والهيكل</span>
           </button>
           <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>البصمة والرواتب والمكافآت</span>
+            <span>البصمة والرواتب</span>
           </button>
           <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>المكافآت والحوافز</span>
           </button>
           <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>قسيمة المرتبات</span>
+            <span>قسيمة الأجور</span>
           </button>
           <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
             <span>الإجازات ونماذج الطباعة</span>
@@ -599,11 +599,11 @@
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">تصدير كشف المرتبات والأجور الشهري لقسم الحسابات</h3>
-            <p class="text-slate-600">يتم احتساب كشف المرتبات عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، إجمالي الإضافي سواء بالساعة 1.5x أو السهرة الثابتة 150/80/50ج، المكافآت والحوافز، خصومات الغياب المحفوظة، وأقساط السلف).</p>
+            <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">تصدير كشف الأجور الشهري لقسم الحسابات</h3>
+            <p class="text-slate-600">يتم احتساب كشف الأجور عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، إجمالي الإضافي سواء بالساعة 1.5x أو السهرة الثابتة 150/80/50ج، المكافآت والحوافز، خصومات الغياب المحفوظة، وأقساط السلف).</p>
             <div id="payroll-totals-box" class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2"></div>
             <button onclick="exportPayrollCSV()" class="w-full py-3 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold shadow-sm">
-              تصدير كشف المرتبات والأجور والبدلات والإضافي والمكافآت للحسابات (Excel / CSV)
+              تصدير كشف الأجور والبدلات والإضافي والمكافآت للحسابات (Excel / CSV)
             </button>
           </div>
         </div>
@@ -717,7 +717,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <div>
                 <h3 class="font-extrabold text-sm text-slate-900">سجل المكافآت والحوافز المعتمدة</h3>
-                <span class="text-[11px] text-emerald-800 font-bold">تُحسب على الأساسي فقط وتُضاف لصافي المسير — يمكنك تعديل أو حذف أي مكافأة</span>
+                <span class="text-[11px] text-emerald-800 font-bold">تُحسب على الأساسي فقط وتُضاف لصافي الأجور — يمكنك تعديل أو حذف أي مكافأة</span>
               </div>
               <select id="bonus-cycle-filter" onchange="renderBonusesTable()" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
                 <option value="current">الدورة الحالية فقط</option>
@@ -1122,12 +1122,6 @@
               <option value="تم التسليم للعامل">تم التسليم للعامل</option>
               <option value="تم الاستخراج بالمكتب">تم الاستخراج بالمكتب</option>
               <option value="قيد الاستخراج">قيد الاستخراج</option>
-              <option value="غير مشترك">غير مشترك</option>
-            </select>
-            <select id="health-scope-filter" onchange="renderHealthInsuranceTab()" class="border border-blue-300 bg-white rounded-xl px-3 py-2 font-extrabold text-blue-950 shadow-sm">
-              <option value="insured">المتأمن عليهم صحياً فقط</option>
-              <option value="all">كل الموظفين</option>
-              <option value="uninsured">غير المشتركين فقط</option>
             </select>
             <button onclick="exportHealthInsuranceCSV()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold shadow-sm">
               تصدير كشف التأمين الصحي (Excel)
@@ -1171,7 +1165,9 @@
                   <th class="p-3">الإدارة / القسم</th>
                   <th class="p-3">المسمى الوظيفي</th>
                   <th class="p-3">موقف كتيب التأمين الصحي</th>
+                  <th class="p-3">بطاقة التأمين الصحي</th>
                   <th class="p-3 text-center">تحديث الحالة</th>
+                  <th class="p-3 text-center">بيانات البطاقة</th>
                 </tr>
               </thead>
               <tbody id="health-insurance-table-body" class="divide-y divide-slate-200"></tbody>
@@ -1271,7 +1267,7 @@
               </div>
 
               <div class="space-y-1 pt-1 border-t border-slate-200">
-                <div class="text-[10px] font-black text-slate-500">البصمة والرواتب والمكافآت</div>
+                <div class="text-[10px] font-black text-slate-500">البصمة والرواتب</div>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة</label>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-att" class="accent-emerald-600" /> تسجيل/تعديل الإضافي والسهرات والغياب</label>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-bonuses" class="accent-emerald-600" /> إضافة واعتماد المكافآت والحوافز</label>
@@ -1962,6 +1958,47 @@
 
   <!-- PRINTABLE A4 DOCUMENT -->
   <div id="print-area" class="hidden p-8 text-slate-900"></div>
+
+  <!-- HEALTH INSURANCE CARD MODAL -->
+  <div id="health-card-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">بيانات بطاقة التأمين الصحي</h3>
+        <button onclick="document.getElementById('health-card-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <input type="hidden" id="hc-emp-id" />
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 font-extrabold text-blue-950" id="hc-emp-name"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">رقم بطاقة التأمين الصحي</label>
+          <input type="text" id="hc-no" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" placeholder="رقم البطاقة" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">تاريخ استخراج البطاقة</label>
+          <input type="date" id="hc-issue" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">حالة البطاقة</label>
+          <select id="hc-state" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold">
+            <option value="سارية">سارية</option>
+            <option value="منتهية">منتهية</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">تاريخ التجديد</label>
+          <input type="date" id="hc-renew" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">تاريخ استلام الموظف للبطاقة</label>
+          <input type="date" id="hc-receive" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="document.getElementById('health-card-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
+        <button onclick="saveHealthCard()" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold">حفظ البيانات</button>
+      </div>
+    </div>
+  </div>
 
   <!-- CLOUD SYNC CONFIG MODAL -->
   <div id="cloud-config-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
@@ -2670,9 +2707,9 @@
       const titles = {
         dashboard: 'الرئيسية والمؤشرات العامة',
         employees: 'سجل الموظفين والهيكل التنظيمي والبدلات',
-        attendance: 'البصمة والإضافي والسهرات وكشف المرتبات',
+        attendance: 'البصمة والإضافي والسهرات وكشف الأجور',
         bonuses: 'المكافآت والحوافز الشهرية',
-        payslip: 'قسيمة المرتبات الشهرية',
+        payslip: 'قسيمة الأجور الشهرية',
         leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ← المدير ← HR)',
         loans: 'السُلف الشهرية والأقساط الدائمة',
         custody: 'العُهد ومهمات الوقاية الشخصية',
@@ -3358,6 +3395,11 @@
       { key: 'insStartDate', label: 'تاريخ بداية الاشتراك التأميني', required: false, type: 'date', header: 'تاريخ بداية الاشتراك التأميني', width: 24, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2023-04-01', aliases: ['تاريخ بداية الاشتراك التاميني', 'تاريخ بداية الاشتراك', 'تاريخ الاشتراك التاميني', 'تاريخ التامين', 'بداية التامين', 'insurance start date'] },
       { key: 'insuranceWage', label: 'الأجر التأميني', required: false, type: 'number', header: 'الأجر التأميني', width: 16, note: 'لحساب الربط الشهري للتأمينات (ج.م)', example: 4200, aliases: ['الاجر التاميني', 'اجر تاميني', 'الراتب التاميني', 'اشتراك تاميني', 'insurance wage'] },
       { key: 'healthStatus', label: 'موقف كتيب التأمين الصحي', required: false, type: 'healthStatus', header: 'موقف كتيب التأمين الصحي', width: 23, note: 'تم التسليم للعامل / تم الاستخراج بالمكتب / قيد الاستخراج', example: 'تم التسليم للعامل', aliases: ['موقف كتيب التامين الصحي', 'حالة التامين الصحي', 'كتيب التامين الصحي', 'التامين الصحي', 'health status', 'health insurance'] },
+      { key: 'healthCardNo', label: 'رقم بطاقة التأمين الصحي', required: false, type: 'id', header: 'رقم بطاقة التأمين الصحي', width: 20, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: '2001234567', aliases: ['رقم بطاقة التامين الصحي', 'رقم البطاقة الصحية', 'رقم بطاقة التامين', 'رقم الكارنيه الصحي', 'health card number', 'health card no'] },
+      { key: 'healthCardIssue', label: 'تاريخ استخراج بطاقة التأمين', required: false, type: 'date', header: 'تاريخ استخراج بطاقة التأمين', width: 20, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2024-02-01', aliases: ['تاريخ استخراج بطاقة التامين الصحي', 'تاريخ استخراج البطاقة الصحية', 'تاريخ استخراج البطاقة', 'تاريخ اصدار البطاقة الصحية', 'health card issue date'] },
+      { key: 'healthCardState', label: 'حالة بطاقة التأمين', required: false, type: 'text', header: 'حالة بطاقة التأمين', width: 16, note: 'اكتب: سارية أو منتهية', example: 'سارية', aliases: ['حالة بطاقة التامين الصحي', 'حالة البطاقة الصحية', 'موقف البطاقة الصحية', 'health card state', 'health card status'] },
+      { key: 'healthCardRenew', label: 'تاريخ تجديد بطاقة التأمين', required: false, type: 'date', header: 'تاريخ تجديد بطاقة التأمين', width: 20, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2025-02-01', aliases: ['تاريخ تجديد بطاقة التامين الصحي', 'تاريخ تجديد البطاقة الصحية', 'تاريخ التجديد', 'health card renew date'] },
+      { key: 'healthCardReceive', label: 'تاريخ استلام الموظف للبطاقة', required: false, type: 'date', header: 'تاريخ استلام الموظف للبطاقة', width: 20, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2024-02-10', aliases: ['تاريخ استلام بطاقة التامين الصحي', 'تاريخ استلام البطاقة', 'تاريخ تسليم البطاقة للموظف', 'health card receive date'] },
       { key: 'annualBalance', label: 'رصيد الاعتيادي', required: false, type: 'numberOptional', header: 'رصيد الاعتيادي', width: 15, note: 'اختياري — يُحسب تلقائياً حسب الشريحة إذا تُرك فارغاً', example: 14, aliases: ['رصيد الاعتيادي المتاح', 'رصيد الاعتيادي', 'الرصيد الاعتيادي', 'الاعتيادي', 'رصيد السنوية', 'annual balance'] },
       { key: 'casualBalance', label: 'رصيد العارضة', required: false, type: 'numberOptional', header: 'رصيد العارضة', width: 14, note: 'اختياري — يُحسب تلقائياً (7 أيام) إذا تُرك فارغاً', example: 7, aliases: ['رصيد العارضة المتاح', 'رصيد العارضة', 'الرصيد العارضة', 'العارضة', 'casual balance'] },
       { key: 'permanentLoanAmount', label: 'مبلغ السلفة الدائمة (اختياري)', required: false, type: 'numberOptional', header: 'مبلغ السلفة الدائمة', width: 20, note: 'اختياري — ينزل تلقائياً في قسم السُلف كسُلفة دائمة / مقسطة', example: 0, aliases: ['مبلغ السلفة الدائمة', 'مبلغ السلف الدائمة', 'قيمة السلفة الدائمة', 'اجمالي السلفة الدائمة', 'السلفة الدائمة', 'السلف الدائمة', 'سلفة دائمة', 'سلف دائمة', 'السلفة المستديمة', 'سلفة مستديمة', 'permanent loan', 'loan amount'] },
@@ -4185,6 +4227,11 @@
           insStartDate: insStartVal,
           insuranceWage: parseExcelNumber(getCell('insuranceWage'), 0),
           healthStatus: parseExcelHealthStatus(getCell('healthStatus')),
+          healthCardNo: String(getCell('healthCardNo') ?? '').trim(),
+          healthCardIssue: parseExcelDate(getCell('healthCardIssue')),
+          healthCardState: String(getCell('healthCardState') ?? '').trim(),
+          healthCardRenew: parseExcelDate(getCell('healthCardRenew')),
+          healthCardReceive: parseExcelDate(getCell('healthCardReceive')),
           annualBalance: hasAnn ? parseExcelNumber(annRaw, ent.regular) : ent.regular,
           casualBalance: hasCas ? parseExcelNumber(casRaw, ent.casual) : ent.casual,
           _hasExplicitAnn: hasAnn,
@@ -4410,6 +4457,11 @@
                 insStartDate: mapped.insStartDate > -1 && r.insStartDate ? r.insStartDate : (ex.insStartDate || ''),
                 insuranceWage: mapped.insuranceWage > -1 ? r.insuranceWage : (ex.insuranceWage || 0),
                 healthStatus: (mapped.healthStatus > -1 && r._hasHealth) ? r.healthStatus : (ex.healthStatus || 'غير مشترك'),
+                healthCardNo: (mapped.healthCardNo > -1 && r.healthCardNo) ? r.healthCardNo : (ex.healthCardNo || ''),
+                healthCardIssue: (mapped.healthCardIssue > -1 && r.healthCardIssue) ? r.healthCardIssue : (ex.healthCardIssue || ''),
+                healthCardState: (mapped.healthCardState > -1 && r.healthCardState) ? r.healthCardState : (ex.healthCardState || ''),
+                healthCardRenew: (mapped.healthCardRenew > -1 && r.healthCardRenew) ? r.healthCardRenew : (ex.healthCardRenew || ''),
+                healthCardReceive: (mapped.healthCardReceive > -1 && r.healthCardReceive) ? r.healthCardReceive : (ex.healthCardReceive || ''),
                 annualBalance: r._hasExplicitAnn ? r.annualBalance : ex.annualBalance,
                 casualBalance: r._hasExplicitCas ? r.casualBalance : ex.casualBalance
               };
@@ -5224,7 +5276,7 @@
           <div class="text-rose-700">أقساط السُلف الجارية: <strong>-${sumLoans.toLocaleString()} ج.م</strong></div>
         </div>
         <div class="border-t border-emerald-300 pt-2 flex justify-between items-center text-sm font-black text-emerald-950">
-          <span>صافي إجمالي مسير الرواتب للدورة:</span>
+          <span>صافي إجمالي الأجور للدورة:</span>
           <span>${grandNet.toLocaleString()} ج.م</span>
         </div>`;
     }
@@ -5257,7 +5309,7 @@
         ];
       });
       downloadCSVFile(`sequoia_payroll_${cycle}.csv`, [headers, ...rows]);
-      showToast('تم تصدير كشف المرتبات والبدلات والإضافي والغيابات والمكافآت');
+      showToast('تم تصدير كشف الأجور والبدلات والإضافي والغيابات والمكافآت');
     }
 
     // --- MONTHLY PAYSLIP (SEARCH BY CODE, PREVIEW & A4 PRINT) ---
@@ -6295,7 +6347,7 @@
       }
       persistAll();
       refreshAllViews();
-      showToast(`تمت تسوية وإغلاق (${count}) سُلفة شهرية بعد صرف المرتبات`);
+      showToast(`تمت تسوية وإغلاق (${count}) سُلفة شهرية بعد صرف الأجور`);
     }
 
     function deleteLoanRecord(id) {
@@ -7338,6 +7390,38 @@
       showToast(`تم تصدير كشف التأمينات الاجتماعية (نسب ${year}) بنجاح`);
     }
 
+    // --- HEALTH INSURANCE CARD DETAILS ---
+    function openHealthCardModal(empId) {
+      const emp = employees.find(x => x.id === Number(empId));
+      if (!emp) return;
+      document.getElementById('hc-emp-id').value = emp.id;
+      document.getElementById('hc-emp-name').innerText = emp.name || '';
+      document.getElementById('hc-no').value = emp.healthCardNo || '';
+      document.getElementById('hc-issue').value = emp.healthCardIssue || '';
+      document.getElementById('hc-state').value = emp.healthCardState || 'سارية';
+      document.getElementById('hc-renew').value = emp.healthCardRenew || '';
+      document.getElementById('hc-receive').value = emp.healthCardReceive || '';
+      document.getElementById('health-card-modal').classList.remove('hidden');
+    }
+
+    function saveHealthCard() {
+      const id = Number(document.getElementById('hc-emp-id').value);
+      const emp = employees.find(x => x.id === id);
+      if (!emp) return;
+      const p = (currentUser && currentUser.perms) || {};
+      const allowed = Number(currentUser && currentUser.id) === 1 || p.insurance || p.editEmp || p.salary;
+      if (!allowed) { showToast('ليس لديك صلاحية تعديل بيانات التأمين الصحي', '🔒'); return; }
+      emp.healthCardNo = document.getElementById('hc-no').value.trim();
+      emp.healthCardIssue = document.getElementById('hc-issue').value || '';
+      emp.healthCardState = document.getElementById('hc-state').value || '';
+      emp.healthCardRenew = document.getElementById('hc-renew').value || '';
+      emp.healthCardReceive = document.getElementById('hc-receive').value || '';
+      persistAll();
+      refreshAllViews();
+      document.getElementById('health-card-modal').classList.add('hidden');
+      showToast('تم حفظ بيانات بطاقة التأمين الصحي');
+    }
+
     // --- INDEPENDENT HEALTH INSURANCE TAB ---
     function updateHealthStatusDirect(empId, newStatus) {
       const emp = employees.find(x => x.id === empId);
@@ -7368,12 +7452,10 @@
       document.getElementById('health-kpi-office').innerText = `${office} موظف`;
       document.getElementById('health-kpi-pending').innerText = `${pending} موظف`;
 
-      const scopeFilter = document.getElementById('health-scope-filter')?.value || 'insured';
       const filtered = scoped.filter(e => {
         const hs = e.healthStatus || '';
         const isInsured = Boolean(hs) && hs !== 'غير مشترك';
-        if (scopeFilter === 'insured' && !isInsured) return false;
-        if (scopeFilter === 'uninsured' && isInsured) return false;
+        if (!isInsured) return false;
         if (statusFilter && hs !== statusFilter) return false;
         if (q) {
           const hay = `${e.code} ${e.name} ${e.nationalId || ''} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
@@ -7385,6 +7467,10 @@
       tbody.innerHTML = filtered.length
         ? filtered.map(e => {
             const hs = e.healthStatus || 'غير مشترك';
+            const cState = e.healthCardState || '';
+            const cardStateBadge = cState
+              ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full font-bold ${cState === 'منتهية' ? 'bg-rose-100 text-rose-900' : 'bg-emerald-100 text-emerald-900'}">${escapePayslipText(cState)}</span>`
+              : '';
             const cls = hs === 'تم التسليم للعامل'
               ? 'bg-emerald-100 text-emerald-900'
               : (hs === 'تم الاستخراج بالمكتب' ? 'bg-blue-100 text-blue-900' : (hs === 'غير مشترك' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-900'));
@@ -7396,6 +7482,12 @@
                 <td class="p-3 text-slate-600">${escapePayslipText(e.dept)} / <strong class="text-blue-900">${escapePayslipText(e.section)}</strong></td>
                 <td class="p-3 text-slate-600">${escapePayslipText(e.title)}</td>
                 <td class="p-3"><span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${cls}">${escapePayslipText(hs)}</span></td>
+                <td class="p-3 text-[11px] leading-5">
+                  ${e.healthCardNo ? `<div class="font-mono font-extrabold text-slate-800">${escapePayslipText(e.healthCardNo)}</div>` : '<div class="text-slate-400 font-bold">بدون رقم</div>'}
+                  ${cardStateBadge}
+                  ${e.healthCardRenew ? `<div class="text-slate-500 font-bold">تجديد: ${escapePayslipText(e.healthCardRenew)}</div>` : ''}
+                  ${e.healthCardReceive ? `<div class="text-slate-500 font-bold">استلام: ${escapePayslipText(e.healthCardReceive)}</div>` : ''}
+                </td>
                 <td class="p-3 text-center">
                   <select onchange="updateHealthStatusDirect(${e.id}, this.value)" class="border border-slate-300 bg-white rounded-lg px-2 py-1 text-[11px] font-bold">
                     <option value="تم التسليم للعامل" ${hs === 'تم التسليم للعامل' ? 'selected' : ''}>تم التسليم للعامل</option>
@@ -7404,9 +7496,12 @@
                     <option value="غير مشترك" ${hs === 'غير مشترك' ? 'selected' : ''}>غير مشترك</option>
                   </select>
                 </td>
+                <td class="p-3 text-center">
+                  <button onclick="openHealthCardModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[11px]">تعديل البطاقة</button>
+                </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
+        : `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
     }
 
     function exportHealthInsuranceCSV() {
