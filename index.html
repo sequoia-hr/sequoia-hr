@@ -61,6 +61,30 @@
     /* تكبير بسيط ومريح لقراءة الجداول */
     table { font-size: 13px !important; }
     th { font-size: 13px !important; font-weight: 800 !important; letter-spacing: 0.1px; }
+    /* ===== Sidebar brand refresh ===== */
+    .brand-wrap { transition: transform .35s cubic-bezier(.22,1,.36,1); }
+    .brand-wrap:hover { transform: translateY(-2px); }
+    .brand-badge { transition: box-shadow .35s ease, transform .35s ease; }
+    .brand-wrap:hover .brand-badge { box-shadow: 0 0 0 3px rgba(57,255,57,.35), 0 18px 40px -12px rgba(0,0,0,.45); transform: rotate(-2deg) scale(1.03); }
+    .brand-title { background: linear-gradient(90deg,#ffffff 0%,#b8ffcd 45%,#ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 220% auto; }
+    .brand-wrap:hover .brand-title { animation: brandShine 1.6s linear infinite; }
+    @keyframes brandShine { to { background-position: 220% center; } }
+    .brand-sub { transition: letter-spacing .4s ease, color .3s ease; }
+    .brand-wrap:hover .brand-sub { letter-spacing: .46em; color: #7dffa1; }
+
+    /* ===== Nav interactivity ===== */
+    .seq-nav-btn { gap: .6rem; }
+    .nav-ico { width: 1.5rem; text-align: center; font-size: 1.1rem; opacity: .95; line-height: 1; transition: transform .3s cubic-bezier(.22,1,.36,1), filter .3s; filter: saturate(.85); }
+    .seq-nav-btn:hover .nav-ico { transform: scale(1.22) rotate(-6deg); filter: saturate(1.25); }
+    .seq-nav-btn.active .nav-ico { transform: scale(1.15); filter: none; }
+
+    /* ===== Global polish ===== */
+    input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(0,191,0,.16); }
+    button { transition: transform .18s ease, filter .18s ease, background-color .18s ease, box-shadow .18s ease; }
+    button:not(.seq-nav-btn):active { transform: scale(.97); }
+    tbody tr { transition: background-color .18s ease; }
+    tbody tr:hover { background-color: rgba(0,191,0,.045); }
+
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .no-print { display: none !important; }
@@ -152,62 +176,49 @@
     <aside id="sidebar" class="seq-sidebar text-white w-full lg:w-80 shrink-0 flex flex-col justify-between shadow-2xl no-print">
       <div>
         <!-- Brand Header -->
-        <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="bg-white rounded-2xl p-1.5 shadow-lg shrink-0">
-              <svg class="w-16 h-16" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="relative p-6 pb-5 border-b border-white/10">
+          <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden absolute top-4 left-4 px-3 py-2 rounded-xl bg-white/10 text-sm font-bold">&#9776;</button>
+          <div class="brand-wrap flex flex-col items-center gap-3 text-center cursor-default">
+            <div class="brand-badge bg-white rounded-3xl p-2 shadow-xl logo-float">
+              <svg class="w-20 h-20" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <polygon points="100,10 130,40 100,70 70,40" fill="#00bf00"/>
                 <polygon points="62,48 100,86 138,48 158,68 100,126 42,68" fill="#00bf00"/>
                 <polygon points="34,76 100,142 166,76 186,96 100,182 14,96" fill="#00bf00"/>
-                <text x="100" y="216" text-anchor="middle" fill="#1e2421" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="30" letter-spacing="3.5">SEQUOIA</text>
               </svg>
             </div>
-            <div>
-              <div class="font-black text-lg tracking-wide text-white">SEQUOIA HR</div>
-              <div class="text-xs text-emerald-200/90 font-bold tracking-wider" dir="ltr">HR &amp; Payroll</div>
+            <div class="leading-tight">
+              <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
+              <div class="brand-sub mt-1.5 text-[12px] font-extrabold tracking-[0.3em] text-emerald-300" dir="ltr">HR PAYROLL</div>
             </div>
           </div>
-          <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden px-3 py-2 rounded-xl bg-white/10 text-sm font-bold">☰</button>
         </div>
 
         <!-- Navigation Menu -->
         <nav id="mobile-nav" class="p-3.5 space-y-1.5 text-sm font-bold">
           <div class="px-3 py-1.5 text-xs text-emerald-200/70 uppercase tracking-wider">مساحة العمل</div>
-          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>الرئيسية والمؤشرات</span>
+          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">📊</span><span>الرئيسية والمؤشرات</span>
           </button>
-          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span id="nav-emp-label">سجل الموظفين والهيكل</span>
+          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">👥</span><span id="nav-emp-label">سجل الموظفين والهيكل</span>
           </button>
-          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>البصمة والرواتب</span>
+          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🕒</span><span>البصمة والرواتب</span>
           </button>
-          <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>المكافآت والحوافز</span>
+          <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🎁</span><span>المكافآت والحوافز</span>
           </button>
-          <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>قسيمة الأجور</span>
+          <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🧾</span><span>قسيمة الأجور</span>
           </button>
-          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>الإجازات ونماذج الطباعة</span>
+          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🌴</span><span>الإجازات ونماذج الطباعة</span>
           </button>
-          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>السُلف والأقساط الشهرية</span>
+          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>السُلف والأقساط الشهرية</span>
           </button>
-          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>العُهد ومهمات الوقاية</span>
+          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🦺</span><span>العُهد ومهمات الوقاية</span>
           </button>
-          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>التأمينات الاجتماعية</span>
+          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🛡️</span><span>التأمينات الاجتماعية</span>
           </button>
-          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>التأمين الصحي</span>
+          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏥</span><span>التأمين الصحي</span>
           </button>
-          <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>بنك أبوظبي الإسلامي (ADIB)</span>
+          <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏦</span><span>بنك أبوظبي الإسلامي (ADIB)</span>
           </button>
-          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">
-            <span>المستخدمون والصلاحيات</span>
+          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🔐</span><span>المستخدمون والصلاحيات</span>
           </button>
         </nav>
       </div>
