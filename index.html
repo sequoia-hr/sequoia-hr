@@ -527,6 +527,44 @@
           </div>
         </div>
 
+        <!-- DAILY MANUAL ATTENDANCE SHEET -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-emerald-300 shadow-sm space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">تسجيل الحضور اليومي (يدوي)</h3>
+              <p class="text-[11px] text-slate-500 font-bold">علّم حاضر أو غايب، واكتب ساعة الخروج بس — الإضافي بيتحسب أوتوماتيك من نهاية شيفت الموظف.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="date" id="daily-date" class="border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+              <select id="daily-dept" onchange="onDailyDeptChange()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
+                <option value="">كل الإدارات</option>
+              </select>
+              <select id="daily-sec" onchange="renderDailySheet()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
+                <option value="">كل الأقسام</option>
+              </select>
+              <button onclick="loadDailySheet()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">تحميل الموظفين</button>
+              <button onclick="dailyMarkAll('present')" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-extrabold">الكل حاضر</button>
+              <button onclick="saveDailySheet()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold">حفظ اليوم</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border rounded-xl max-h-[460px] overflow-y-auto">
+            <table class="w-full text-[11px]">
+              <thead class="bg-slate-50 sticky top-0 z-10">
+                <tr>
+                  <th class="p-2 text-right">الكود</th>
+                  <th class="p-2 text-right">الموظف</th>
+                  <th class="p-2">الشيفت</th>
+                  <th class="p-2">الحالة</th>
+                  <th class="p-2">خرج الساعة</th>
+                  <th class="p-2">إضافي</th>
+                  <th class="p-2">ملاحظة</th>
+                </tr>
+              </thead>
+              <tbody id="daily-sheet-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- PAYROLL CALCULATOR & EXPORT -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
@@ -2849,6 +2887,7 @@
         });
         const titleEl = document.getElementById('header-title');
         if (titleEl && titles[tabId]) titleEl.innerText = titles[tabId];
+        if (tabId === 'attendance') { initDailySheet(); if (!_dailyRows.length) loadDailySheet(); }
         refreshAllViews();
       };
       if (instant) { show(); return; }
@@ -7689,6 +7728,178 @@
       refreshAllViews();
       showToast('تم حفظ رقم البصمة لـ ' + ok.length + ' موظف');
       closeFpImportModal();
+    }
+
+    // --- DAILY MANUAL ATTENDANCE SHEET ---
+    let _dailyRows = [];
+
+    function cycleForDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      let y = d.getFullYear(), m = d.getMonth() + 1;
+      if (d.getDate() >= 25) { m += 1; if (m > 12) { m = 1; y += 1; } }
+      return y + '-' + _attPad(m);
+    }
+
+    function _shiftOf(emp) {
+      let s = _attTimeMin(emp.shiftStart); if (s == null) s = 8 * 60;
+      let e2 = _attTimeMin(emp.shiftEnd); if (e2 == null) e2 = 16 * 60 + 30;
+      if (e2 <= s) e2 += 1440;
+      return { s: s, e: e2 };
+    }
+
+    function calcDailyOt(emp, outTime) {
+      const sh = _shiftOf(emp);
+      let out = _attTimeMin(outTime);
+      if (out == null) return 0;
+      if (out < sh.s) out += 1440;
+      const ot = Math.max(0, (out - sh.e) / 60);
+      return Math.round(ot * 2) / 2;
+    }
+
+    function initDailySheet() {
+      const d = document.getElementById('daily-date');
+      if (!d) return;
+      if (!d.value) d.value = new Date().toISOString().slice(0, 10);
+      const dep = document.getElementById('daily-dept');
+      if (dep && dep.options.length <= 1) {
+        const keys = Object.keys(ORG_STRUCTURE || {});
+        dep.innerHTML = '<option value="">كل الإدارات</option>' + keys.map(function (k) { return '<option value="' + escapePayslipText(k) + '">' + escapePayslipText(k) + '</option>'; }).join('');
+      }
+    }
+
+    function onDailyDeptChange() {
+      const dep = document.getElementById('daily-dept').value;
+      const sec = document.getElementById('daily-sec');
+      const secs = (ORG_STRUCTURE && ORG_STRUCTURE[dep]) ? ORG_STRUCTURE[dep] : [];
+      sec.innerHTML = '<option value="">كل الأقسام</option>' + secs.map(function (x) { return '<option value="' + escapePayslipText(x) + '">' + escapePayslipText(x) + '</option>'; }).join('');
+      renderDailySheet();
+    }
+
+    function loadDailySheet() {
+      initDailySheet();
+      const date = document.getElementById('daily-date').value;
+      const dep = document.getElementById('daily-dept').value;
+      const sec = document.getElementById('daily-sec').value;
+      if (!date) { showToast('اختر التاريخ الأول', '⚠️'); return; }
+      let list = getScopedEmployees();
+      if (dep) list = list.filter(function (e) { return e.dept === dep; });
+      if (sec) list = list.filter(function (e) { return e.section === sec; });
+      list = list.slice().sort(function (a, b) { return String(a.code).localeCompare(String(b.code), 'ar', { numeric: true }); });
+      _dailyRows = list.map(function (e) {
+        const rec = attendanceLogs.find(function (l) { return l.empId === e.id && l.date === date && (l.source === 'manual-day' || l.source === 'fingerprint'); });
+        let status = 'present', outTime = '', note = '';
+        if (rec) {
+          status = Number(rec.unexcusedDays) > 0 ? 'absent' : 'present';
+          outTime = rec.outTime || '';
+          note = (rec.notes && rec.notes !== '-' && rec.notes !== 'حضور يدوي') ? rec.notes : '';
+        }
+        return { empId: e.id, code: e.code, name: e.name, status: status, outTime: outTime, note: note, ot: calcDailyOt(e, outTime) };
+      });
+      renderDailySheet();
+    }
+
+    function dailyMarkAll(st) {
+      _dailyRows.forEach(function (r) { r.status = st; if (st === 'absent') { r.outTime = ''; r.ot = 0; } });
+      renderDailySheet();
+    }
+
+    function setDailyStatus(empId, st) {
+      const r = _dailyRows.find(function (x) { return x.empId === empId; });
+      if (!r) return;
+      r.status = st;
+      if (st === 'absent') { r.outTime = ''; r.ot = 0; }
+      renderDailySheet();
+    }
+
+    function setDailyOut(empId, val) {
+      const r = _dailyRows.find(function (x) { return x.empId === empId; });
+      if (!r) return;
+      const emp = employees.find(function (e) { return e.id === empId; });
+      r.outTime = val;
+      r.ot = emp ? calcDailyOt(emp, val) : 0;
+      renderDailySheet();
+    }
+
+    function setDailyNote(empId, val) {
+      const r = _dailyRows.find(function (x) { return x.empId === empId; });
+      if (r) r.note = val;
+    }
+
+    function renderDailySheet() {
+      const tb = document.getElementById('daily-sheet-body');
+      if (!tb) return;
+      if (!_dailyRows.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">اختر التاريخ والإدارة واضغط «تحميل الموظفين»</td></tr>';
+        return;
+      }
+      const date = document.getElementById('daily-date').value;
+      const dow = new Date(date + 'T00:00:00').getDay();
+      const isWeekend = (dow === 4 || dow === 5);
+      tb.innerHTML = _dailyRows.map(function (r) {
+        const emp = employees.find(function (e) { return e.id === r.empId; });
+        const sh = emp ? _shiftOf(emp) : { s: 480, e: 990 };
+        const shiftLbl = _attPad(Math.floor(sh.s / 60)) + ':' + _attPad(sh.s % 60) + ' - ' + _attPad(Math.floor((sh.e % 1440) / 60)) + ':' + _attPad(sh.e % 60);
+        const present = r.status === 'present';
+        const otTxt = present && r.ot ? (r.ot.toFixed(1) + ' س') : '-';
+        return '<tr class="' + (present ? '' : 'bg-rose-50/40') + '">' +
+          '<td class="p-2 font-mono font-bold text-slate-700">' + escapePayslipText(r.code) + '</td>' +
+          '<td class="p-2 font-bold">' + escapePayslipText(r.name) + '</td>' +
+          '<td class="p-2 text-slate-500 font-bold whitespace-nowrap" dir="ltr">' + shiftLbl + '</td>' +
+          '<td class="p-2"><div class="inline-flex rounded-lg overflow-hidden border border-slate-300">' +
+            '<button onclick="setDailyStatus(' + r.empId + ',\'present\')" class="px-2.5 py-1 font-extrabold ' + (present ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600') + '">حضر</button>' +
+            '<button onclick="setDailyStatus(' + r.empId + ',\'absent\')" class="px-2.5 py-1 font-extrabold ' + (!present ? 'bg-rose-600 text-white' : 'bg-white text-slate-600') + '">غاب</button>' +
+          '</div></td>' +
+          '<td class="p-2"><input type="time" value="' + escapePayslipText(r.outTime || '') + '" ' + (present ? '' : 'disabled') + ' onchange="setDailyOut(' + r.empId + ', this.value)" class="border border-slate-300 rounded-lg px-2 py-1 font-bold disabled:bg-slate-100" /></td>' +
+          '<td class="p-2 font-extrabold text-emerald-800">' + otTxt + '</td>' +
+          '<td class="p-2"><input type="text" value="' + escapePayslipText(r.note || '') + '" oninput="setDailyNote(' + r.empId + ', this.value)" placeholder="اختياري" class="border border-slate-300 rounded-lg px-2 py-1 w-36" /></td>' +
+          '</tr>';
+      }).join('') + (isWeekend ? '<tr><td colspan="7" class="p-2 text-center font-bold text-blue-800 bg-blue-50">اليوم ده خميس/جمعة — الحضور فيه بيتحسب يوم راحة (يوم ونص)</td></tr>' : '');
+    }
+
+    function saveDailySheet() {
+      if (!canCurrentUserEditAttendance()) { showToast('ليس لديك صلاحية تسجيل الحضور', '🔒'); return; }
+      const date = document.getElementById('daily-date').value;
+      if (!date || !_dailyRows.length) { showToast('حمّل الموظفين الأول', '⚠️'); return; }
+      const cycle = cycleForDate(date);
+      const dow = new Date(date + 'T00:00:00').getDay();
+      const isWeekend = (dow === 4 || dow === 5);
+      const ids = {};
+      _dailyRows.forEach(function (r) { ids[r.empId] = true; });
+      attendanceLogs = attendanceLogs.filter(function (l) { return !(l.date === date && l.source === 'manual-day' && ids[l.empId]); });
+      let n = 0;
+      const stamp = Date.now();
+      _dailyRows.forEach(function (r) {
+        const emp = employees.find(function (e) { return e.id === r.empId; });
+        if (!emp) return;
+        const basic = Number(emp.salary) || 0;
+        const dayRate = basic / 30;
+        const hourRate = basic / 240;
+        const present = r.status === 'present';
+        const ot = present ? (r.ot || 0) : 0;
+        const weekendDays = (present && isWeekend) ? 1 : 0;
+        const absent = (!present && !isWeekend) ? 1 : 0;
+        if (!ot && !weekendDays && !absent && !r.note) return;
+        const weekendValue = Math.round(weekendDays * 1.5 * dayRate);
+        const otValue = Math.round(ot * hourRate * 1.5) + weekendValue;
+        const unexcusedDedDays = calculateUnexcusedDeductionDays(absent, 'auto');
+        attendanceLogs.unshift({
+          id: stamp + n,
+          empId: r.empId, cycle: cycle, date: date,
+          otMode: 'hourly', otDayHours: ot, otNightHours: 0, fixedRate: 0, fixedCount: 0,
+          weekendDays: weekendDays, weekendValue: weekendValue, otValue: otValue,
+          unexcusedDays: absent, unexcusedRateMode: 'auto', unexcusedDedDays: unexcusedDedDays,
+          excusedDays: 0, absDedValue: Math.round(unexcusedDedDays * dayRate),
+          notes: r.note || (present ? 'حضور يدوي' : 'غياب يدوي'),
+          outTime: r.outTime || '',
+          convertedToLeave: false, linkedLeaveId: null, convertedNote: '',
+          source: 'manual-day'
+        });
+        n++;
+      });
+      persistAll();
+      refreshAllViews();
+      renderDailySheet();
+      showToast('تم حفظ حضور ' + date + ' — ' + n + ' حركة');
     }
 
     // --- FINGERPRINT ATTENDANCE IMPORT ---
