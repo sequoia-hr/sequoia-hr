@@ -456,6 +456,9 @@
               <button id="btn-import-csv" onclick="openImportExcelModal()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold transition">
                 استيراد Excel / CSV
               </button>
+              <button onclick="openFpImportModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold transition">
+                استيراد أرقام البصمة
+              </button>
               <button onclick="exportEmployeesExcel()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold transition">
                 تصدير Excel
               </button>
@@ -597,6 +600,10 @@
               <div class="col-span-2">
                 <label class="block font-bold text-amber-700 mb-1">غياب بإذن (أيام × 1.0 من الأساسي)</label>
                 <input type="number" id="att-excused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-bold" />
+              </div>
+              <div class="col-span-2">
+                <label class="block font-bold text-emerald-800 mb-1">عمل في أيام الراحة — الخميس والجمعة (كل يوم = 1.5 يوم من الأساسي)</label>
+                <input type="number" id="att-weekend-days" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-bold" />
               </div>
             </div>
             <div>
@@ -1509,6 +1516,11 @@
             <option value="غير مشترك">غير مشترك (لا يوجد تأمين صحي)</option>
           </select>
         </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold mb-1">رقم البصمة في جهاز الحضور</label>
+          <input type="text" id="m-fp-id" placeholder="مثال: 1005" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-mono font-extrabold text-emerald-900" />
+          <div class="text-[11px] font-bold text-slate-500 mt-1">الرقم اللي بيظهر في جهاز البصمة — بيستخدم لمطابقة ملف الحضور تلقائياً.</div>
+        </div>
       </div>
       <div class="flex justify-end gap-2 pt-3 border-t">
         <button type="button" onclick="closeEmpModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-xs">إلغاء</button>
@@ -1969,6 +1981,26 @@
 
   <!-- PRINTABLE A4 DOCUMENT -->
   <div id="print-area" class="hidden p-8 text-slate-900"></div>
+
+  <!-- FINGERPRINT ID IMPORT MODAL -->
+  <div id="fp-import-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">استيراد أرقام البصمة فقط</h3>
+        <button onclick="closeFpImportModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl font-bold text-emerald-950 leading-6">
+        الملف يكون فيه 3 أعمدة: الرقم الوظيفي، اسم الموظف، رقم البصمة.<br />
+        الاستيراد بيحدّث <strong>رقم البصمة بس</strong> — أي بيانات تانية للموظف مش بتتغير خالص.
+      </div>
+      <input type="file" id="fp-file" accept=".xlsx,.xls,.csv" onchange="fpFileSelected(this)" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+      <div id="fp-preview" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeFpImportModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
+        <button id="btn-apply-fp" onclick="applyFpImport()" class="hidden px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">تأكيد وحفظ أرقام البصمة</button>
+      </div>
+    </div>
+  </div>
 
   <!-- HEALTH INSURANCE CARD MODAL -->
   <div id="health-card-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
@@ -3256,6 +3288,7 @@
         document.getElementById('m-ins-start-date').value = e.insStartDate || '';
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
+        document.getElementById('m-fp-id').value = e.fpId || '';
         const entEdit = computeLeaveEntitlement(e);
         document.getElementById('m-annual-balance').value = e.annualBalance !== undefined ? e.annualBalance : entEdit.regular;
         document.getElementById('m-casual-balance').value = e.casualBalance !== undefined ? e.casualBalance : entEdit.casual;
@@ -3283,6 +3316,7 @@
         document.getElementById('m-ins-years').value = 1;
         document.getElementById('m-is10yrs-ins').checked = false;
         document.getElementById('m-is5pct').checked = false;
+        document.getElementById('m-fp-id').value = '';
       }
       previewModalGrossSalary();
       previewModalLeaveTier();
@@ -3320,6 +3354,7 @@
       const insStartDate = document.getElementById('m-ins-start-date').value;
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
+      const fpId = (document.getElementById('m-fp-id')?.value || '').trim();
 
       if (!code || !name || !title) {
         showToast('أدخل الكود واسم الموظف والمسمى الوظيفي', '⚠️');
@@ -3339,7 +3374,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -3349,7 +3384,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -3406,6 +3441,7 @@
       { key: 'insStartDate', label: 'تاريخ بداية الاشتراك التأميني', required: false, type: 'date', header: 'تاريخ بداية الاشتراك التأميني', width: 24, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2023-04-01', aliases: ['تاريخ بداية الاشتراك التاميني', 'تاريخ بداية الاشتراك', 'تاريخ الاشتراك التاميني', 'تاريخ التامين', 'بداية التامين', 'insurance start date'] },
       { key: 'insuranceWage', label: 'الأجر التأميني', required: false, type: 'number', header: 'الأجر التأميني', width: 16, note: 'لحساب الربط الشهري للتأمينات (ج.م)', example: 4200, aliases: ['الاجر التاميني', 'اجر تاميني', 'الراتب التاميني', 'اشتراك تاميني', 'insurance wage'] },
       { key: 'healthStatus', label: 'موقف كتيب التأمين الصحي', required: false, type: 'healthStatus', header: 'موقف كتيب التأمين الصحي', width: 23, note: 'تم التسليم للعامل / تم الاستخراج بالمكتب / قيد الاستخراج', example: 'تم التسليم للعامل', aliases: ['موقف كتيب التامين الصحي', 'حالة التامين الصحي', 'كتيب التامين الصحي', 'التامين الصحي', 'health status', 'health insurance'] },
+      { key: 'fpId', label: 'رقم البصمة في جهاز الحضور', required: false, type: 'id', header: 'رقم البصمة', width: 16, note: 'الرقم اللي بيظهر في جهاز البصمة (اختياري)', example: '1005', aliases: ['رقم البصمة', 'كود البصمة', 'رقم الموظف في جهاز البصمة', 'رقم الجهاز', 'بصمة', 'fingerprint', 'fingerprint id', 'device id', 'fp id'] },
       { key: 'healthCardNo', label: 'رقم بطاقة التأمين الصحي', required: false, type: 'id', header: 'رقم بطاقة التأمين الصحي', width: 20, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: '2001234567', aliases: ['رقم بطاقة التامين الصحي', 'رقم البطاقة الصحية', 'رقم بطاقة التامين', 'رقم الكارنيه الصحي', 'health card number', 'health card no'] },
       { key: 'healthCardIssue', label: 'تاريخ استخراج بطاقة التأمين', required: false, type: 'date', header: 'تاريخ استخراج بطاقة التأمين', width: 20, note: 'الصيغة الموصى بها: YYYY-MM-DD', example: '2024-02-01', aliases: ['تاريخ استخراج بطاقة التامين الصحي', 'تاريخ استخراج البطاقة الصحية', 'تاريخ استخراج البطاقة', 'تاريخ اصدار البطاقة الصحية', 'health card issue date'] },
       { key: 'healthCardState', label: 'حالة بطاقة التأمين', required: false, type: 'text', header: 'حالة بطاقة التأمين', width: 16, note: 'اكتب: سارية أو منتهية', example: 'سارية', aliases: ['حالة بطاقة التامين الصحي', 'حالة البطاقة الصحية', 'موقف البطاقة الصحية', 'health card state', 'health card status'] },
@@ -4238,6 +4274,7 @@
           insStartDate: insStartVal,
           insuranceWage: parseExcelNumber(getCell('insuranceWage'), 0),
           healthStatus: parseExcelHealthStatus(getCell('healthStatus')),
+          fpId: String(getCell('fpId') ?? '').trim(),
           healthCardNo: String(getCell('healthCardNo') ?? '').trim(),
           healthCardIssue: parseExcelDate(getCell('healthCardIssue')),
           healthCardState: String(getCell('healthCardState') ?? '').trim(),
@@ -4468,6 +4505,7 @@
                 insStartDate: mapped.insStartDate > -1 && r.insStartDate ? r.insStartDate : (ex.insStartDate || ''),
                 insuranceWage: mapped.insuranceWage > -1 ? r.insuranceWage : (ex.insuranceWage || 0),
                 healthStatus: (mapped.healthStatus > -1 && r._hasHealth) ? r.healthStatus : (ex.healthStatus || 'غير مشترك'),
+                fpId: (mapped.fpId > -1 && r.fpId) ? r.fpId : (ex.fpId || ''),
                 healthCardNo: (mapped.healthCardNo > -1 && r.healthCardNo) ? r.healthCardNo : (ex.healthCardNo || ''),
                 healthCardIssue: (mapped.healthCardIssue > -1 && r.healthCardIssue) ? r.healthCardIssue : (ex.healthCardIssue || ''),
                 healthCardState: (mapped.healthCardState > -1 && r.healthCardState) ? r.healthCardState : (ex.healthCardState || ''),
@@ -4849,6 +4887,11 @@
         otVal = (otDay + otNight) * hourRate * 1.5;
         otDesc = `${otDay + otNight} س × 1.5`;
       }
+      const wkDays = Number(document.getElementById('att-weekend-days')?.value) || 0;
+      if (wkDays > 0) {
+        otVal += wkDays * 1.5 * dayRate;
+        otDesc = (otDesc ? otDesc + ' + ' : '') + `${wkDays} يوم راحة × 1.5`;
+      }
 
       const unexcused = Number(document.getElementById('att-unexcused')?.value) || 0;
       const unexcusedRateMode = document.getElementById('att-unexcused-rate')?.value || '1.25';
@@ -4899,19 +4942,21 @@
       const unexcusedDays = Number(document.getElementById('att-unexcused').value) || 0;
       const unexcusedRateMode = document.getElementById('att-unexcused-rate')?.value || '1.25';
       const excusedDays = Number(document.getElementById('att-excused').value) || 0;
+      const weekendDays = Number(document.getElementById('att-weekend-days').value) || 0;
       const notes = document.getElementById('att-notes').value.trim();
 
-      if (otDayHours === 0 && otNightHours === 0 && fixedCount === 0 && unexcusedDays === 0 && excusedDays === 0) {
-        showToast('أدخل ساعات إضافية أو سهرة ثابتة أو أيام غياب قبل الحفظ', '⚠️');
+      if (otDayHours === 0 && otNightHours === 0 && fixedCount === 0 && unexcusedDays === 0 && excusedDays === 0 && weekendDays === 0) {
+        showToast('أدخل ساعات إضافية أو سهرة ثابتة أو أيام غياب أو أيام راحة قبل الحفظ', '⚠️');
         return;
       }
 
       const basicSalary = Number(emp.salary) || 0;
       const dayRate = basicSalary / 30;
       const hourRate = basicSalary / 240;
-      const otValue = otMode === 'fixed'
+      const weekendValue = Math.round(weekendDays * 1.5 * dayRate);
+      const otValue = (otMode === 'fixed'
         ? Math.round(fixedRate * fixedCount)
-        : Math.round((otDayHours + otNightHours) * hourRate * 1.5);
+        : Math.round((otDayHours + otNightHours) * hourRate * 1.5)) + weekendValue;
       const unexcusedDedDays = calculateUnexcusedDeductionDays(unexcusedDays, unexcusedRateMode);
       const absDedValue = Math.round((unexcusedDedDays + excusedDays) * dayRate);
 
@@ -4920,7 +4965,7 @@
         if (idx > -1) {
           attendanceLogs[idx] = {
             ...attendanceLogs[idx],
-            empId, cycle, date, otMode, otDayHours, otNightHours, fixedRate, fixedCount, otValue,
+            empId, cycle, date, otMode, otDayHours, otNightHours, fixedRate, fixedCount, weekendDays, weekendValue, otValue,
             unexcusedDays, unexcusedRateMode, unexcusedDedDays, excusedDays, absDedValue,
             notes: notes || '-',
             convertedToLeave: false,
@@ -4937,7 +4982,7 @@
 
       attendanceLogs.unshift({
         id: Date.now(),
-        empId, cycle, date, otMode, otDayHours, otNightHours, fixedRate, fixedCount, otValue,
+        empId, cycle, date, otMode, otDayHours, otNightHours, fixedRate, fixedCount, weekendDays, weekendValue, otValue,
         unexcusedDays, unexcusedRateMode, unexcusedDedDays, excusedDays, absDedValue, notes: notes || '-',
         convertedToLeave: false, linkedLeaveId: null, convertedNote: ''
       });
@@ -4978,6 +5023,7 @@
       document.getElementById('att-unexcused').value = l.unexcusedDays || 0;
       document.getElementById('att-unexcused-rate').value = l.unexcusedRateMode || 'auto';
       document.getElementById('att-excused').value = l.excusedDays || 0;
+      document.getElementById('att-weekend-days').value = l.weekendDays || 0;
       document.getElementById('att-notes').value = l.notes === '-' ? '' : (l.notes || '');
       document.getElementById('att-form-title').innerText = `تعديل حركة محفوظة (${l.date})`;
       document.getElementById('btn-save-att').innerHTML = '<span>حفظ تعديلات الحركة</span>';
@@ -4996,6 +5042,7 @@
       document.getElementById('att-fixed-count').value = 1;
       document.getElementById('att-unexcused').value = 0;
       document.getElementById('att-excused').value = 0;
+      document.getElementById('att-weekend-days').value = 0;
       document.getElementById('att-notes').value = '';
       document.getElementById('att-form-title').innerText = 'تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)';
       document.getElementById('btn-save-att').innerHTML = '<span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
@@ -5232,6 +5279,9 @@
               : (l.otDayHours || l.otNightHours
                 ? `<span class="font-bold text-emerald-800">${l.otDayHours} نهاري / ${l.otNightHours} ليلي</span> <span class="font-bold text-emerald-700">(+${Number(l.otValue).toLocaleString()}ج)</span>`
                 : '<span class="text-slate-400">-</span>');
+            const wkTag = Number(l.weekendDays || 0) > 0
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">أيام راحة: ${l.weekendDays} × 1.5 يوم</span> `
+              : '';
             const effectiveAbsDed = l.convertedToLeave ? 0 : Number(l.absDedValue || 0);
             const net = Number(l.otValue || 0) - effectiveAbsDed;
             const statusBadge = l.convertedToLeave
@@ -5242,7 +5292,7 @@
                 <td class="p-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapePayslipText(l.date)}<div class="text-[10px] text-slate-500">دورة ${escapePayslipText(l.cycle)}</div></td>
                 <td class="p-3 font-bold">${emp ? escapePayslipText(emp.name) : '-'}</td>
                 <td class="p-3 text-slate-600">${emp ? `${escapePayslipText(emp.dept)} / ${escapePayslipText(emp.section)}` : '-'}</td>
-                <td class="p-3">${otDesc}</td>
+                <td class="p-3">${wkTag}${otDesc}</td>
                 <td class="p-3 ${l.convertedToLeave ? 'text-slate-400 line-through' : 'text-rose-700'} font-bold">${l.unexcusedDays ? `${l.unexcusedDays} يوم <div class="text-[10px] text-rose-500 font-normal">${getUnexcusedRateLabel(l.unexcusedRateMode)} (${Number(l.unexcusedDedDays).toFixed(2)} ي)</div>` : '-'}</td>
                 <td class="p-3 ${l.convertedToLeave ? 'text-slate-400 line-through' : 'text-amber-700'} font-bold">${l.excusedDays ? `${l.excusedDays} يوم` : '-'}</td>
                 <td class="p-3 font-black ${net >= 0 ? 'text-emerald-700' : 'text-rose-700'} whitespace-nowrap">${net >= 0 ? '+' : ''}${Math.round(net).toLocaleString()} ج.م${l.convertedToLeave && hasAbs ? '<div class="text-[10px] text-blue-800 font-bold">خصم الغياب موقوف</div>' : ''}</td>
@@ -7399,6 +7449,141 @@
       }
       downloadCSVFile(`sequoia_social_insurance_${year}.csv`, [headers, ...rows]);
       showToast(`تم تصدير كشف التأمينات الاجتماعية (نسب ${year}) بنجاح`);
+    }
+
+    // --- FINGERPRINT ID IMPORT (updates fpId only) ---
+    let _fpRows = [];
+
+    function openFpImportModal() {
+      _fpRows = [];
+      const box = document.getElementById('fp-preview');
+      if (box) box.innerHTML = '';
+      const f = document.getElementById('fp-file');
+      if (f) f.value = '';
+      document.getElementById('btn-apply-fp').classList.add('hidden');
+      document.getElementById('fp-import-modal').classList.remove('hidden');
+    }
+
+    function closeFpImportModal() {
+      document.getElementById('fp-import-modal').classList.add('hidden');
+    }
+
+    function _fpNorm(v) {
+      return String(v == null ? '' : v).trim().toLowerCase()
+        .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+        .replace(/[\s\u0640\-_.،,()\/]+/g, '');
+    }
+
+    const FP_COLS = {
+      fp:   ['رقمالبصمه', 'كودالبصمه', 'بصمه', 'رقمالجهاز', 'رقمموظفالجهاز', 'fingerprint', 'fingerprintid', 'deviceid', 'fpid'],
+      code: ['الرقمالوظيفي', 'كودالموظف', 'كودالعامل', 'الكود', 'كود', 'رقموظيفي', 'employeecode', 'empcode', 'code', 'id'],
+      name: ['اسمالموظف', 'اسمالعامل', 'الاسم', 'الاسمبالكامل', 'employeename', 'name']
+    };
+
+    function _fpDetect(aoa) {
+      for (let r = 0; r < Math.min(aoa.length, 6); r++) {
+        const row = aoa[r] || [];
+        const map = { code: -1, name: -1, fp: -1 };
+        row.forEach(function (c, i) {
+          const n = _fpNorm(c);
+          if (!n) return;
+          if (map.fp === -1 && FP_COLS.fp.indexOf(n) > -1) map.fp = i;
+          else if (map.code === -1 && FP_COLS.code.indexOf(n) > -1) map.code = i;
+          else if (map.name === -1 && FP_COLS.name.indexOf(n) > -1) map.name = i;
+        });
+        if (map.fp > -1 && (map.code > -1 || map.name > -1)) return { headerRow: r, map: map };
+      }
+      return null;
+    }
+
+    function fpFileSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const isCsv = /\.csv$/i.test(file.name);
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          if (typeof XLSX === 'undefined') {
+            showToast('مكتبة إكسل لم تُحمّل — اتصل بالإنترنت وحاول تاني', '⚠️');
+            return;
+          }
+          let wb;
+          if (isCsv) wb = XLSX.read(String(ev.target.result || ''), { type: 'string' });
+          else wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+          _fpBuildPreview(aoa);
+        } catch (e) {
+          console.error(e);
+          showToast('مش قادر أقرأ الملف، تأكد إنه ملف إكسل صحيح', '⚠️');
+        }
+      };
+      if (isCsv) reader.readAsText(file, 'utf-8');
+      else reader.readAsArrayBuffer(file);
+    }
+
+    function _fpBuildPreview(aoa) {
+      const box = document.getElementById('fp-preview');
+      const det = _fpDetect(aoa);
+      if (!det) {
+        box.innerHTML = '<div class="bg-rose-50 border border-rose-200 p-3 rounded-xl font-bold text-rose-900">مش لاقي أعمدة رقم البصمة مع الرقم الوظيفي أو الاسم. اتأكد إن في صف عناوين فيه «رقم البصمة» + «الرقم الوظيفي» أو «اسم الموظف».</div>';
+        document.getElementById('btn-apply-fp').classList.add('hidden');
+        return;
+      }
+      const map = det.map;
+      const rows = [];
+      const usedFp = {};
+      for (let r = det.headerRow + 1; r < aoa.length; r++) {
+        const row = aoa[r] || [];
+        const code = map.code > -1 ? String(row[map.code] == null ? '' : row[map.code]).trim() : '';
+        const name = map.name > -1 ? String(row[map.name] == null ? '' : row[map.name]).trim() : '';
+        const fp = map.fp > -1 ? String(row[map.fp] == null ? '' : row[map.fp]).trim() : '';
+        if (!fp && !code && !name) continue;
+        if (!fp) { rows.push({ code: code, name: name, fp: '', status: 'no_fp', empId: null, empName: '' }); continue; }
+        let emp = null;
+        if (code) emp = employees.find(function (e) { return _fpNorm(e.code) === _fpNorm(code); }) || null;
+        if (!emp && name) {
+          const cands = employees.filter(function (e) { return _fpNorm(e.name) === _fpNorm(name); });
+          if (cands.length === 1) emp = cands[0];
+          else if (cands.length > 1) { rows.push({ code: code, name: name, fp: fp, status: 'ambiguous', empId: null, empName: '' }); continue; }
+        }
+        if (!emp) { rows.push({ code: code, name: name, fp: fp, status: 'not_found', empId: null, empName: '' }); continue; }
+        if (usedFp[fp]) { rows.push({ code: code, name: name, fp: fp, status: 'dup_fp', empId: emp.id, empName: emp.name }); continue; }
+        usedFp[fp] = true;
+        rows.push({ code: code, name: name, fp: fp, status: 'ok', empId: emp.id, empName: emp.name });
+      }
+      _fpRows = rows;
+      const count = function (st) { return rows.filter(function (x) { return x.status === st; }).length; };
+      const okN = count('ok');
+      const lbl = { ok: 'جاهز للحفظ', not_found: 'مش موجود في النظام', ambiguous: 'الاسم مكرر', no_fp: 'بدون رقم بصمة', dup_fp: 'رقم بصمة مكرر في الملف' };
+      const cls = { ok: 'bg-emerald-100 text-emerald-900', not_found: 'bg-rose-100 text-rose-900', ambiguous: 'bg-amber-100 text-amber-900', no_fp: 'bg-slate-100 text-slate-700', dup_fp: 'bg-amber-100 text-amber-900' };
+      const shown = rows.slice(0, 30).map(function (r) {
+        return '<tr><td class="p-2 font-mono">' + escapePayslipText(r.code || '-') + '</td><td class="p-2 font-bold">' + escapePayslipText(r.name || '-') + '</td><td class="p-2 font-mono font-extrabold">' + escapePayslipText(r.fp || '-') + '</td><td class="p-2">' + escapePayslipText(r.empName || '-') + '</td><td class="p-2"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ' + cls[r.status] + '">' + lbl[r.status] + '</span></td></tr>';
+      }).join('');
+      box.innerHTML =
+        '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' +
+        '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-emerald-800">' + okN + '</div><div class="font-bold text-emerald-900 text-[10px]">جاهز</div></div>' +
+        '<div class="bg-rose-50 border border-rose-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-rose-800">' + count('not_found') + '</div><div class="font-bold text-rose-900 text-[10px]">مش موجود</div></div>' +
+        '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-amber-800">' + count('ambiguous') + '</div><div class="font-bold text-amber-900 text-[10px]">اسم مكرر</div></div>' +
+        '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-amber-800">' + count('dup_fp') + '</div><div class="font-bold text-amber-900 text-[10px]">بصمة مكررة</div></div>' +
+        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-slate-700">' + count('no_fp') + '</div><div class="font-bold text-slate-700 text-[10px]">بدون رقم</div></div>' +
+        '</div>' +
+        '<div class="overflow-x-auto border rounded-xl"><table class="w-full text-[11px]"><thead class="bg-slate-50"><tr><th class="p-2">الكود</th><th class="p-2">الاسم في الملف</th><th class="p-2">رقم البصمة</th><th class="p-2">الموظف في النظام</th><th class="p-2">الحالة</th></tr></thead><tbody class="divide-y">' + shown + '</tbody></table></div>' +
+        (rows.length > 30 ? '<div class="text-slate-500 font-bold">معروض أول 30 صف من ' + rows.length + '</div>' : '');
+      document.getElementById('btn-apply-fp').classList.toggle('hidden', okN === 0);
+    }
+
+    function applyFpImport() {
+      const ok = _fpRows.filter(function (r) { return r.status === 'ok'; });
+      if (!ok.length) return;
+      ok.forEach(function (r) {
+        const e = employees.find(function (x) { return x.id === r.empId; });
+        if (e) e.fpId = r.fp;
+      });
+      persistAll();
+      refreshAllViews();
+      showToast('تم حفظ رقم البصمة لـ ' + ok.length + ' موظف');
+      closeFpImportModal();
     }
 
     // --- HEALTH INSURANCE CARD DETAILS ---
