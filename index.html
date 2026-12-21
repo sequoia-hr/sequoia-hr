@@ -513,6 +513,7 @@
               <option value="2027-01">يناير 2027 (25/12/2026 ← 24/01/2027)</option>
               <option value="2026-11">نوفمبر 2026 (25/10/2026 ← 24/11/2026)</option>
             </select>
+            <button onclick="openFpAttModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold whitespace-nowrap">استيراد بصمة من إكسل</button>
             <div id="cycle-badges" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
@@ -1981,6 +1982,45 @@
 
   <!-- PRINTABLE A4 DOCUMENT -->
   <div id="print-area" class="hidden p-8 text-slate-900"></div>
+
+  <!-- FINGERPRINT ATTENDANCE IMPORT MODAL -->
+  <div id="fp-att-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">استيراد بصمة من إكسل</h3>
+        <button onclick="closeFpAttModal()" class="text-slate-400 hover:text-rose-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl font-bold text-emerald-950 leading-6">
+        ارفع ملف جهاز البصمة زي ما هو. النظام بيجمع بصمات كل يوم: أول بصمة حضور وآخر بصمة انصراف، ويحسب الإضافي بعد ساعات العمل، وأي يوم خميس أو جمعة = يوم ونص.
+      </div>
+      <input type="file" id="fp-att-file" accept=".xlsx,.xls,.csv" onchange="fpAttFileSelected(this)" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div>
+          <label class="block font-bold mb-1">بداية العمل</label>
+          <input type="time" id="fp-att-start" value="08:00" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">نهاية العمل</label>
+          <input type="time" id="fp-att-end" value="16:30" class="w-full border border-slate-300 rounded-xl p-2.5 font-extrabold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الشهر المالي</label>
+          <select id="fp-att-cycle" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-extrabold"></select>
+        </div>
+        <div class="flex items-end">
+          <label class="flex items-center gap-2 font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5 w-full">
+            <input type="checkbox" id="fp-att-absence" class="accent-rose-600" />
+            احسب الغياب
+          </label>
+        </div>
+      </div>
+      <div id="fp-att-preview" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeFpAttModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">إلغاء</button>
+        <button id="btn-apply-fp-att" onclick="applyFpAttImport()" class="hidden px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">تأكيد وحفظ حركات البصمة</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FINGERPRINT ID IMPORT MODAL -->
   <div id="fp-import-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
@@ -7605,6 +7645,256 @@
       refreshAllViews();
       showToast('تم حفظ رقم البصمة لـ ' + ok.length + ' موظف');
       closeFpImportModal();
+    }
+
+    // --- FINGERPRINT ATTENDANCE IMPORT ---
+    let _attSummary = [];
+
+    function openFpAttModal() {
+      _attSummary = [];
+      document.getElementById('fp-att-preview').innerHTML = '';
+      document.getElementById('fp-att-file').value = '';
+      document.getElementById('btn-apply-fp-att').classList.add('hidden');
+      const sel = document.getElementById('fp-att-cycle');
+      const main = document.getElementById('cycle-select');
+      if (sel && main) { sel.innerHTML = main.innerHTML; sel.value = main.value; }
+      document.getElementById('fp-att-modal').classList.remove('hidden');
+    }
+
+    function closeFpAttModal() {
+      document.getElementById('fp-att-modal').classList.add('hidden');
+    }
+
+    function _attPad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function _attDateKey(v) {
+      if (v instanceof Date && !isNaN(v)) return v.getFullYear() + '-' + _attPad(v.getMonth() + 1) + '-' + _attPad(v.getDate());
+      const s = String(v == null ? '' : v).trim();
+      if (!s) return '';
+      let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+      if (m) return m[1] + '-' + _attPad(Number(m[2])) + '-' + _attPad(Number(m[3]));
+      m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+      if (m) {
+        let d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+        if (y < 100) y += 2000;
+        if (d > 12 && mo <= 12) { /* day first */ }
+        else if (mo > 12) { const t = d; d = mo; mo = t; }
+        return y + '-' + _attPad(mo) + '-' + _attPad(d);
+      }
+      return '';
+    }
+
+    function _attTimeMin(v) {
+      if (v instanceof Date && !isNaN(v)) return v.getHours() * 60 + v.getMinutes();
+      if (typeof v === 'number' && v >= 0 && v < 1) return Math.round(v * 1440);
+      const s = String(v == null ? '' : v).trim();
+      if (!s) return null;
+      let m = s.match(/(\d{1,2}):(\d{2})\s*([AaPp][Mm])/);
+      if (m) {
+        let h = Number(m[1]) % 12;
+        if (/[Pp]/.test(m[3])) h += 12;
+        return h * 60 + Number(m[2]);
+      }
+      m = s.match(/(\d{1,2}):(\d{2})/);
+      if (m) return Number(m[1]) * 60 + Number(m[2]);
+      return null;
+    }
+
+    function _attDetect(aoa) {
+      for (let r = 0; r < Math.min(aoa.length, 12); r++) {
+        const row = aoa[r] || [];
+        const map = { fp: -1, name: -1, date: -1, tin: -1, tout: -1, time: -1, dt: -1 };
+        row.forEach(function (c, i) {
+          const n = _fpNorm(c);
+          if (!n) return;
+          if (map.fp === -1 && (n.indexOf('بصمه') > -1 || n.indexOf('كود') > -1 || n.indexOf('acno') > -1 || n.indexOf('empid') > -1 || n === 'id' || n.indexOf('userid') > -1 || n.indexOf('empcode') > -1 || n.indexOf('employeecode') > -1)) map.fp = i;
+          else if (map.name === -1 && (n.indexOf('اسم') > -1 || n.indexOf('name') > -1)) map.name = i;
+          else if (map.tin === -1 && (n.indexOf('حضور') > -1 || n.indexOf('clockin') > -1 || n.indexOf('checkin') > -1 || n === 'in' || n === 'timein')) map.tin = i;
+          else if (map.tout === -1 && (n.indexOf('انصراف') > -1 || n.indexOf('clockout') > -1 || n.indexOf('checkout') > -1 || n === 'out' || n === 'timeout')) map.tout = i;
+          else if (map.dt === -1 && (n.indexOf('datetime') > -1 || n.indexOf('التاريخوالوقت') > -1)) map.dt = i;
+          else if (map.date === -1 && (n.indexOf('تاريخ') > -1 || n.indexOf('date') > -1 || n.indexOf('day') > -1)) map.date = i;
+          else if (map.time === -1 && (n.indexOf('وقت') > -1 || n.indexOf('time') > -1 || n.indexOf('punch') > -1 || n.indexOf('clock') > -1)) map.time = i;
+        });
+        const ok = map.fp > -1 && (map.date > -1 || map.dt > -1) && (map.time > -1 || map.dt > -1 || map.tin > -1 || map.tout > -1);
+        if (ok) return { headerRow: r, map: map };
+      }
+      return null;
+    }
+
+    function fpAttFileSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const isCsv = /\.csv$/i.test(file.name);
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          if (typeof XLSX === 'undefined') { showToast('مكتبة إكسل لم تُحمّل — اتصل بالإنترنت وحاول تاني', '⚠️'); return; }
+          let wb;
+          if (isCsv) wb = XLSX.read(String(ev.target.result || ''), { type: 'string' });
+          else wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
+          let found = null, det = null, firstHeaders = [];
+          for (let si = 0; si < wb.SheetNames.length; si++) {
+            const ws = wb.Sheets[wb.SheetNames[si]];
+            if (!ws) continue;
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+            if (!aoa || !aoa.length) continue;
+            if (si === 0) firstHeaders = (aoa[0] || []).map(function (h) { return String(h == null ? '' : h).trim(); }).filter(Boolean);
+            const d = _attDetect(aoa);
+            if (d) { found = aoa; det = d; break; }
+          }
+          if (found) _attBuildPreview(found, det);
+          else _attNoColumns(firstHeaders);
+        } catch (e) {
+          console.error(e);
+          showToast('مش قادر أقرأ الملف، تأكد إنه ملف إكسل صحيح', '⚠️');
+        }
+      };
+      if (isCsv) reader.readAsText(file, 'utf-8');
+      else reader.readAsArrayBuffer(file);
+    }
+
+    function _attNoColumns(headers) {
+      const box = document.getElementById('fp-att-preview');
+      const list = (headers || []).slice(0, 12).map(function (h) { return '<span class="inline-block bg-slate-100 border border-slate-200 rounded-lg px-2 py-0.5 m-0.5 font-bold">' + escapePayslipText(h) + '</span>'; }).join('');
+      box.innerHTML = '<div class="bg-rose-50 border border-rose-200 p-3 rounded-xl font-bold text-rose-900 leading-6">مش لاقي الأعمدة المطلوبة. الملف لازم يكون فيه عمود لرقم البصمة (أو الكود) + عمود للتاريخ + عمود للوقت (أو حضور وانصراف).</div>' +
+        (list ? '<div class="text-[11px] text-slate-600 font-bold">الأعمدة اللي لقيتها: ' + list + '</div>' : '');
+      document.getElementById('btn-apply-fp-att').classList.add('hidden');
+    }
+
+    function _attBuildPreview(aoa, det) {
+      const map = det.map;
+      let startM = _attTimeMin(document.getElementById('fp-att-start').value);
+      let endM = _attTimeMin(document.getElementById('fp-att-end').value);
+      if (startM == null) startM = 8 * 60;
+      if (endM == null) endM = 16 * 60 + 30;
+      if (endM <= startM) endM += 1440;
+      const shiftLabel = document.getElementById('fp-att-start').value + ' - ' + document.getElementById('fp-att-end').value;
+      const wantAbsence = Boolean(document.getElementById('fp-att-absence').checked);
+      const punches = {};
+      const names = {};
+      for (let r = det.headerRow + 1; r < aoa.length; r++) {
+        const row = aoa[r] || [];
+        const get = function (i) { return i > -1 ? row[i] : ''; };
+        let fp = String(get(map.fp) == null ? '' : get(map.fp)).trim().replace(/\.0+$/, '');
+        const nm = String(get(map.name) == null ? '' : get(map.name)).trim();
+        let dk = '';
+        const mins = [];
+        if (map.dt > -1) {
+          const dv = get(map.dt);
+          dk = _attDateKey(dv);
+          const tm = _attTimeMin(dv);
+          if (tm != null) mins.push(tm);
+        }
+        if (!dk && map.date > -1) dk = _attDateKey(get(map.date));
+        if (map.tin > -1) { const t = _attTimeMin(get(map.tin)); if (t != null) mins.push(t); }
+        if (map.tout > -1) { const t = _attTimeMin(get(map.tout)); if (t != null) mins.push(t); }
+        if (map.time > -1) { const t = _attTimeMin(get(map.time)); if (t != null) mins.push(t); }
+        if (!fp || !dk || !mins.length) continue;
+        if (nm) names[fp] = nm;
+        if (!punches[fp]) punches[fp] = {};
+        if (!punches[fp][dk]) punches[fp][dk] = [];
+        punches[fp][dk] = punches[fp][dk].concat(mins);
+      }
+
+      const dateSet = {};
+      Object.keys(punches).forEach(function (fp) { Object.keys(punches[fp]).forEach(function (d) { dateSet[d] = true; }); });
+      const dateList = Object.keys(dateSet).sort();
+      if (!dateList.length) { _attNoColumns([]); return; }
+
+      const unmatched = [];
+      const summary = [];
+      const byEmp = {};
+      Object.keys(punches).forEach(function (fp) {
+        const emp = employees.find(function (e) { return String(e.fpId || '').trim() !== '' && _fpNorm(e.fpId) === _fpNorm(fp); });
+        if (!emp) { unmatched.push({ fp: fp, name: names[fp] || '' }); return; }
+        let ot = 0, weekend = 0, days = 0;
+        Object.keys(punches[fp]).forEach(function (dk) {
+          const ms = punches[fp][dk].slice().sort(function (a, b) { return a - b; });
+          const inM = ms[0];
+          let outM = ms[ms.length - 1];
+          if (outM < inM) outM += 1440;
+          days++;
+          const dow = new Date(dk + 'T00:00:00').getDay();
+          if (dow === 4 || dow === 5) weekend += 1;
+          else if (outM > endM) ot += (outM - endM) / 60;
+        });
+        byEmp[emp.id] = { empId: emp.id, name: emp.name, ot: Math.round(ot * 2) / 2, weekend: weekend, absent: 0, days: days };
+      });
+
+      if (wantAbsence) {
+        Object.keys(byEmp).forEach(function (id) {
+          const fpKey = Object.keys(punches).find(function (fp) {
+            const emp = employees.find(function (e) { return String(e.id) === String(id); });
+            return emp && _fpNorm(emp.fpId) === _fpNorm(fp);
+          });
+          if (!fpKey) return;
+          dateList.forEach(function (dk) {
+            const dow = new Date(dk + 'T00:00:00').getDay();
+            if (dow === 4 || dow === 5) return;
+            if (!punches[fpKey][dk]) byEmp[id].absent += 1;
+          });
+        });
+      }
+
+      Object.keys(byEmp).forEach(function (id) { summary.push(byEmp[id]); });
+      summary.sort(function (a, b) { return (b.ot + b.weekend * 8 + b.absent) - (a.ot + a.weekend * 8 + a.absent); });
+      _attSummary = summary;
+
+      const from = dateList[0], to = dateList[dateList.length - 1];
+      const totOt = summary.reduce(function (a, x) { return a + x.ot; }, 0);
+      const totWk = summary.reduce(function (a, x) { return a + x.weekend; }, 0);
+      const totAbs = summary.reduce(function (a, x) { return a + x.absent; }, 0);
+      const shown = summary.slice(0, 40).map(function (x) {
+        return '<tr><td class="p-2 font-bold">' + escapePayslipText(x.name) + '</td><td class="p-2 text-center font-mono">' + x.days + '</td><td class="p-2 text-center font-mono font-extrabold text-emerald-800">' + x.ot + '</td><td class="p-2 text-center font-mono font-extrabold text-blue-800">' + x.weekend + '</td><td class="p-2 text-center font-mono font-extrabold text-rose-700">' + x.absent + '</td></tr>';
+      }).join('');
+      const unmatchedHtml = unmatched.length
+        ? '<div class="bg-amber-50 border border-amber-200 p-3 rounded-xl font-bold text-amber-900 leading-6">أرقام بصمة مش موجودة في النظام (' + unmatched.length + '): ' + unmatched.slice(0, 15).map(function (u) { return escapePayslipText(u.fp) + (u.name ? ' - ' + escapePayslipText(u.name) : ''); }).join('، ') + (unmatched.length > 15 ? ' ...' : '') + '<br />ضيف الرقم ده في بيانات الموظف لو تبع حد عندك.</div>'
+        : '';
+      document.getElementById('fp-att-preview').innerHTML =
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-slate-800">' + summary.length + '</div><div class="font-bold text-[10px]">موظف</div></div>' +
+        '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-emerald-800">' + totOt + '</div><div class="font-bold text-emerald-900 text-[10px]">ساعة إضافي</div></div>' +
+        '<div class="bg-blue-50 border border-blue-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-blue-800">' + totWk + '</div><div class="font-bold text-blue-900 text-[10px]">يوم راحة</div></div>' +
+        '<div class="bg-rose-50 border border-rose-200 rounded-xl p-2 text-center"><div class="text-lg font-black text-rose-800">' + totAbs + '</div><div class="font-bold text-rose-900 text-[10px]">يوم غياب</div></div>' +
+        '</div>' +
+        '<div class="font-bold text-slate-600">الفترة: ' + escapePayslipText(from) + ' ← ' + escapePayslipText(to) + ' • مواعيد العمل: ' + escapePayslipText(shiftLabel) + ' • الإضافي بيتحسب بعد نهاية العمل</div>' +
+        unmatchedHtml +
+        '<div class="overflow-x-auto border rounded-xl"><table class="w-full text-[11px]"><thead class="bg-slate-50"><tr><th class="p-2 text-right">الموظف</th><th class="p-2">أيام حضور</th><th class="p-2">ساعات إضافي</th><th class="p-2">أيام راحة</th><th class="p-2">غياب</th></tr></thead><tbody class="divide-y">' + shown + '</tbody></table></div>' +
+        (summary.length > 40 ? '<div class="text-slate-500 font-bold">معروض أول 40 من ' + summary.length + '</div>' : '');
+      document.getElementById('btn-apply-fp-att').classList.toggle('hidden', summary.length === 0);
+    }
+
+    function applyFpAttImport() {
+      if (!canCurrentUserEditAttendance()) { showToast('ليس لديك صلاحية تسجيل الإضافي والغياب', '🔒'); return; }
+      const cycle = document.getElementById('fp-att-cycle').value;
+      if (!_attSummary.length || !cycle) return;
+      attendanceLogs = attendanceLogs.filter(function (l) { return !(l.source === 'fingerprint' && l.cycle === cycle); });
+      const stamp = Date.now();
+      _attSummary.forEach(function (x, i) {
+        const emp = employees.find(function (e) { return e.id === x.empId; });
+        if (!emp) return;
+        if (!x.ot && !x.weekend && !x.absent) return;
+        const basic = Number(emp.salary) || 0;
+        const dayRate = basic / 30;
+        const hourRate = basic / 240;
+        const weekendValue = Math.round(x.weekend * 1.5 * dayRate);
+        const otValue = Math.round(x.ot * hourRate * 1.5) + weekendValue;
+        attendanceLogs.unshift({
+          id: stamp + i,
+          empId: x.empId, cycle: cycle, date: new Date().toISOString().slice(0, 10),
+          otMode: 'hourly', otDayHours: x.ot, otNightHours: 0, fixedRate: 0, fixedCount: 0,
+          weekendDays: x.weekend, weekendValue: weekendValue, otValue: otValue,
+          unexcusedDays: x.absent, unexcusedRateMode: '1', unexcusedDedDays: x.absent,
+          excusedDays: 0, absDedValue: Math.round(x.absent * dayRate),
+          notes: 'استيراد بصمة — ' + x.days + ' يوم حضور',
+          convertedToLeave: false, linkedLeaveId: null, convertedNote: '',
+          source: 'fingerprint'
+        });
+      });
+      persistAll();
+      refreshAllViews();
+      closeFpAttModal();
+      showToast('تم حفظ حركات البصمة لـ ' + _attSummary.length + ' موظف');
     }
 
     // --- HEALTH INSURANCE CARD DETAILS ---
