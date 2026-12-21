@@ -3102,7 +3102,7 @@
       { key: 'name', label: 'اسم الموظف بالكامل', required: true, type: 'text', header: 'اسم الموظف بالكامل', width: 28, note: 'مطلوب — الاسم رباعي أو ثلاثي بالعربية', example: 'أحمد محمد علي حسن', aliases: ['اسم الموظف بالكامل', 'اسم الموظف', 'اسم العامل', 'الاسم بالكامل', 'الاسم رباعي', 'الاسم', 'موظف', 'عامل', 'full name', 'employee name', 'name'] },
       { key: 'nationalId', label: 'الرقم القومي (14 رقم)', required: false, type: 'id', header: 'الرقم القومي (14 رقم)', width: 20, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: '29205121234567', aliases: ['الرقم القومي 14 رقم', 'الرقم القومي', 'رقم قومي', 'رقم البطاقة', 'البطاقة', 'رقم الهوية', 'national id', 'nid', 'ssn'] },
       { key: 'bankAccount', label: 'رقم الحساب البنكي / IBAN', required: false, type: 'id', header: 'رقم الحساب البنكي / IBAN', width: 26, note: 'اجعل العمود بتنسيق نص (Text) داخل Excel', example: 'EG380019000500000000123456789', aliases: ['رقم الحساب البنكي iban', 'رقم الحساب البنكي', 'الحساب البنكي', 'رقم الحساب', 'حساب بنكي', 'الايبان', 'ايبان', 'iban', 'bank account', 'bank', 'account number'] },
-      { key: 'phone', label: 'رقم واتساب الموظف', required: false, type: 'id', header: 'رقم واتساب الموظف', width: 18, note: 'مثال: 01012345678 — يُستخدم لإرسال قسيمة المرتب', example: '01012345678', aliases: ['رقم واتساب الموظف', 'رقم واتساب', 'واتساب', 'رقم الموبايل', 'الموبايل', 'رقم الهاتف', 'الهاتف', 'تليفون', 'phone', 'mobile', 'whatsapp'] },
+      { key: 'phone', label: 'رقم واتساب الموظف', required: false, type: 'id', header: 'رقم واتساب الموظف', width: 18, note: 'مثال: 01012345678 — يُستخدم لإرسال قسيمة المرتب', example: '01012345678', aliases: ['رقم واتساب الموظف', 'رقم واتساب', 'واتساب', 'رقم هاتف للواتساب', 'رقم الهاتف للواتساب', 'هاتف للواتساب', 'رقم الواتس', 'واتس', 'رقم الموبايل', 'الموبايل', 'موبايل', 'رقم الهاتف', 'الهاتف', 'تليفون', 'تلفون', 'phone', 'mobile', 'whatsapp'] },
       { key: 'dept', label: 'الإدارة', required: false, type: 'text', header: 'الإدارة', width: 26, note: 'تُضاف تلقائياً للهيكل إذا لم تكن موجودة', example: 'إدارة المسبك', aliases: ['الادارة التابعة', 'الادارة', 'ادارة', 'department', 'dept'] },
       { key: 'section', label: 'القسم', required: false, type: 'text', header: 'القسم', width: 24, note: 'يُضاف تلقائياً داخل الإدارة إذا لم يكن موجوداً', example: 'قسم الصهر', aliases: ['القسم التابع', 'القسم', 'قسم', 'section', 'team', 'unit'] },
       { key: 'title', label: 'المسمى الوظيفي', required: false, type: 'text', header: 'المسمى الوظيفي', width: 22, note: 'مثل: فني تشغيل / مهندس / محاسب', example: 'فني صهر أول', aliases: ['المسمى الوظيفي', 'مسمى وظيفي', 'الوظيفة', 'وظيفة', 'المهنة', 'job title', 'title', 'position'] },
@@ -3242,7 +3242,7 @@
 
     function parseExcelSocStatus(val) {
       const s = normalizeExcelHeader(val);
-      if (!s) return 'مؤمن عليه';
+      if (!s) return 'غير مؤمن / قيد التأمين';
       if (s.includes('معفي') || s.includes('معاش')) return 'معفى / بالمعاش';
       if (s.includes('غير') || s.includes('قيد') || s.includes('تحت') || s.includes('بدون') || s === 'لا' || s === 'no' || s.includes('لم يتم')) return 'غير مؤمن / قيد التأمين';
       return 'مؤمن عليه';
@@ -3250,7 +3250,7 @@
 
     function parseExcelHealthStatus(val) {
       const s = normalizeExcelHeader(val);
-      if (!s) return 'تم التسليم للعامل';
+      if (!s) return 'غير مشترك';
       if (s.includes('قيد') || s.includes('جاري') || s.includes('بدون') || s === 'لا' || s.includes('لم يتم')) return 'قيد الاستخراج';
       if (s.includes('مكتب') || s.includes('جاهز') || s.includes('استخراج')) return 'تم الاستخراج بالمكتب';
       return 'تم التسليم للعامل';
@@ -3944,6 +3944,8 @@
           is10YearsInsured: is10YearsVal,
           is5Percent: is5PctVal,
           socStatus: parseExcelSocStatus(getCell('socStatus')),
+          _hasSoc: String(getCell('socStatus') ?? '').trim() !== '',
+          _hasHealth: String(getCell('healthStatus') ?? '').trim() !== '',
           socNum: socNumRes.text,
           insStartDate: insStartVal,
           insuranceWage: parseExcelNumber(getCell('insuranceWage'), 0),
@@ -4132,7 +4134,7 @@
           const empLoanAmt = r._permLoanAmt;
           const empLoanInst = r._permLoanInst;
           const clean = { ...r, id: idx + 1 };
-          delete clean._hasExplicitAnn; delete clean._hasExplicitCas; delete clean._permLoanAmt; delete clean._permLoanInst; delete clean._rowNumber; delete clean._existingId; delete clean._action;
+          delete clean._hasExplicitAnn; delete clean._hasExplicitCas; delete clean._hasSoc; delete clean._hasHealth; delete clean._permLoanAmt; delete clean._permLoanInst; delete clean._rowNumber; delete clean._existingId; delete clean._action;
           replaced.push(clean);
           syncPermLoanFromEmpRow(clean.id, empLoanAmt, empLoanInst);
         });
@@ -4168,11 +4170,11 @@
                 insuranceYears: mapped.insuranceYears > -1 ? r.insuranceYears : (ex.insuranceYears || 0),
                 is10YearsInsured: mapped.is10YearsInsured > -1 ? r.is10YearsInsured : (mapped.insuranceYears > -1 && r.insuranceYears >= 10 ? true : Boolean(ex.is10YearsInsured)),
                 is5Percent: mapped.is5Percent > -1 ? r.is5Percent : Boolean(ex.is5Percent),
-                socStatus: mapped.socStatus > -1 ? r.socStatus : (ex.socStatus || 'مؤمن عليه'),
+                socStatus: (mapped.socStatus > -1 && r._hasSoc) ? r.socStatus : (ex.socStatus || 'غير مؤمن / قيد التأمين'),
                 socNum: mapped.socNum > -1 && r.socNum ? r.socNum : (ex.socNum || ''),
                 insStartDate: mapped.insStartDate > -1 && r.insStartDate ? r.insStartDate : (ex.insStartDate || ''),
                 insuranceWage: mapped.insuranceWage > -1 ? r.insuranceWage : (ex.insuranceWage || 0),
-                healthStatus: mapped.healthStatus > -1 ? r.healthStatus : (ex.healthStatus || 'تم التسليم للعامل'),
+                healthStatus: (mapped.healthStatus > -1 && r._hasHealth) ? r.healthStatus : (ex.healthStatus || 'غير مشترك'),
                 annualBalance: r._hasExplicitAnn ? r.annualBalance : ex.annualBalance,
                 casualBalance: r._hasExplicitCas ? r.casualBalance : ex.casualBalance
               };
@@ -4183,7 +4185,7 @@
             const empLoanAmt = r._permLoanAmt;
             const empLoanInst = r._permLoanInst;
             const clean = { ...r, id: nextId++ };
-            delete clean._hasExplicitAnn; delete clean._hasExplicitCas; delete clean._permLoanAmt; delete clean._permLoanInst; delete clean._rowNumber; delete clean._existingId; delete clean._action;
+            delete clean._hasExplicitAnn; delete clean._hasExplicitCas; delete clean._hasSoc; delete clean._hasHealth; delete clean._permLoanAmt; delete clean._permLoanInst; delete clean._rowNumber; delete clean._existingId; delete clean._action;
             employees.push(clean);
             syncPermLoanFromEmpRow(clean.id, empLoanAmt, empLoanInst);
             addedCount++;
