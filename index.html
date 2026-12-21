@@ -1996,10 +1996,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
-    window._fbModule = { initializeApp, deleteApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc, onSnapshot };
+    window._fbModule = { initializeApp, deleteApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, deleteUser, onAuthStateChanged, signOut, getFirestore, doc, getDoc, setDoc, collection, onSnapshot };
     if (typeof window.bootAuth === 'function') {
       window.bootAuth();
     }
@@ -2087,6 +2087,22 @@
     let _cloudDocRef = null;
     let _credsRef = null;
     let _credsMap = {};
+    let _stateCol = null;
+    let _rolesCol = null;
+    let _lastPushed = {};
+
+    // كل نوع بيانات في مستند لوحده (بدل المستند الواحد الكبير)
+    const CLOUD_DOCS = {
+      org:        function () { return { ORG_STRUCTURE }; },
+      employees:  function () { return { employees }; },
+      leaves:     function () { return { leaves }; },
+      loans:      function () { return { loans }; },
+      custody:    function () { return { custodyList }; },
+      users:      function () { return { systemUsers }; },
+      bonuses:    function () { return { monthlyBonuses }; },
+      attendance: function () { return { attendanceLogs }; },
+      insurance:  function () { return { ownerInsurance }; }
+    };
     let _isApplyingRemoteUpdate = false;
     let _chartDeptInstance = null;
     let _chartInsInstance = null;
@@ -2143,6 +2159,8 @@
         _cloudDb = db;
         _cloudDocRef = mod.doc(db, 'artifacts', appId, 'public', 'data', 'sequoia_state', 'master_v1');
         _credsRef = mod.doc(db, 'hr_private', 'credentials');
+        _stateCol = mod.collection(db, 'artifacts', appId, 'public', 'data', 'state');
+        _rolesCol = mod.collection(db, 'hr_roles');
         try {
           const credsSnap = await mod.getDoc(_credsRef);
           if (credsSnap.exists()) _credsMap = credsSnap.data() || {};
@@ -2150,14 +2168,15 @@
           console.warn('credentials not readable:', e && e.code);
         }
 
-        mod.onSnapshot(_cloudDocRef, (snap) => {
+        mod.onSnapshot(_stateCol, async (snap) => {
           updateCloudBadge('متصل بالسحابة ومُزامَن لحظياً', true);
-          if (!snap.exists()) {
-            pushStateToCloud();
+          if (snap.empty) {
+            await migrateFromMasterDoc();
             return;
           }
-          const data = snap.data();
-          if (!data) return;
+          const data = {};
+          snap.forEach(d => { Object.assign(data, d.data() || {}); });
+          if (!Object.keys(data).length) return;
           _isApplyingRemoteUpdate = true;
           if (data.ORG_STRUCTURE) ORG_STRUCTURE = data.ORG_STRUCTURE;
           if (Array.isArray(data.employees)) employees = data.employees;
@@ -2180,7 +2199,9 @@
           if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           saveToLocalCacheOnly();
           refreshAllViews();
+          signAllDocs();
           ensureCredentialsMigrated();
+          syncRoleDocs();
           _isApplyingRemoteUpdate = false;
         }, (err) => {
           console.error('Cloud sync error:', err);
@@ -2209,24 +2230,89 @@
       localStorage.setItem('sq_owner_ins_v1', JSON.stringify(ownerInsurance));
     }
 
-    async function pushStateToCloud() {
-      if (!_cloudDocRef || !window._fbModule || _isApplyingRemoteUpdate) return;
+    function signAllDocs() {
+      Object.keys(CLOUD_DOCS).forEach(k => {
+        try { _lastPushed[k] = JSON.stringify(CLOUD_DOCS[k]()); } catch (e) {}
+      });
+    }
+
+    async function writeAllDocs() {
+      const mod = window._fbModule;
+      if (!mod || !_stateCol) return false;
+      const stamp = new Date().toISOString();
+      for (const k of Object.keys(CLOUD_DOCS)) {
+        const payload = CLOUD_DOCS[k]();
+        await mod.setDoc(mod.doc(_stateCol, k), { updatedAt: stamp, ...payload }, { merge: true });
+        _lastPushed[k] = JSON.stringify(payload);
+      }
+      return true;
+    }
+
+    async function migrateFromMasterDoc() {
+      const mod = window._fbModule;
+      if (!mod) return;
       try {
-        await window._fbModule.setDoc(_cloudDocRef, {
-          updatedAt: new Date().toISOString(),
-          ORG_STRUCTURE,
-          employees,
-          leaves,
-          loans,
-          custodyList,
-          systemUsers,
-          monthlyBonuses,
-          attendanceLogs,
-          ownerInsurance
-        });
+        const snap = await mod.getDoc(_cloudDocRef);
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          if (d.ORG_STRUCTURE) ORG_STRUCTURE = d.ORG_STRUCTURE;
+          if (Array.isArray(d.employees)) employees = d.employees;
+          if (Array.isArray(d.leaves)) leaves = d.leaves;
+          if (Array.isArray(d.loans)) loans = d.loans;
+          if (Array.isArray(d.custodyList)) custodyList = d.custodyList;
+          if (Array.isArray(d.systemUsers) && d.systemUsers.length) systemUsers = d.systemUsers;
+          if (Array.isArray(d.monthlyBonuses)) monthlyBonuses = d.monthlyBonuses;
+          if (Array.isArray(d.attendanceLogs)) attendanceLogs = d.attendanceLogs;
+          if (d.ownerInsurance) ownerInsurance = d.ownerInsurance;
+          saveToLocalCacheOnly();
+          refreshAllViews();
+          await writeAllDocs();
+          showToast('تم تقسيم البيانات القديمة على المستندات الجديدة', '☁️');
+          return;
+        }
+      } catch (e) {
+        console.warn('master read failed:', e && e.code);
+      }
+      await writeAllDocs();
+    }
+
+    async function syncRoleDocs() {
+      const mod = window._fbModule;
+      if (!mod || !_rolesCol) return;
+      if (!currentUser || Number(currentUser.id) !== 1) return;
+      try {
+        for (const u of systemUsers) {
+          const email = _fbEmailFor(u.username);
+          await mod.setDoc(mod.doc(_rolesCol, email), {
+            username: u.username,
+            displayName: u.displayName || '',
+            perms: u.perms || {},
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+      } catch (e) {
+        console.warn('roles write failed:', e && e.code);
+      }
+    }
+
+    async function pushStateToCloud() {
+      const mod = window._fbModule;
+      if (!mod || !_stateCol || _isApplyingRemoteUpdate) return;
+      const stamp = new Date().toISOString();
+      try {
+        for (const k of Object.keys(CLOUD_DOCS)) {
+          const payload = CLOUD_DOCS[k]();
+          const sig = JSON.stringify(payload);
+          if (_lastPushed[k] === sig) continue;
+          await mod.setDoc(mod.doc(_stateCol, k), { updatedAt: stamp, ...payload }, { merge: true });
+          _lastPushed[k] = sig;
+        }
         updateCloudBadge('تم الحفظ والمزامنة السحابية', true);
       } catch (e) {
         console.error('Cloud write failed:', e);
+        if (e && e.code === 'permission-denied') {
+          showToast('مش قادر أحفظ في السحابة: صلاحيتك مش مسماحة بالكتابة هنا', '⚠️');
+        }
       }
     }
 
@@ -2277,6 +2363,7 @@
         showToast('تأكد من إنشاء Firestore Database في Firebase أولاً', '⚠️');
         return;
       }
+      _lastPushed = {};
       await pushStateToCloud();
       showToast('تم رفع جميع بيانات هذا الجهاز إلى السحابة بنجاح');
     }
@@ -7612,6 +7699,7 @@
       persistAll();
       resetUserForm();
       renderUsersTable();
+      syncRoleDocs();
       const _sync = await syncFirebaseAccount(username, _pwdToUse, _oldPassword);
       if (_sync.ok) {
         showToast('تم حفظ الحساب، وحساب الدخول جاهز للاستخدام');
@@ -7636,6 +7724,10 @@
         const _p = _credsMap[_credsKey(_gone.username)] || '';
         delete _credsMap[_credsKey(_gone.username)];
         saveCredentialsDoc();
+        const mod = window._fbModule;
+        if (mod && _rolesCol) {
+          mod.setDoc(mod.doc(_rolesCol, _fbEmailFor(_gone.username)), { perms: {}, revoked: true, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+        }
         deleteFirebaseAccount(_gone.username, _p);
       }
       showToast('تم حذف حساب المستخدم');
