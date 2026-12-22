@@ -7739,7 +7739,8 @@
         }
         let absMode = 'auto';
         if (rec && Number(rec.unexcusedDays) > 0) absMode = rec.unexcusedRateMode || 'auto';
-        return { empId: e.id, code: e.code, name: e.name, status: status, outTime: outTime, note: note, ot: calcDailyOt(e, outTime), absMode: absMode };
+        const sahra = rec ? (rec.otMode === 'fixed' ? (Number(rec.fixedCount) > 0 || Number(rec.otValue) > 0) : false) : false;
+        return { empId: e.id, code: e.code, name: e.name, status: status, outTime: outTime, note: note, ot: calcDailyOt(e, outTime), absMode: absMode, sahra: sahra };
       });
       renderDailySheet();
     }
@@ -7763,6 +7764,21 @@
       const emp = employees.find(function (e) { return e.id === empId; });
       r.outTime = val;
       r.ot = emp ? calcDailyOt(emp, val) : 0;
+      if (emp && emp.otType && emp.otType !== 'hourly' && r.ot > 0) r.sahra = true;
+      renderDailySheet();
+    }
+
+    function setDailyOtHours(empId, val) {
+      const r = _dailyRows.find(function (x) { return x.empId === empId; });
+      if (!r) return;
+      r.ot = Math.max(0, Math.round((Number(val) || 0) * 2) / 2);
+      renderDailySheet();
+    }
+
+    function setDailySahra(empId) {
+      const r = _dailyRows.find(function (x) { return x.empId === empId; });
+      if (!r) return;
+      r.sahra = !r.sahra;
       renderDailySheet();
     }
 
@@ -7803,6 +7819,7 @@
         const shiftLbl = _attPad(Math.floor(sh.s / 60)) + ':' + _attPad(sh.s % 60) + ' - ' + _attPad(Math.floor((sh.e % 1440) / 60)) + ':' + _attPad(sh.e % 60);
         const present = r.status === 'present';
         const fixedOt = emp && emp.otType && emp.otType !== 'hourly';
+        const sahraOn = Boolean(r.sahra) || (fixedOt && present && Number(r.ot) > 0);
         const otTxt = (present && r.ot)
           ? (fixedOt
               ? ('سهرة ' + Number(emp.otFixedVal || 0).toLocaleString() + ' ج<div class="text-[10px] text-slate-500 font-bold">سهر لحد ' + escapePayslipText(r.outTime || '') + '</div>')
@@ -7818,7 +7835,15 @@
             '<button onclick="setDailyStatus(' + r.empId + ',\'absent\')" class="px-2.5 py-1 font-extrabold ' + (!present ? 'bg-rose-600 text-white' : 'bg-white text-slate-600') + '">غاب</button>' +
           '</div></td>' +
           '<td class="p-2"><input type="time" value="' + escapePayslipText(r.outTime || '') + '" ' + (present ? '' : 'disabled') + ' onchange="setDailyOut(' + r.empId + ', this.value)" class="border border-slate-300 rounded-lg px-2 py-1 font-bold disabled:bg-slate-100" /></td>' +
-          '<td class="p-2 font-extrabold text-emerald-800">' + otTxt + '</td>' +
+          '<td class="p-2 font-extrabold text-emerald-800">' + (fixedOt
+            ? (present
+                ? '<button onclick="setDailySahra(' + r.empId + ')" class="px-2.5 py-1 rounded-lg font-extrabold border ' + (sahraOn ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-300') + '">' + (sahraOn ? 'سهر ✔' : 'سهر') + '</button><div class="text-[10px] font-bold ' + (sahraOn ? 'text-amber-800' : 'text-slate-400') + '">' + Number(emp.otFixedVal || 0).toLocaleString() + ' ج</div>' + (r.outTime ? '<div class="text-[10px] text-slate-500 font-bold">خرج ' + escapePayslipText(r.outTime) + '</div>' : '')
+                : '-')
+            : (present
+                ? '<div class="flex items-center gap-1"><input type="number" min="0" step="0.5" value="' + (Number(r.ot) || 0) + '" onchange="setDailyOtHours(' + r.empId + ', this.value)" class="w-16 border border-slate-300 rounded-lg px-1.5 py-1 font-extrabold text-emerald-800" /><span class="text-[10px] font-bold text-slate-500">س</span></div>' +
+                  '<div class="text-[10px] font-bold ' + (Number(r.ot) > 0 ? 'text-emerald-700' : 'text-slate-400') + '">' + (Number(r.ot) > 0 ? ('= ' + Math.round(Number(r.ot) * (((Number(emp.salary) || 0) / 240)) * 1.5) + ' ج') : '0 ج') + '</div>' +
+                  (r.outTime ? '<div class="text-[10px] text-slate-500 font-bold">خرج ' + escapePayslipText(r.outTime) + '</div>' : '')
+                : '-')) + '</td>' +
           '<td class="p-2">' + (present ? '<span class="text-slate-300">-</span>' : '<select onchange="setDailyAbsMode(' + r.empId + ', this.value)" class="border border-rose-300 bg-white rounded-lg px-1.5 py-1 font-bold text-[10px]"><option value="auto"' + ((r.absMode || 'auto') === 'auto' ? ' selected' : '') + '>تلقائي</option><option value="1"' + (r.absMode === '1' ? ' selected' : '') + '>يوم</option><option value="1.25"' + (r.absMode === '1.25' ? ' selected' : '') + '>1.25</option><option value="1.5"' + (r.absMode === '1.5' ? ' selected' : '') + '>1.5</option><option value="2"' + (r.absMode === '2' ? ' selected' : '') + '>2</option></select>') + '</td>' +
           '<td class="p-2"><input type="text" value="' + escapePayslipText(r.note || '') + '" oninput="setDailyNote(' + r.empId + ', this.value)" placeholder="اختياري" class="border border-slate-300 rounded-lg px-2 py-1 w-36" /></td>' +
           '</tr>';
@@ -7848,15 +7873,17 @@
         const ot = present ? (r.ot || 0) : 0;
         const weekendDays = (present && isWeekend && !isFixed) ? 1 : 0;
         const absent = (!present && !isWeekend && !isFixed) ? 1 : 0;
-        if (!ot && !weekendDays && !absent && !r.note) return;
+        const fixedOtMode = Boolean(emp.otType && emp.otType !== 'hourly');
+        const fixedVal = Number(emp.otFixedVal) || 0;
+        const sahraOn = present && fixedOtMode && (Boolean(r.sahra) || ot > 0);
+        if (!ot && !sahraOn && !weekendDays && !absent && !r.note) return;
         const weekendValue = Math.round(weekendDays * 1.5 * dayRate);
-        const fixedOtMode = emp.otType && emp.otType !== 'hourly';
-        const otValue = (fixedOtMode ? (ot > 0 ? (Number(emp.otFixedVal) || 0) : 0) : Math.round(ot * hourRate * 1.5)) + weekendValue;
+        const otValue = (fixedOtMode ? (sahraOn ? fixedVal : 0) : Math.round(ot * hourRate * 1.5)) + weekendValue;
         const unexcusedDedDays = calculateUnexcusedDeductionDays(absent, r.absMode || 'auto');
         attendanceLogs.unshift({
           id: stamp + n,
           empId: r.empId, cycle: cycle, date: date,
-          otMode: 'hourly', otDayHours: ot, otNightHours: 0, fixedRate: 0, fixedCount: 0,
+          otMode: fixedOtMode ? 'fixed' : 'hourly', otDayHours: ot, otNightHours: 0, fixedRate: fixedOtMode ? fixedVal : 0, fixedCount: sahraOn ? 1 : 0,
           weekendDays: weekendDays, weekendValue: weekendValue, otValue: otValue,
           unexcusedDays: absent, unexcusedRateMode: (r.absMode || 'auto'), unexcusedDedDays: unexcusedDedDays,
           excusedDays: 0, absDedValue: Math.round(unexcusedDedDays * dayRate),
@@ -7870,7 +7897,8 @@
       persistAll();
       refreshAllViews();
       renderDailySheet();
-      showToast('تم حفظ حضور ' + date + ' — ' + n + ' حركة');
+      const _totOt = _dailyRows.reduce(function (a, r) { return a + (Number(r.ot) || 0); }, 0);
+      showToast('تم حفظ ' + n + ' حركة' + (_totOt > 0 ? ' — إجمالي الإضافي ' + (Math.round(_totOt * 2) / 2) + ' ساعة' : ''));
     }
 
     // --- FINGERPRINT ATTENDANCE IMPORT ---
@@ -8142,11 +8170,14 @@
         const dayRate = basic / 30;
         const hourRate = basic / 240;
         const weekendValue = Math.round(x.weekend * 1.5 * dayRate);
-        const otValue = Math.round(x.ot * hourRate * 1.5) + weekendValue;
+        const _fixedOtEmp = Boolean(emp.otType && emp.otType !== 'hourly');
+        const _fixedVal = Number(emp.otFixedVal) || 0;
+        const _sahraCount = (_fixedOtEmp && x.ot > 0) ? 1 : 0;
+        const otValue = (_fixedOtEmp ? (_sahraCount * _fixedVal) : Math.round(x.ot * hourRate * 1.5)) + weekendValue;
         attendanceLogs.unshift({
           id: stamp + i,
           empId: x.empId, cycle: cycle, date: new Date().toISOString().slice(0, 10),
-          otMode: 'hourly', otDayHours: x.ot, otNightHours: 0, fixedRate: 0, fixedCount: 0,
+          otMode: _fixedOtEmp ? 'fixed' : 'hourly', otDayHours: x.ot, otNightHours: 0, fixedRate: _fixedOtEmp ? _fixedVal : 0, fixedCount: _sahraCount,
           weekendDays: x.weekend, weekendValue: weekendValue, otValue: otValue,
           unexcusedDays: x.absent, unexcusedRateMode: '1', unexcusedDedDays: x.absent,
           excusedDays: 0, absDedValue: Math.round(x.absent * dayRate),
