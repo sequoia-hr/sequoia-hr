@@ -559,6 +559,7 @@
                   <th class="p-2">الحالة</th>
                   <th class="p-2">خرج الساعة</th>
                   <th class="p-2">إضافي / سهرة</th>
+                  <th class="p-2">خصم الغياب</th>
                   <th class="p-2">ملاحظة</th>
                 </tr>
               </thead>
@@ -567,64 +568,8 @@
           </div>
         </div>
 
-        <!-- PAYROLL CALCULATOR & EXPORT -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="att-form-title" class="font-extrabold text-sm text-slate-900">تسجيل الغياب (على الأساسي فقط)</h3>
-              <div class="flex items-center gap-2">
-                <button id="btn-cancel-att-edit" onclick="resetAttForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
-                <span class="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-lg">اليوم = الأساسي ÷ 30 | الساعة = الأساسي ÷ 240</span>
-              </div>
-            </div>
-            <input type="hidden" id="edit-att-id" />
-            <input type="hidden" id="edit-att-cycle" />
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="sm:col-span-2">
-                <label class="block font-bold mb-1">اختر الموظف</label>
-                <select id="att-emp-select" onchange="onAttEmpChange()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
-              </div>
-              <div>
-                <label class="block font-bold mb-1">تاريخ الحركة</label>
-                <input type="date" id="att-date" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
-              </div>
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 font-bold text-slate-700">
-              الإضافي والسهرات وأيام الراحة بتتسجل من شاشة «تسجيل الحضور اليومي» فوق بساعة الخروج — هنا الغياب فقط.
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block font-bold text-rose-700 mb-1">غياب بدون إذن (عدد الأيام)</label>
-                <input type="number" id="att-unexcused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl p-2.5 font-bold" />
-              </div>
-              <div>
-                <label class="block font-bold text-rose-800 mb-1">معامل خصم الغياب بدون إذن</label>
-                <select id="att-unexcused-rate" onchange="calcPayrollPreview()" class="w-full border border-rose-300 bg-rose-50/60 rounded-xl p-2.5 font-extrabold text-rose-900">
-                  <option value="1.25">يوم وربع (1.25 يوم)</option>
-                  <option value="1.5">يوم ونصف (1.50 يوم)</option>
-                  <option value="2">يومان (2.00 يوم)</option>
-                  <option value="1">يوم واحد (1.00 يوم)</option>
-                  <option value="auto">تلقائي حسب تدرج اللائحة (1.25 ثم 1.5 ثم 2)</option>
-                </select>
-              </div>
-              <div class="col-span-2">
-                <label class="block font-bold text-amber-700 mb-1">غياب بإذن (أيام × 1.0 من الأساسي)</label>
-                <input type="number" id="att-excused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-bold" />
-              </div>
-
-            </div>
-            <div>
-              <label class="block font-bold mb-1">ملاحظات الحركة / سبب الإضافي أو الغياب</label>
-              <input type="text" id="att-notes" placeholder="مثال: سهرة تشغيل إضافية أو وردية ليلية ثابتة" class="w-full border border-slate-300 rounded-xl p-2.5" />
-            </div>
-            <button id="btn-save-att" onclick="saveAttendanceEntry()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shadow-sm flex items-center justify-center gap-2 transition">
-              <span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>
-            </button>
-            <div id="payroll-preview-box" class="bg-slate-900 text-white p-4 rounded-xl space-y-1.5"></div>
-          </div>
-
+        <!-- PAYROLL EXPORT -->
+        <div class="grid grid-cols-1 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900 border-b pb-2">تصدير كشف الأجور الشهري لقسم الحسابات</h3>
             <p class="text-slate-600">يتم احتساب كشف الأجور عن الفترة من <strong>25 إلى 24</strong> شاملاً: (الراتب الأساسي، تفصيل البدلات، الراتب الشامل، إجمالي الإضافي سواء بالساعة 1.5x أو السهرة الثابتة 150/80/50ج، المكافآت والحوافز، خصومات الغياب المحفوظة، وأقساط السلف).</p>
@@ -4672,7 +4617,7 @@
     function populateEmployeeSelects() {
       const scoped = getScopedEmployees();
       const opts = scoped.map(e => `<option value="${e.id}">${escapePayslipText(e.name)} (${escapePayslipText(e.code)}) — ${escapePayslipText(e.section)}</option>`).join('');
-      ['att-emp-select', 'leave-emp-select', 'loan-emp-select', 'cust-emp-select', 'bonus-emp-select'].forEach(id => {
+      ['leave-emp-select', 'loan-emp-select', 'cust-emp-select', 'bonus-emp-select'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
@@ -5130,6 +5075,7 @@
     }
 
     function editAttendanceLog(id) {
+      if (!document.getElementById('att-unexcused')) { showToast('التعديل بقى من شاشة الحضور اليومي فوق', 'ℹ️'); return; }
       if (!canCurrentUserEditAttendance()) {
         showToast('ليس لديك صلاحية تعديل حركات الإضافي والغياب', '🔒');
         return;
@@ -5153,6 +5099,7 @@
     }
 
     function resetAttForm() {
+      if (!document.getElementById('att-unexcused')) return;
       const idEl = document.getElementById('edit-att-id');
       if (idEl) idEl.value = '';
       const cEl = document.getElementById('edit-att-cycle');
@@ -5416,7 +5363,7 @@
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${hasAbs && !l.convertedToLeave && canConvert ? `<button onclick="openConvertAbsenceModal(${l.id})" class="px-2 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-[11px]">تحويل لإجازة</button>` : ''}
                   ${l.convertedToLeave && canEdit ? `<button onclick="revertAbsenceFromLeave(${l.id})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-[11px]">تراجع لغياب</button>` : ''}
-                  ${canEdit ? `<button onclick="editAttendanceLog(${l.id})" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
+                  ${canEdit ? `<button onclick="editAttendanceLog(${l.id})" class="hidden px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
                   <button onclick="deleteAttendanceLog(${l.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : (!canConvert ? '<span class="text-slate-400 text-[11px]">عرض فقط</span>' : '')}
                 </td>
               </tr>`;
@@ -7790,7 +7737,9 @@
           outTime = rec.outTime || '';
           note = (rec.notes && rec.notes !== '-' && rec.notes !== 'حضور يدوي') ? rec.notes : '';
         }
-        return { empId: e.id, code: e.code, name: e.name, status: status, outTime: outTime, note: note, ot: calcDailyOt(e, outTime) };
+        let absMode = 'auto';
+        if (rec && Number(rec.unexcusedDays) > 0) absMode = rec.unexcusedRateMode || 'auto';
+        return { empId: e.id, code: e.code, name: e.name, status: status, outTime: outTime, note: note, ot: calcDailyOt(e, outTime), absMode: absMode };
       });
       renderDailySheet();
     }
@@ -7817,6 +7766,11 @@
       renderDailySheet();
     }
 
+    function setDailyAbsMode(empId, val) {
+      const r = _dailyRows.find(function (x) { return x.empId === empId; });
+      if (r) r.absMode = val;
+    }
+
     function setDailyNote(empId, val) {
       const r = _dailyRows.find(function (x) { return x.empId === empId; });
       if (r) r.note = val;
@@ -7826,7 +7780,7 @@
       const tb = document.getElementById('daily-sheet-body');
       if (!tb) return;
       if (!_dailyRows.length) {
-        tb.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">اختر التاريخ والإدارة واضغط «تحميل الموظفين»</td></tr>';
+        tb.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400 font-bold">اختر التاريخ والإدارة واضغط «تحميل الموظفين»</td></tr>';
         return;
       }
       const date = document.getElementById('daily-date').value;
@@ -7865,9 +7819,10 @@
           '</div></td>' +
           '<td class="p-2"><input type="time" value="' + escapePayslipText(r.outTime || '') + '" ' + (present ? '' : 'disabled') + ' onchange="setDailyOut(' + r.empId + ', this.value)" class="border border-slate-300 rounded-lg px-2 py-1 font-bold disabled:bg-slate-100" /></td>' +
           '<td class="p-2 font-extrabold text-emerald-800">' + otTxt + '</td>' +
+          '<td class="p-2">' + (present ? '<span class="text-slate-300">-</span>' : '<select onchange="setDailyAbsMode(' + r.empId + ', this.value)" class="border border-rose-300 bg-white rounded-lg px-1.5 py-1 font-bold text-[10px]"><option value="auto"' + ((r.absMode || 'auto') === 'auto' ? ' selected' : '') + '>تلقائي</option><option value="1"' + (r.absMode === '1' ? ' selected' : '') + '>يوم</option><option value="1.25"' + (r.absMode === '1.25' ? ' selected' : '') + '>1.25</option><option value="1.5"' + (r.absMode === '1.5' ? ' selected' : '') + '>1.5</option><option value="2"' + (r.absMode === '2' ? ' selected' : '') + '>2</option></select>') + '</td>' +
           '<td class="p-2"><input type="text" value="' + escapePayslipText(r.note || '') + '" oninput="setDailyNote(' + r.empId + ', this.value)" placeholder="اختياري" class="border border-slate-300 rounded-lg px-2 py-1 w-36" /></td>' +
           '</tr>';
-      }).join('') + (isWeekend ? '<tr><td colspan="7" class="p-2 text-center font-bold text-blue-800 bg-blue-50">اليوم ده خميس/جمعة — الحضور فيه بيتحسب يوم راحة (يوم ونص)</td></tr>' : '');
+      }).join('') + (isWeekend ? '<tr><td colspan="8" class="p-2 text-center font-bold text-blue-800 bg-blue-50">اليوم ده خميس/جمعة — الحضور فيه بيتحسب يوم راحة (يوم ونص)</td></tr>' : '');
     }
 
     function saveDailySheet() {
@@ -7897,13 +7852,13 @@
         const weekendValue = Math.round(weekendDays * 1.5 * dayRate);
         const fixedOtMode = emp.otType && emp.otType !== 'hourly';
         const otValue = (fixedOtMode ? (ot > 0 ? (Number(emp.otFixedVal) || 0) : 0) : Math.round(ot * hourRate * 1.5)) + weekendValue;
-        const unexcusedDedDays = calculateUnexcusedDeductionDays(absent, 'auto');
+        const unexcusedDedDays = calculateUnexcusedDeductionDays(absent, r.absMode || 'auto');
         attendanceLogs.unshift({
           id: stamp + n,
           empId: r.empId, cycle: cycle, date: date,
           otMode: 'hourly', otDayHours: ot, otNightHours: 0, fixedRate: 0, fixedCount: 0,
           weekendDays: weekendDays, weekendValue: weekendValue, otValue: otValue,
-          unexcusedDays: absent, unexcusedRateMode: 'auto', unexcusedDedDays: unexcusedDedDays,
+          unexcusedDays: absent, unexcusedRateMode: (r.absMode || 'auto'), unexcusedDedDays: unexcusedDedDays,
           excusedDays: 0, absDedValue: Math.round(unexcusedDedDays * dayRate),
           notes: r.note || (present ? 'حضور يدوي' : 'غياب يدوي'),
           outTime: r.outTime || '',
