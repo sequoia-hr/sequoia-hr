@@ -542,6 +542,8 @@
               <select id="daily-sec" onchange="renderDailySheet()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
                 <option value="">كل الأقسام</option>
               </select>
+              <input type="text" id="daily-search" oninput="renderDailySheet()" placeholder="بحث بالاسم أو الكود..." class="border border-slate-300 rounded-xl px-3 py-2 font-bold w-44" />
+              <label class="flex items-center gap-1.5 font-extrabold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-2"><input type="checkbox" id="daily-show-fixed" onchange="renderDailySheet()" class="accent-amber-600" /> إظهار المرتب الثابت</label>
               <button onclick="loadDailySheet()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">تحميل الموظفين</button>
               <button onclick="dailyMarkAll('present')" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-extrabold">الكل حاضر</button>
               <button onclick="saveDailySheet()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold">حفظ اليوم</button>
@@ -593,16 +595,13 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="font-extrabold text-emerald-950">طريقة احتساب الإضافي / السهرة لهذه الحركة:</label>
                 <select id="att-ot-mode" onchange="onAttOtModeChange()" class="border border-emerald-400 bg-white rounded-lg px-2.5 py-1.5 font-extrabold text-emerald-900">
-                  <option value="hourly">بالساعات (ساعة × 1.5 من الأساسي)</option>
                   <option value="fixed">سهرة / إضافي ثابت (150ج / 80ج / 50ج / مخصص)</option>
+                  <option value="hourly">بالساعات — بيتسجل من شاشة الحضور اليومي فوق</option>
                 </select>
               </div>
 
-              <div id="att-hourly-inputs" class="grid grid-cols-1 gap-3">
-                <div>
-                  <label class="block font-bold mb-1">ساعات إضافية (كل ساعة × 1.5)</label>
-                  <input type="number" id="att-ot-day" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 font-bold" />
-                </div>
+              <div id="att-hourly-inputs" class="hidden">
+                <input type="hidden" id="att-ot-day" value="0" />
                 <input type="hidden" id="att-ot-night" value="0" />
               </div>
 
@@ -1580,6 +1579,12 @@
         <div>
           <label class="block font-bold mb-1">نهاية الشيفت (اختياري)</label>
           <input type="time" id="m-shift-end" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="flex items-center gap-2 font-extrabold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2.5">
+            <input type="checkbox" id="m-fixed-salary" class="accent-amber-600" />
+            مرتب ثابت — غير خاضع للحضور والانصراف (لا يُحسب له غياب)
+          </label>
         </div>
         <div>
           <label class="block font-bold mb-1">رقم البصمة — الجهاز الأساسي</label>
@@ -3428,6 +3433,7 @@
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
         document.getElementById('m-fp-id').value = e.fpId || '';
+        document.getElementById('m-fixed-salary').checked = Boolean(e.fixedSalary);
         document.getElementById('m-end-date').value = e.endDate || '';
         document.getElementById('m-fp-id-admin').value = e.fpIdAdmin || '';
         document.getElementById('m-shift-start').value = e.shiftStart || '';
@@ -3460,6 +3466,7 @@
         document.getElementById('m-is10yrs-ins').checked = false;
         document.getElementById('m-is5pct').checked = false;
         document.getElementById('m-fp-id').value = '';
+        document.getElementById('m-fixed-salary').checked = false;
         document.getElementById('m-end-date').value = '';
         document.getElementById('m-fp-id-admin').value = '';
         document.getElementById('m-shift-start').value = '';
@@ -3502,6 +3509,7 @@
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
       const fpId = (document.getElementById('m-fp-id')?.value || '').trim();
+      const fixedSalary = Boolean(document.getElementById('m-fixed-salary')?.checked);
       const endDate = document.getElementById('m-end-date')?.value || '';
       const fpIdAdmin = (document.getElementById('m-fp-id-admin')?.value || '').trim();
       const shiftStart = document.getElementById('m-shift-start')?.value || '';
@@ -3525,7 +3533,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate, fixedSalary,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -3535,7 +3543,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate, fixedSalary,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -7896,15 +7904,28 @@
       const date = document.getElementById('daily-date').value;
       const dow = new Date(date + 'T00:00:00').getDay();
       const isWeekend = (dow === 4 || dow === 5);
-      tb.innerHTML = _dailyRows.map(function (r) {
+      const q = (document.getElementById('daily-search')?.value || '').trim().toLowerCase();
+      const showFixed = Boolean(document.getElementById('daily-show-fixed')?.checked);
+      const rows = _dailyRows.filter(function (r) {
+        const emp = employees.find(function (e) { return e.id === r.empId; });
+        if (!showFixed && emp && emp.fixedSalary) return false;
+        if (q) {
+          const hay = (String(r.name) + ' ' + String(r.code)).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      tb.innerHTML = rows.map(function (r) {
         const emp = employees.find(function (e) { return e.id === r.empId; });
         const sh = emp ? _shiftOf(emp) : { s: 480, e: 990 };
         const shiftLbl = _attPad(Math.floor(sh.s / 60)) + ':' + _attPad(sh.s % 60) + ' - ' + _attPad(Math.floor((sh.e % 1440) / 60)) + ':' + _attPad(sh.e % 60);
         const present = r.status === 'present';
-        const otTxt = present && r.ot ? (r.ot.toFixed(1) + ' س') : '-';
+        const fixedOt = emp && emp.otType && emp.otType !== 'hourly';
+        const otTxt = (present && r.ot) ? (fixedOt ? ('سهرة ثابتة ' + Number(emp.otFixedVal || 0).toLocaleString() + ' ج') : (r.ot.toFixed(1) + ' س')) : '-';
+        const fixedBadge = (emp && emp.fixedSalary) ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ثابت</span>' : '';
         return '<tr class="' + (present ? '' : 'bg-rose-50/40') + '">' +
           '<td class="p-2 font-mono font-bold text-slate-700">' + escapePayslipText(r.code) + '</td>' +
-          '<td class="p-2 font-bold">' + escapePayslipText(r.name) + '</td>' +
+          '<td class="p-2 font-bold">' + escapePayslipText(r.name) + fixedBadge + '</td>' +
           '<td class="p-2 text-slate-500 font-bold whitespace-nowrap" dir="ltr">' + shiftLbl + '</td>' +
           '<td class="p-2"><div class="inline-flex rounded-lg overflow-hidden border border-slate-300">' +
             '<button onclick="setDailyStatus(' + r.empId + ',\'present\')" class="px-2.5 py-1 font-extrabold ' + (present ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600') + '">حضر</button>' +
@@ -7936,12 +7957,14 @@
         const dayRate = basic / 30;
         const hourRate = basic / 240;
         const present = r.status === 'present';
+        const isFixed = Boolean(emp.fixedSalary);
         const ot = present ? (r.ot || 0) : 0;
-        const weekendDays = (present && isWeekend) ? 1 : 0;
-        const absent = (!present && !isWeekend) ? 1 : 0;
+        const weekendDays = (present && isWeekend && !isFixed) ? 1 : 0;
+        const absent = (!present && !isWeekend && !isFixed) ? 1 : 0;
         if (!ot && !weekendDays && !absent && !r.note) return;
         const weekendValue = Math.round(weekendDays * 1.5 * dayRate);
-        const otValue = Math.round(ot * hourRate * 1.5) + weekendValue;
+        const fixedOtMode = emp.otType && emp.otType !== 'hourly';
+        const otValue = (fixedOtMode ? (ot > 0 ? (Number(emp.otFixedVal) || 0) : 0) : Math.round(ot * hourRate * 1.5)) + weekendValue;
         const unexcusedDedDays = calculateUnexcusedDeductionDays(absent, 'auto');
         attendanceLogs.unshift({
           id: stamp + n,
