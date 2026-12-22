@@ -558,7 +558,7 @@
                   <th class="p-2">الشيفت</th>
                   <th class="p-2">الحالة</th>
                   <th class="p-2">خرج الساعة</th>
-                  <th class="p-2">إضافي</th>
+                  <th class="p-2">إضافي / سهرة</th>
                   <th class="p-2">ملاحظة</th>
                 </tr>
               </thead>
@@ -571,7 +571,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
-              <h3 id="att-form-title" class="font-extrabold text-sm text-slate-900">تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)</h3>
+              <h3 id="att-form-title" class="font-extrabold text-sm text-slate-900">تسجيل الغياب (على الأساسي فقط)</h3>
               <div class="flex items-center gap-2">
                 <button id="btn-cancel-att-edit" onclick="resetAttForm()" class="hidden text-rose-600 font-extrabold underline">إلغاء التعديل</button>
                 <span class="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-lg">اليوم = الأساسي ÷ 30 | الساعة = الأساسي ÷ 240</span>
@@ -590,40 +590,8 @@
               </div>
             </div>
 
-            <!-- OVERTIME MODE SELECTOR (HOURLY 1.5x OR FIXED SHIFT/SAHRA 150/80/50) -->
-            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="font-extrabold text-emerald-950">طريقة احتساب الإضافي / السهرة لهذه الحركة:</label>
-                <select id="att-ot-mode" onchange="onAttOtModeChange()" class="border border-emerald-400 bg-white rounded-lg px-2.5 py-1.5 font-extrabold text-emerald-900">
-                  <option value="fixed">سهرة / إضافي ثابت (150ج / 80ج / 50ج / مخصص)</option>
-                  <option value="hourly">بالساعات — بيتسجل من شاشة الحضور اليومي فوق</option>
-                </select>
-              </div>
-
-              <div id="att-hourly-inputs" class="hidden">
-                <input type="hidden" id="att-ot-day" value="0" />
-                <input type="hidden" id="att-ot-night" value="0" />
-              </div>
-
-              <div id="att-fixed-inputs" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div>
-                  <label class="block font-bold text-emerald-900 mb-1">فئة السهرة / الإضافي الثابت</label>
-                  <select id="att-fixed-rate" onchange="onAttFixedRateChange()" class="w-full border border-emerald-300 bg-white rounded-xl p-2.5 font-extrabold text-emerald-900">
-                    <option value="150">150 ج.م (سهرة / إضافي فئة أ)</option>
-                    <option value="80">80 ج.م (سهرة / إضافي فئة ب)</option>
-                    <option value="50">50 ج.م (سهرة / إضافي فئة ج)</option>
-                    <option value="custom">مبلغ مخصص آخر...</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block font-bold text-emerald-900 mb-1">قيمة المرة الواحدة (ج.م)</label>
-                  <input type="number" id="att-fixed-amount" value="150" min="0" step="5" oninput="calcPayrollPreview()" class="w-full border border-emerald-300 bg-white rounded-xl p-2.5 font-extrabold text-emerald-900" />
-                </div>
-                <div>
-                  <label class="block font-bold text-emerald-900 mb-1">عدد السهرات / المرات</label>
-                  <input type="number" id="att-fixed-count" value="1" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-emerald-300 bg-white rounded-xl p-2.5 font-extrabold text-emerald-900" />
-                </div>
-              </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 font-bold text-slate-700">
+              الإضافي والسهرات وأيام الراحة بتتسجل من شاشة «تسجيل الحضور اليومي» فوق بساعة الخروج — هنا الغياب فقط.
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -645,10 +613,7 @@
                 <label class="block font-bold text-amber-700 mb-1">غياب بإذن (أيام × 1.0 من الأساسي)</label>
                 <input type="number" id="att-excused" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-2.5 font-bold" />
               </div>
-              <div class="col-span-2">
-                <label class="block font-bold text-emerald-800 mb-1">عمل في أيام الراحة — الخميس والجمعة (كل يوم = 1.5 يوم من الأساسي)</label>
-                <input type="number" id="att-weekend-days" value="0" min="0" step="0.5" oninput="calcPayrollPreview()" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2.5 font-bold" />
-              </div>
+
             </div>
             <div>
               <label class="block font-bold mb-1">ملاحظات الحركة / سبب الإضافي أو الغياب</label>
@@ -4900,7 +4865,7 @@
       const modeSel = document.getElementById('att-ot-mode');
       const rateSel = document.getElementById('att-fixed-rate');
       const amtInp = document.getElementById('att-fixed-amount');
-      if (emp && modeSel && rateSel && amtInp) {
+      if (false) {
         if (emp.otType && emp.otType !== 'hourly') {
           modeSel.value = 'fixed';
           const fVal = Number(emp.otFixedVal) || 150;
@@ -4915,9 +4880,6 @@
     }
 
     function onAttOtModeChange() {
-      const mode = document.getElementById('att-ot-mode')?.value || 'hourly';
-      document.getElementById('att-hourly-inputs')?.classList.toggle('hidden', mode !== 'hourly');
-      document.getElementById('att-fixed-inputs')?.classList.toggle('hidden', mode !== 'fixed');
       calcPayrollPreview();
     }
 
@@ -5062,24 +5024,8 @@
       const dayRate = basicSalary / 30;
       const hourRate = basicSalary / 240;
 
-      const otMode = document.getElementById('att-ot-mode')?.value || 'hourly';
-      let otVal = 0;
-      let otDesc = '';
-      if (otMode === 'fixed') {
-        const fAmt = Number(document.getElementById('att-fixed-amount')?.value) || 0;
-        const fCnt = Number(document.getElementById('att-fixed-count')?.value) || 0;
-        otVal = fAmt * fCnt;
-        otDesc = `${fCnt} × ${fAmt} ج.م`;
-      } else {
-        const otDay = Number(document.getElementById('att-ot-day')?.value) || 0;
-        otVal = otDay * hourRate * 1.5;
-        otDesc = `${otDay} س × 1.5`;
-      }
-      const wkDays = Number(document.getElementById('att-weekend-days')?.value) || 0;
-      if (wkDays > 0) {
-        otVal += wkDays * 1.5 * dayRate;
-        otDesc = (otDesc ? otDesc + ' + ' : '') + `${wkDays} يوم راحة × 1.5`;
-      }
+      const otVal = 0;
+      const otDesc = '';
 
       const unexcused = Number(document.getElementById('att-unexcused')?.value) || 0;
       const unexcusedRateMode = document.getElementById('att-unexcused-rate')?.value || '1.25';
@@ -5122,29 +5068,28 @@
       const origCycle = document.getElementById('edit-att-cycle')?.value;
       const cycle = (editIdVal && origCycle) ? origCycle : document.getElementById('cycle-select').value;
       const date = document.getElementById('att-date').value || new Date().toISOString().slice(0, 10);
-      const otMode = document.getElementById('att-ot-mode').value || 'hourly';
-      const otDayHours = otMode === 'hourly' ? (Number(document.getElementById('att-ot-day').value) || 0) : 0;
-      const otNightHours = 0;
-      const fixedRate = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-amount').value) || 0) : 0;
-      const fixedCount = otMode === 'fixed' ? (Number(document.getElementById('att-fixed-count').value) || 0) : 0;
+      const _prevRec = editIdVal ? attendanceLogs.find(x => x.id === Number(editIdVal)) : null;
+      const otMode = _prevRec ? (_prevRec.otMode || 'fixed') : 'fixed';
+      const otDayHours = _prevRec ? (Number(_prevRec.otDayHours) || 0) : 0;
+      const otNightHours = _prevRec ? (Number(_prevRec.otNightHours) || 0) : 0;
+      const fixedRate = _prevRec ? (Number(_prevRec.fixedRate) || 0) : 0;
+      const fixedCount = _prevRec ? (Number(_prevRec.fixedCount) || 0) : 0;
       const unexcusedDays = Number(document.getElementById('att-unexcused').value) || 0;
       const unexcusedRateMode = document.getElementById('att-unexcused-rate')?.value || '1.25';
       const excusedDays = Number(document.getElementById('att-excused').value) || 0;
-      const weekendDays = Number(document.getElementById('att-weekend-days').value) || 0;
+      const weekendDays = _prevRec ? (Number(_prevRec.weekendDays) || 0) : 0;
       const notes = document.getElementById('att-notes').value.trim();
 
-      if (otDayHours === 0 && otNightHours === 0 && fixedCount === 0 && unexcusedDays === 0 && excusedDays === 0 && weekendDays === 0) {
-        showToast('أدخل ساعات إضافية أو سهرة ثابتة أو أيام غياب أو أيام راحة قبل الحفظ', '⚠️');
+      if (unexcusedDays === 0 && excusedDays === 0 && !_prevRec) {
+        showToast('أدخل أيام الغياب — الإضافي بيتسجل من شاشة الحضور اليومي فوق', '⚠️');
         return;
       }
 
       const basicSalary = Number(emp.salary) || 0;
       const dayRate = basicSalary / 30;
       const hourRate = basicSalary / 240;
-      const weekendValue = Math.round(weekendDays * 1.5 * dayRate);
-      const otValue = (otMode === 'fixed'
-        ? Math.round(fixedRate * fixedCount)
-        : Math.round((otDayHours + otNightHours) * hourRate * 1.5)) + weekendValue;
+      const weekendValue = _prevRec ? (Number(_prevRec.weekendValue) || 0) : 0;
+      const otValue = _prevRec ? (Number(_prevRec.otValue) || 0) : 0;
       const unexcusedDedDays = calculateUnexcusedDeductionDays(unexcusedDays, unexcusedRateMode);
       const absDedValue = Math.round((unexcusedDedDays + excusedDays) * dayRate);
 
@@ -5175,9 +5120,6 @@
         convertedToLeave: false, linkedLeaveId: null, convertedNote: ''
       });
 
-      document.getElementById('att-ot-day').value = 0;
-      document.getElementById('att-ot-night').value = 0;
-      document.getElementById('att-fixed-count').value = 1;
       document.getElementById('att-unexcused').value = 0;
       document.getElementById('att-excused').value = 0;
       document.getElementById('att-notes').value = '';
@@ -5198,20 +5140,10 @@
       document.getElementById('edit-att-cycle').value = l.cycle || '';
       document.getElementById('att-emp-select').value = l.empId;
       document.getElementById('att-date').value = l.date || '';
-      document.getElementById('att-ot-mode').value = l.otMode || 'hourly';
-      onAttOtModeChange();
-      document.getElementById('att-ot-day').value = (Number(l.otDayHours) || 0) + (Number(l.otNightHours) || 0);
-      document.getElementById('att-ot-night').value = 0;
-      if (l.otMode === 'fixed') {
-        const fAmt = Number(l.fixedRate || 150);
-        document.getElementById('att-fixed-rate').value = [150, 80, 50].includes(fAmt) ? String(fAmt) : 'custom';
-        document.getElementById('att-fixed-amount').value = fAmt;
-        document.getElementById('att-fixed-count').value = l.fixedCount || 1;
-      }
+
       document.getElementById('att-unexcused').value = l.unexcusedDays || 0;
       document.getElementById('att-unexcused-rate').value = l.unexcusedRateMode || 'auto';
       document.getElementById('att-excused').value = l.excusedDays || 0;
-      document.getElementById('att-weekend-days').value = l.weekendDays || 0;
       document.getElementById('att-notes').value = l.notes === '-' ? '' : (l.notes || '');
       document.getElementById('att-form-title').innerText = `تعديل حركة محفوظة (${l.date})`;
       document.getElementById('btn-save-att').innerHTML = '<span>حفظ تعديلات الحركة</span>';
@@ -5225,14 +5157,10 @@
       if (idEl) idEl.value = '';
       const cEl = document.getElementById('edit-att-cycle');
       if (cEl) cEl.value = '';
-      document.getElementById('att-ot-day').value = 0;
-      document.getElementById('att-ot-night').value = 0;
-      document.getElementById('att-fixed-count').value = 1;
       document.getElementById('att-unexcused').value = 0;
       document.getElementById('att-excused').value = 0;
-      document.getElementById('att-weekend-days').value = 0;
       document.getElementById('att-notes').value = '';
-      document.getElementById('att-form-title').innerText = 'تسجيل وحفظ الإضافي والغياب (على الأساسي فقط)';
+      document.getElementById('att-form-title').innerText = 'تسجيل الغياب (على الأساسي فقط)';
       document.getElementById('btn-save-att').innerHTML = '<span>حفظ الحركة في سجل الساعات الإضافية والغيابات للموظف</span>';
       document.getElementById('btn-cancel-att-edit')?.classList.add('hidden');
       calcPayrollPreview();
@@ -7921,7 +7849,11 @@
         const shiftLbl = _attPad(Math.floor(sh.s / 60)) + ':' + _attPad(sh.s % 60) + ' - ' + _attPad(Math.floor((sh.e % 1440) / 60)) + ':' + _attPad(sh.e % 60);
         const present = r.status === 'present';
         const fixedOt = emp && emp.otType && emp.otType !== 'hourly';
-        const otTxt = (present && r.ot) ? (fixedOt ? ('سهرة ثابتة ' + Number(emp.otFixedVal || 0).toLocaleString() + ' ج') : (r.ot.toFixed(1) + ' س')) : '-';
+        const otTxt = (present && r.ot)
+          ? (fixedOt
+              ? ('سهرة ' + Number(emp.otFixedVal || 0).toLocaleString() + ' ج<div class="text-[10px] text-slate-500 font-bold">سهر لحد ' + escapePayslipText(r.outTime || '') + '</div>')
+              : (r.ot.toFixed(1) + ' س<div class="text-[10px] text-slate-500 font-bold">لحد ' + escapePayslipText(r.outTime || '') + '</div>'))
+          : '-';
         const fixedBadge = (emp && emp.fixedSalary) ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ثابت</span>' : '';
         return '<tr class="' + (present ? '' : 'bg-rose-50/40') + '">' +
           '<td class="p-2 font-mono font-bold text-slate-700">' + escapePayslipText(r.code) + '</td>' +
