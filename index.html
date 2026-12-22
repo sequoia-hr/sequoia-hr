@@ -309,7 +309,7 @@
         </div>
 
         <!-- PAYROLL ANALYTICS -->
-        <div class="seq-card p-5 space-y-4">
+        <div id="dash-payroll-card" class="seq-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
             <div>
               <h3 class="font-black text-base text-slate-900">تحليل الرواتب والإضافي</h3>
@@ -1307,7 +1307,15 @@
                   <button type="button" onclick="toggleAllUserScopes(false)" class="px-2 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[10px]">إلغاء التحديد</button>
                 </div>
               </div>
-              <p class="text-[10px] text-emerald-900 font-semibold">اترك الكل فارغاً لصلاحية عامة على الشركة، أو اختر إدارة كاملة أو قسماً/أقساماً محددة فقط.</p>
+              <p class="text-[10px] text-emerald-900 font-semibold">لو مفيش أي اختيار، الحساب مش هيشوف أي موظف. حدد إدارة أو قسم، أو فعّل «وصول كامل»، أو اربطه بموظف معين.</p>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-2 font-extrabold text-emerald-950"><input type="checkbox" id="perm-scope-all" class="accent-emerald-700" /> وصول كامل لكل الإدارات والأقسام</label>
+                <label class="flex items-center gap-2 font-extrabold text-blue-950">حساب الموظف مرتبط بـ:
+                  <select id="u-linked-emp" class="border border-blue-300 bg-white rounded-lg px-2 py-1 font-bold text-[11px]">
+                    <option value="">— لا شيء —</option>
+                  </select>
+                </label>
+              </div>
               <div id="u-multi-scope-container" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
             </div>
 
@@ -1560,6 +1568,10 @@
             <option value="قيد الاستخراج">قيد الاستخراج</option>
             <option value="غير مشترك">غير مشترك (لا يوجد تأمين صحي)</option>
           </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">تاريخ نهاية الخدمة (اختياري)</label>
+          <input type="date" id="m-end-date" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
         </div>
         <div>
           <label class="block font-bold mb-1">بداية الشيفت (اختياري)</label>
@@ -2786,6 +2798,8 @@
           }
         }
       });
+      const canSalary = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
+      document.getElementById('dash-payroll-card')?.classList.toggle('hidden', !canSalary);
       document.getElementById('btn-my-account')?.classList.toggle('hidden', !isSuperAdmin);
       document.getElementById('btn-add-emp')?.classList.toggle('hidden', !isSuperAdmin && !p.editEmp);
       document.getElementById('btn-edit-org')?.classList.toggle('hidden', !isSuperAdmin && !p.editEmp);
@@ -2991,6 +3005,15 @@
       renderUserMultiScopePicker();
     }
 
+    function fillUserLinkedEmployeeSelect(current) {
+      const sel = document.getElementById('u-linked-emp');
+      if (!sel) return;
+      const opts = employees.slice().sort(function (a, b) { return String(a.code).localeCompare(String(b.code), 'ar', { numeric: true }); })
+        .map(function (e) { return '<option value="' + e.id + '">' + escapePayslipText(e.code + ' - ' + e.name) + '</option>'; }).join('');
+      sel.innerHTML = '<option value="">— لا شيء —</option>' + opts;
+      sel.value = current ? String(current) : '';
+    }
+
     function renderUserMultiScopePicker(selectedDepts = null, selectedSecs = null) {
       const container = document.getElementById('u-multi-scope-container');
       if (!container) return;
@@ -3054,9 +3077,12 @@
 
     function isEmployeeInUserScope(emp, user = currentUser) {
       if (!user) return true;
+      if (Number(user.id) === 1) return true;
+      if (user.scopeAll) return true;
+      if (user.empId && Number(user.empId) === Number(emp.id)) return true;
       const dScopes = Array.isArray(user.deptScopes) ? user.deptScopes : (user.deptScope ? [user.deptScope] : []);
       const sScopes = Array.isArray(user.secScopes) ? user.secScopes : (user.deptScope && user.secScope ? [`${user.deptScope}||${user.secScope}`] : []);
-      if (dScopes.length === 0 && sScopes.length === 0) return true;
+      if (dScopes.length === 0 && sScopes.length === 0) return false;
       if (dScopes.includes(emp.dept)) return true;
       if (sScopes.includes(`${emp.dept}||${emp.section}`)) return true;
       return false;
@@ -3065,7 +3091,9 @@
     function formatUserScopeLabel(u) {
       const dScopes = Array.isArray(u.deptScopes) ? u.deptScopes : (u.deptScope ? [u.deptScope] : []);
       const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
-      if (dScopes.length === 0 && sScopes.length === 0) return 'جميع الإدارات والأقسام';
+      if (u.scopeAll) return 'وصول كامل لكل الإدارات والأقسام';
+      if (u.empId) { const me = employees.find(e => Number(e.id) === Number(u.empId)); return me ? ('حسابه الشخصي فقط: ' + escapePayslipText(me.name)) : 'حسابه الشخصي فقط'; }
+      if (dScopes.length === 0 && sScopes.length === 0) return 'بدون نطاق — لا يرى أي موظف';
       const parts = [];
       dScopes.forEach(d => parts.push(`${escapePayslipText(d)} (كاملة)`));
       sScopes.forEach(pair => {
@@ -3400,6 +3428,7 @@
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
         document.getElementById('m-fp-id').value = e.fpId || '';
+        document.getElementById('m-end-date').value = e.endDate || '';
         document.getElementById('m-fp-id-admin').value = e.fpIdAdmin || '';
         document.getElementById('m-shift-start').value = e.shiftStart || '';
         document.getElementById('m-shift-end').value = e.shiftEnd || '';
@@ -3431,6 +3460,7 @@
         document.getElementById('m-is10yrs-ins').checked = false;
         document.getElementById('m-is5pct').checked = false;
         document.getElementById('m-fp-id').value = '';
+        document.getElementById('m-end-date').value = '';
         document.getElementById('m-fp-id-admin').value = '';
         document.getElementById('m-shift-start').value = '';
         document.getElementById('m-shift-end').value = '';
@@ -3472,6 +3502,7 @@
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const healthStatus = document.getElementById('m-health-status').value;
       const fpId = (document.getElementById('m-fp-id')?.value || '').trim();
+      const endDate = document.getElementById('m-end-date')?.value || '';
       const fpIdAdmin = (document.getElementById('m-fp-id-admin')?.value || '').trim();
       const shiftStart = document.getElementById('m-shift-start')?.value || '';
       const shiftEnd = document.getElementById('m-shift-end')?.value || '';
@@ -3494,7 +3525,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -3504,7 +3535,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -4957,6 +4988,29 @@
       renderPayrollTotalsBox();
     }
 
+    function getCycleBounds(cycle) {
+      const m = /^(\d{4})-(\d{2})$/.exec(String(cycle || ''));
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]);
+      const start = new Date(y, mo - 2, 25);
+      const end = new Date(y, mo - 1, 24);
+      const days = Math.round((end - start) / 86400000) + 1;
+      return { start: start, end: end, days: days };
+    }
+
+    function getOutOfServiceDays(emp, cycle) {
+      const b = getCycleBounds(cycle);
+      if (!b || !emp) return 0;
+      const hire = emp.hireDate ? new Date(emp.hireDate + 'T00:00:00') : null;
+      const quit = emp.endDate ? new Date(emp.endDate + 'T00:00:00') : null;
+      let st = new Date(b.start), en = new Date(b.end);
+      if (hire && hire > st) st = hire;
+      if (quit && quit < en) en = quit;
+      if (en < st) return b.days;
+      const served = Math.round((en - st) / 86400000) + 1;
+      return Math.max(0, b.days - served);
+    }
+
     function getEmployeeCycleAttendanceTotals(empId, cycle) {
       const logs = attendanceLogs.filter(x => x.empId === empId && x.cycle === cycle);
       let otDayHours = 0, otNightHours = 0, otAmount = 0, fixedCount = 0, weekendDays = 0;
@@ -4974,9 +5028,15 @@
           absDeductionAmount += Number(l.absDedValue || 0);
         }
       });
+      const empRec = employees.find(e => e.id === empId);
+      const outDays = getOutOfServiceDays(empRec, cycle);
+      const outDeduction = empRec ? Math.round(outDays * ((Number(empRec.salary) || 0) / 30)) : 0;
+      absDeductionAmount += outDeduction;
       return {
         otDayHours, otNightHours, weekendDays, fixedCount, otAmount: Math.round(otAmount),
-        unexcusedDays, excusedDays, unexcusedDedDays, absDeductionAmount: Math.round(absDeductionAmount)
+        unexcusedDays, excusedDays, unexcusedDedDays,
+        outDays: outDays, outDeduction: outDeduction,
+        absDeductionAmount: Math.round(absDeductionAmount)
       };
     }
 
@@ -5731,7 +5791,7 @@
                       <tr>
                         <td class="p-3">
                           <div class="font-extrabold text-slate-800">خصومات الغياب والجزاءات</div>
-                          <div class="text-[11px] text-rose-700 font-semibold">${escapePayslipText(absSubtitle)}</div>
+                          <div class="text-[11px] text-rose-700 font-semibold">${escapePayslipText(absSubtitle)}${Number(d.att.outDays) > 0 ? ' • أيام خارج الخدمة: ' + d.att.outDays + ' يوم (-' + Number(d.att.outDeduction).toLocaleString() + ' ج.م)' : ''}</div>
                         </td>
                         <td class="p-3 font-black text-left text-rose-700">- ${d.att.absDeductionAmount.toLocaleString()}</td>
                       </tr>
@@ -7784,6 +7844,7 @@
       let list = getScopedEmployees();
       if (dep) list = list.filter(function (e) { return e.dept === dep; });
       if (sec) list = list.filter(function (e) { return e.section === sec; });
+      list = list.filter(function (e) { return !e.endDate || e.endDate >= date; });
       list = list.slice().sort(function (a, b) { return String(a.code).localeCompare(String(b.code), 'ar', { numeric: true }); });
       _dailyRows = list.map(function (e) {
         const rec = attendanceLogs.find(function (l) { return l.empId === e.id && l.date === date && (l.source === 'manual-day' || l.source === 'fingerprint'); });
@@ -8484,8 +8545,10 @@
       document.getElementById('u-username').value = '';
       document.getElementById('u-password').value = '';
       renderUserMultiScopePicker([], []);
-      document.getElementById('perm-dashboard').checked = true;
-      document.getElementById('perm-employees').checked = true;
+      document.getElementById('perm-scope-all').checked = false;
+      fillUserLinkedEmployeeSelect(null);
+      document.getElementById('perm-dashboard').checked = false;
+      document.getElementById('perm-employees').checked = false;
       document.getElementById('perm-edit-emp').checked = false;
       document.getElementById('perm-export-emp').checked = false;
       document.getElementById('perm-salary').checked = false;
@@ -8519,6 +8582,8 @@
       const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
       renderUserMultiScopePicker(dScopes, sScopes);
 
+      document.getElementById('perm-scope-all').checked = Boolean(u.scopeAll);
+      fillUserLinkedEmployeeSelect(u.empId || null);
       const p = u.perms || {};
       document.getElementById('perm-dashboard').checked = Boolean(p.dashboard);
       document.getElementById('perm-employees').checked = Boolean(p.employees);
@@ -8550,6 +8615,8 @@
       const _oldPassword = _prevUser ? (_credsMap[_credsKey(_prevUser.username)] || null) : null;
       const { deptScopes, secScopes } = getSelectedUserScopes();
       const isEditingMainAdmin = editId && Number(editId) === 1;
+      const scopeAll = Boolean(document.getElementById('perm-scope-all')?.checked);
+      const linkedEmpId = Number(document.getElementById('u-linked-emp')?.value) || null;
       const perms = {
         dashboard: document.getElementById('perm-dashboard').checked,
         employees: document.getElementById('perm-employees').checked,
@@ -8574,7 +8641,7 @@
       if (editId) {
         const idx = systemUsers.findIndex(x => x.id === Number(editId));
         if (idx > -1) {
-          systemUsers[idx] = { ...systemUsers[idx], displayName, username, deptScope: '', secScope: '', deptScopes, secScopes, perms };
+          systemUsers[idx] = { ...systemUsers[idx], displayName, username, deptScope: '', secScope: '', deptScopes, secScopes, scopeAll, empId: linkedEmpId, perms };
           delete systemUsers[idx].password;
           if (currentUser && currentUser.id === Number(editId)) {
             currentUser = systemUsers[idx];
@@ -8584,7 +8651,7 @@
       } else {
         const dup = systemUsers.some(x => x.username.toLowerCase() === username.toLowerCase());
         if (dup) { showToast('اسم المستخدم موجود بالفعل، اختر اسماً آخر', '⚠️'); return; }
-        systemUsers.push({ id: Date.now(), displayName, username, deptScope: '', secScope: '', deptScopes, secScopes, perms });
+        systemUsers.push({ id: Date.now(), displayName, username, deptScope: '', secScope: '', deptScopes, secScopes, scopeAll, empId: linkedEmpId, perms });
       }
       if (password) {
         _credsMap[_credsKey(username)] = password;
