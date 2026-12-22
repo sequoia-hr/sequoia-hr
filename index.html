@@ -522,7 +522,7 @@
               <option value="2027-01">يناير 2027 (25/12/2026 ← 24/01/2027)</option>
               <option value="2026-11">نوفمبر 2026 (25/10/2026 ← 24/11/2026)</option>
             </select>
-            <button onclick="openFpAttModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold whitespace-nowrap">استيراد بصمة من إكسل</button>
+            <button id="btn-fp-import" onclick="openFpAttModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold whitespace-nowrap">استيراد بصمة من إكسل</button>
             <div id="cycle-badges" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
@@ -544,9 +544,9 @@
               </select>
               <input type="text" id="daily-search" oninput="renderDailySheet()" placeholder="بحث بالاسم أو الكود..." class="border border-slate-300 rounded-xl px-3 py-2 font-bold w-44" />
               <label class="flex items-center gap-1.5 font-extrabold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-2"><input type="checkbox" id="daily-show-fixed" onchange="renderDailySheet()" class="accent-amber-600" /> إظهار المرتب الثابت</label>
-              <button onclick="loadDailySheet()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">تحميل الموظفين</button>
-              <button onclick="dailyMarkAll('present')" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-extrabold">الكل حاضر</button>
-              <button onclick="saveDailySheet()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold">حفظ اليوم</button>
+              <button id="btn-daily-load" onclick="loadDailySheet()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">تحميل الموظفين</button>
+              <button id="btn-daily-all" onclick="dailyMarkAll('present')" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-extrabold">الكل حاضر</button>
+              <button id="btn-daily-save" onclick="saveDailySheet()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold">حفظ اليوم</button>
             </div>
           </div>
           <div class="overflow-x-auto border rounded-xl max-h-[460px] overflow-y-auto">
@@ -554,6 +554,7 @@
               <thead class="bg-slate-50 sticky top-0 z-10">
                 <tr>
                   <th class="p-2 text-right">الكود</th>
+                  <th class="p-2 text-center">رقم البصمة</th>
                   <th class="p-2 text-right">الموظف</th>
                   <th class="p-2">الشيفت</th>
                   <th class="p-2">الحالة</th>
@@ -1249,6 +1250,7 @@
               <div class="space-y-1 pt-1 border-t border-slate-200">
                 <div class="text-[10px] font-black text-slate-500">البصمة والرواتب</div>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="perm-attendance" class="accent-emerald-600" /> فتح شاشة البصمة والحضور والانصراف (عرض فقط)</label>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-att" class="accent-emerald-600" /> تسجيل/تعديل الإضافي والسهرات والغياب</label>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-bonuses" class="accent-emerald-600" /> إضافة واعتماد المكافآت والحوافز</label>
                 <label class="flex items-center gap-2"><input type="checkbox" id="perm-export-payroll" class="accent-emerald-600" /> تصدير كشف الرواتب الشهري (Excel)</label>
@@ -2693,6 +2695,8 @@
         let isAllowed = false;
         if (permKey === 'users') {
           isAllowed = isSuperAdmin;
+        } else if (permKey === 'salary') {
+          isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll || p.attendance || p.editAtt);
         } else if (permKey === 'payslip') {
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'leaves') {
@@ -2712,6 +2716,10 @@
             firstAllowed = permKey === 'salary' ? 'attendance' : (permKey === 'healthInsurance' ? 'health-insurance' : permKey);
           }
         }
+      });
+      const canEditAtt = Boolean(isSuperAdmin || canCurrentUserEditAttendance());
+      ['btn-daily-save', 'btn-daily-load', 'btn-daily-all', 'btn-fp-import'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !canEditAtt);
       });
       const canSalary = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
       document.getElementById('dash-payroll-card')?.classList.toggle('hidden', !canSalary);
@@ -2742,6 +2750,13 @@
       return Boolean(p.approveHr);
     }
 
+    function canCurrentUserViewAttendance() {
+      if (!currentUser) return false;
+      if (Number(currentUser.id) === 1) return true;
+      const p = currentUser.perms || {};
+      return Boolean(p.attendance || p.salary || p.editAtt || p.exportPayroll);
+    }
+
     function canCurrentUserEditAttendance() {
       if (!currentUser) return false;
       if (Number(currentUser.id) === 1) return true;
@@ -2769,14 +2784,14 @@
     }
 
     function applyEmployeePresetPerms() {
-      ['perm-dashboard','perm-employees','perm-edit-emp','perm-export-emp','perm-salary','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-mgr','perm-approve-hr','perm-custody','perm-insurance','perm-users']
+      ['perm-dashboard','perm-employees','perm-edit-emp','perm-export-emp','perm-salary','perm-attendance','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-mgr','perm-approve-hr','perm-custody','perm-insurance','perm-users']
         .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
       document.getElementById('perm-leaves').checked = true;
       showToast('تم ضبط صلاحيات الموظف (يقدم طلب الإجازة فقط وينتظر موافقة مديره ثم HR)');
     }
 
     function applyManagerPresetPerms() {
-      ['perm-edit-emp','perm-export-emp','perm-salary','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-hr','perm-custody','perm-insurance','perm-users']
+      ['perm-edit-emp','perm-export-emp','perm-salary','perm-attendance','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-hr','perm-custody','perm-insurance','perm-users']
         .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
       document.getElementById('perm-dashboard').checked = true;
       document.getElementById('perm-employees').checked = true;
@@ -2786,6 +2801,10 @@
     }
 
     function switchTab(tabId, instant = false) {
+      if (tabId === 'attendance' && !canCurrentUserViewAttendance()) {
+        showToast('ليس لديك صلاحية فتح شاشة البصمة والحضور', '🔒');
+        return;
+      }
       const titles = {
         dashboard: 'الرئيسية والمؤشرات العامة',
         employees: 'سجل الموظفين والهيكل التنظيمي والبدلات',
@@ -5368,7 +5387,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="9" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات مطابقة للتصفية الحالية</td></tr>`;
+        : `<tr><td colspan="8" class="p-5 text-center text-slate-400 font-bold">لا توجد حركات مطابقة للتصفية الحالية</td></tr>`;
     }
 
     function renderPayrollTotalsBox() {
@@ -7792,11 +7811,20 @@
       if (r) r.note = val;
     }
 
+    function _fpCell(emp) {
+      if (!emp) return '-';
+      const main = String(emp.fpId || '').trim();
+      const adm = String(emp.fpIdAdmin || '').trim();
+      if (!main && !adm) return '-';
+      if (main && adm) return escapePayslipText(main) + ' / ' + escapePayslipText(adm);
+      return escapePayslipText(main || adm);
+    }
+
     function renderDailySheet() {
       const tb = document.getElementById('daily-sheet-body');
       if (!tb) return;
       if (!_dailyRows.length) {
-        tb.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400 font-bold">اختر التاريخ والإدارة واضغط «تحميل الموظفين»</td></tr>';
+        tb.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">اختر التاريخ والإدارة واضغط «تحميل الموظفين»</td></tr>';
         return;
       }
       const date = document.getElementById('daily-date').value;
@@ -7828,6 +7856,7 @@
         const fixedBadge = (emp && emp.fixedSalary) ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">ثابت</span>' : '';
         return '<tr class="' + (present ? '' : 'bg-rose-50/40') + '">' +
           '<td class="p-2 font-mono font-bold text-slate-700">' + escapePayslipText(r.code) + '</td>' +
+          '<td class="p-2 text-center font-mono text-[10px] text-slate-500">' + _fpCell(emp) + '</td>' +
           '<td class="p-2 font-bold">' + escapePayslipText(r.name) + fixedBadge + '</td>' +
           '<td class="p-2 text-slate-500 font-bold whitespace-nowrap" dir="ltr">' + shiftLbl + '</td>' +
           '<td class="p-2"><div class="inline-flex rounded-lg overflow-hidden border border-slate-300">' +
@@ -7847,7 +7876,7 @@
           '<td class="p-2">' + (present ? '<span class="text-slate-300">-</span>' : '<select onchange="setDailyAbsMode(' + r.empId + ', this.value)" class="border border-rose-300 bg-white rounded-lg px-1.5 py-1 font-bold text-[10px]"><option value="auto"' + ((r.absMode || 'auto') === 'auto' ? ' selected' : '') + '>تلقائي</option><option value="1"' + (r.absMode === '1' ? ' selected' : '') + '>يوم</option><option value="1.25"' + (r.absMode === '1.25' ? ' selected' : '') + '>1.25</option><option value="1.5"' + (r.absMode === '1.5' ? ' selected' : '') + '>1.5</option><option value="2"' + (r.absMode === '2' ? ' selected' : '') + '>2</option></select>') + '</td>' +
           '<td class="p-2"><input type="text" value="' + escapePayslipText(r.note || '') + '" oninput="setDailyNote(' + r.empId + ', this.value)" placeholder="اختياري" class="border border-slate-300 rounded-lg px-2 py-1 w-36" /></td>' +
           '</tr>';
-      }).join('') + (isWeekend ? '<tr><td colspan="8" class="p-2 text-center font-bold text-blue-800 bg-blue-50">اليوم ده خميس/جمعة — الحضور فيه بيتحسب يوم راحة (يوم ونص)</td></tr>' : '');
+      }).join('') + (isWeekend ? '<tr><td colspan="9" class="p-2 text-center font-bold text-blue-800 bg-blue-50">اليوم ده خميس/جمعة — الحضور فيه بيتحسب يوم راحة (يوم ونص)</td></tr>' : '');
     }
 
     function saveDailySheet() {
@@ -8303,7 +8332,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
+        : `<tr><td colspan="8" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
     }
 
     function exportHealthInsuranceCSV() {
@@ -8493,6 +8522,7 @@
       document.getElementById('perm-edit-emp').checked = false;
       document.getElementById('perm-export-emp').checked = false;
       document.getElementById('perm-salary').checked = false;
+      document.getElementById('perm-attendance').checked = false;
       document.getElementById('perm-edit-att').checked = false;
       document.getElementById('perm-bonuses').checked = false;
       document.getElementById('perm-export-payroll').checked = false;
@@ -8531,6 +8561,7 @@
       document.getElementById('perm-edit-emp').checked = Boolean(p.editEmp);
       document.getElementById('perm-export-emp').checked = Boolean(p.exportEmp !== undefined ? p.exportEmp : p.employees);
       document.getElementById('perm-salary').checked = Boolean(p.salary);
+      document.getElementById('perm-attendance').checked = Boolean(p.attendance !== undefined ? p.attendance : (p.salary || p.editAtt));
       document.getElementById('perm-edit-att').checked = Boolean(p.editAtt !== undefined ? p.editAtt : p.salary);
       document.getElementById('perm-bonuses').checked = Boolean(p.bonuses);
       document.getElementById('perm-export-payroll').checked = Boolean(p.exportPayroll !== undefined ? p.exportPayroll : p.salary);
@@ -8564,6 +8595,7 @@
         editEmp: document.getElementById('perm-edit-emp').checked,
         exportEmp: document.getElementById('perm-export-emp').checked,
         salary: document.getElementById('perm-salary').checked,
+        attendance: document.getElementById('perm-attendance').checked,
         editAtt: document.getElementById('perm-edit-att').checked,
         bonuses: document.getElementById('perm-bonuses').checked,
         exportPayroll: document.getElementById('perm-export-payroll').checked,
@@ -8647,6 +8679,7 @@
           p.editEmp && 'تعديل موظفين',
           p.exportEmp && 'تصدير موظفين',
           p.salary && 'رواتب',
+          p.attendance && 'بصمة وحضور (عرض)',
           p.editAtt && 'تسجيل إضافي/غياب',
           p.exportPayroll && 'تصدير رواتب',
           p.leaves && 'تقديم إجازة',
