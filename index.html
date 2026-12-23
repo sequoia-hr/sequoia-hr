@@ -538,6 +538,7 @@
                   <th class="p-2">المدة في الشركة</th>
                   <th class="p-2">التليفون</th>
                   <th class="p-2">الأساسي</th>
+                  <th class="p-2">آخر تعديل راتب</th>
                   <th class="p-2">بدل انتقال</th>
                   <th class="p-2">بدل سكن</th>
                   <th class="p-2">بدل طبيعة</th>
@@ -1644,6 +1645,7 @@
         <div>
           <label class="block font-bold text-emerald-900 mb-1">الراتب الأساسي الشهري (ج.م) *</label>
           <input type="number" id="m-salary" value="6500" oninput="previewModalGrossSalary()" class="w-full border border-emerald-400 bg-emerald-50/30 rounded-xl p-2.5 font-extrabold" />
+          <div id="m-salary-history" class="mt-2 text-[10px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2 max-h-24 overflow-y-auto"></div>
         </div>
 
         <!-- DEFAULT OVERTIME POLICY FOR EMPLOYEE -->
@@ -2462,6 +2464,7 @@
       let attLogs = JSON.parse(localStorage.getItem('sq_att_logs_v1') || 'null');
       let ownerIns = JSON.parse(localStorage.getItem('sq_owner_ins_v1') || 'null');
       let pens = JSON.parse(localStorage.getItem('sq_penalties_v1') || 'null');
+      let salHist = JSON.parse(localStorage.getItem('sq_salary_hist_v1') || 'null');
 
       if (!emps) {
         const legacyEmps = JSON.parse(localStorage.getItem('sequoia_hr_employees_v4') || 'null');
@@ -2479,6 +2482,7 @@
       if (!attLogs) attLogs = [];
       if (!ownerIns) ownerIns = { name: '', insNum: '', wage: 0 };
       if (!pens) pens = [];
+      if (!salHist) salHist = [];
 
       emps.forEach(e => {
         if (e.dept) {
@@ -2486,7 +2490,7 @@
           if (e.section && !org[e.dept].includes(e.section)) org[e.dept].push(e.section);
         }
       });
-      return { org, emps, lvs, lns, cust, usrs, bons, attLogs, ownerIns, pens };
+      return { org, emps, lvs, lns, cust, usrs, bons, attLogs, ownerIns, pens, salHist };
     }
 
     const loaded = loadInitialData();
@@ -2500,6 +2504,7 @@
     let attendanceLogs = loaded.attLogs;
     let ownerInsurance = loaded.ownerIns;
     let penaltyLogs = Array.isArray(loaded.pens) ? loaded.pens : [];
+    let salaryHistory = Array.isArray(loaded.salHist) ? loaded.salHist : [];
     let currentUser = null;
     let _fbApp = null;
     let _fbAuth = null;
@@ -2523,7 +2528,8 @@
       bonuses:    function () { return { monthlyBonuses }; },
       attendance: function () { return { attendanceLogs }; },
       insurance:  function () { return { ownerInsurance }; },
-      penalties:  function () { return { penaltyLogs }; }
+      penalties:  function () { return { penaltyLogs }; },
+      salaryHistory: function () { return { salaryHistory }; }
     };
     let _isApplyingRemoteUpdate = false;
     let _chartDeptInstance = null;
@@ -2620,6 +2626,7 @@
           if (Array.isArray(data.attendanceLogs)) attendanceLogs = data.attendanceLogs;
           if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           if (Array.isArray(data.penaltyLogs)) penaltyLogs = data.penaltyLogs;
+          if (Array.isArray(data.salaryHistory)) salaryHistory = data.salaryHistory;
           saveToLocalCacheOnly();
           refreshAllViews();
           signAllDocs();
@@ -2652,6 +2659,7 @@
       localStorage.setItem('sq_att_logs_v1', JSON.stringify(attendanceLogs));
       localStorage.setItem('sq_owner_ins_v1', JSON.stringify(ownerInsurance));
       localStorage.setItem('sq_penalties_v1', JSON.stringify(penaltyLogs));
+      localStorage.setItem('sq_salary_hist_v1', JSON.stringify(salaryHistory));
     }
 
     function signAllDocs() {
@@ -2863,6 +2871,7 @@
           if (Array.isArray(data.attendanceLogs)) attendanceLogs = data.attendanceLogs;
           if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           if (Array.isArray(data.penaltyLogs)) penaltyLogs = data.penaltyLogs;
+          if (Array.isArray(data.salaryHistory)) salaryHistory = data.salaryHistory;
           persistAll();
           refreshAllViews();
           showToast('تمت استعادة جميع البيانات بنجاح');
@@ -3487,7 +3496,7 @@
     }
 
     function getScopedEmployees(includeInsuranceOnly) {
-      return employees.filter(e => isEmployeeInUserScope(e, currentUser) && !isExitedEmployee(e) && (includeInsuranceOnly || !e.insuranceOnly));
+      return sortEmployeesByCode(employees.filter(e => isEmployeeInUserScope(e, currentUser) && !isExitedEmployee(e) && (includeInsuranceOnly || !e.insuranceOnly)));
     }
 
     function getInsuranceEmployees() {
@@ -3496,6 +3505,43 @@
 
     function getExitedEmployees() {
       return employees.filter(e => isEmployeeInUserScope(e, currentUser) && isExitedEmployee(e));
+    }
+
+    function renderModalSalaryHistory(empId) {
+      const box = document.getElementById('m-salary-history');
+      if (!box) return;
+      if (!empId) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = '';
+      const list = getSalaryHistoryFor(empId).slice(0, 6);
+      box.innerHTML = list.length
+        ? '<div class="mb-1 font-extrabold text-slate-800">سجل تعديلات الراتب:</div>' + list.map(h => {
+            const basic = (Number(h.from) !== Number(h.to))
+              ? 'الأساسي: ' + Number(h.from).toLocaleString() + ' ← ' + Number(h.to).toLocaleString() + ' ج'
+              : '';
+            const allow = (h.fromAllow !== undefined && Number(h.fromAllow) !== Number(h.toAllow))
+              ? 'البدلات: ' + Number(h.fromAllow).toLocaleString() + ' ← ' + Number(h.toAllow).toLocaleString() + ' ج'
+              : '';
+            const body = [basic, allow].filter(Boolean).join(' | ');
+            return '<div>' + escapePayslipText(formatHistoryDate(h.at)) + ' — ' + escapePayslipText(body) + (h.by ? ' (بواسطة ' + escapePayslipText(h.by) + ')' : '') + '</div>';
+          }).join('')
+        : 'سجل تعديلات الراتب: مفيش تعديلات مسجلة';
+    }
+
+    function getLastSalaryChange(empId) {
+      const list = salaryHistory.filter(h => Number(h.empId) === Number(empId)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      return list.length ? list[0] : null;
+    }
+
+    function getSalaryHistoryFor(empId) {
+      return salaryHistory.filter(h => Number(h.empId) === Number(empId)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    }
+
+    function formatHistoryDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '-';
+      const p = n => (n < 10 ? '0' : '') + n;
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
     }
 
     function calculateServiceDurationText(hireDate, endDate) {
@@ -3525,11 +3571,24 @@
       el.innerHTML = hire ? ('المدة في الشركة حتى اليوم: <strong>' + calculateServiceDurationText(hire) + '</strong>') : '';
     }
 
+    function sortEmployeesByCode(list) {
+      const codeVal = e => {
+        const raw = String(e.code === undefined || e.code === null ? '' : e.code).trim();
+        const n = Number(raw);
+        return isNaN(n) ? Number.MAX_SAFE_INTEGER : n;
+      };
+      return list.slice().sort((a, b) => {
+        const ca = codeVal(a), cb = codeVal(b);
+        if (ca !== cb) return ca - cb;
+        return String(a.code || '').localeCompare(String(b.code || ''), 'en');
+      });
+    }
+
     function getFilteredEmployeesList() {
       const q = (document.getElementById('emp-search-input')?.value || '').trim().toLowerCase();
       const deptF = document.getElementById('filter-dept-select')?.value || '';
       const secF = document.getElementById('filter-sec-select')?.value || '';
-      return employees.filter(e => {
+      return sortEmployeesByCode(employees.filter(e => {
         if (!isEmployeeInUserScope(e, currentUser)) return false;
         if (isExitedEmployee(e)) return false;
         if (deptF && e.dept !== deptF) return false;
@@ -3539,7 +3598,7 @@
           if (!hay.includes(q)) return false;
         }
         return true;
-      });
+      }));
     }
 
     function toggleEmpFullView() {
@@ -3579,6 +3638,7 @@
           '<td class="p-2 text-center font-bold text-emerald-900">' + calculateServiceDurationText(e.hireDate, e.endDate) + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.phone) + '</td>' +
           '<td class="p-2 text-center">' + num(e.salary) + '</td>' +
+          '<td class="p-2 text-center font-mono text-[10px] text-slate-500">' + (getLastSalaryChange(e.id) ? escapePayslipText(formatHistoryDate(getLastSalaryChange(e.id).at)) : '-') + '</td>' +
           '<td class="p-2 text-center">' + num(e.allowTransport) + '</td>' +
           '<td class="p-2 text-center">' + num(e.allowHousing) + '</td>' +
           '<td class="p-2 text-center">' + num(e.allowNature) + '</td>' +
@@ -3606,7 +3666,7 @@
           '<td class="p-2 font-mono">' + dash(e.endDate) + '</td>' +
           '<td class="p-2 text-center"><button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">تعديل</button></td>' +
           '</tr>';
-      }).join('') : '<tr><td colspan="37" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون</td></tr>';
+      }).join('') : '<tr><td colspan="38" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون</td></tr>';
     }
 
     function renderExitedTable() {
@@ -3658,7 +3718,7 @@
       const canEdit = canCurrentUserEditEmployees();
       const canSeeSalary = currentUser && (Number(currentUser.id) === 1 || (currentUser.perms && currentUser.perms.salary));
 
-      const list = employees.filter(e => {
+      const list = sortEmployeesByCode(employees.filter(e => {
         if (!isEmployeeInUserScope(e, currentUser)) return false;
         if (isExitedEmployee(e)) return false;
         if (deptF && e.dept !== deptF) return false;
@@ -3668,7 +3728,7 @@
           if (!hay.includes(q)) return false;
         }
         return true;
-      });
+      }));
 
       const countEl = document.getElementById('filtered-emp-count');
       if (countEl) countEl.innerText = `${list.length} موظف`;
@@ -3700,7 +3760,7 @@
                 <td class="p-3 font-bold text-emerald-800">${escapePayslipText(e.section)}</td>
                 <td class="p-3 text-slate-600">${escapePayslipText(e.title)}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">${escapePayslipText(e.socStatus || 'مؤمن عليه')}</span></td>
-                <td class="p-3 font-bold text-slate-800">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}</td>
+                <td class="p-3 font-bold text-slate-800">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}${canSeeSalary && getLastSalaryChange(e.id) ? `<div class="text-[10px] font-bold text-slate-500 mt-0.5">آخر تعديل: ${formatHistoryDate(getLastSalaryChange(e.id).at).slice(0, 10)}</div>` : ''}</td>
                 <td class="p-3">
                   ${canSeeSalary ? `<div class="font-bold text-amber-800">${totalAllow.toLocaleString()} ج.م</div><div class="text-[10px] text-slate-500">${escapePayslipText(allowDetails)}</div>` : '***'}
                 </td>
@@ -3852,6 +3912,7 @@
         document.getElementById('m-allow-other').value = e.allowOther || 0;
         document.getElementById('m-hire').value = e.hireDate || '2025-01-01';
         updateServicePreview();
+        renderModalSalaryHistory(e.id);
         document.getElementById('m-birth').value = e.birthDate || '1993-01-01';
         document.getElementById('m-ins-years').value = e.insuranceYears || 1;
         document.getElementById('m-is10yrs-ins').checked = Boolean(e.is10YearsInsured || Number(e.insuranceYears || 0) >= 10);
@@ -3893,6 +3954,7 @@
         onModalOtTypeChange();
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
         if (document.getElementById('m-exit-reason')) document.getElementById('m-exit-reason').value = '';
+        renderModalSalaryHistory(null);
         document.getElementById('m-birth').value = '1994-01-01';
         document.getElementById('m-ins-years').value = 1;
         document.getElementById('m-is10yrs-ins').checked = false;
@@ -3960,6 +4022,22 @@
       if (idVal) {
         const idx = employees.findIndex(x => x.id === Number(idVal));
         if (idx > -1) {
+          const _oldSalary = Number(employees[idx].salary) || 0;
+          const _newSalary = Number(salary) || 0;
+          const _oldAllow = ['allowTransport','allowHousing','allowNature','allowOther'].reduce((t,k) => t + (Number(employees[idx][k]) || 0), 0);
+          const _newAllow = [allowTransport, allowHousing, allowNature, allowOther].reduce((t,v) => t + (Number(v) || 0), 0);
+          if (_oldSalary !== _newSalary || _oldAllow !== _newAllow) {
+            salaryHistory.unshift({
+              id: Date.now(),
+              empId: Number(idVal),
+              from: _oldSalary,
+              to: _newSalary,
+              fromAllow: _oldAllow,
+              toAllow: _newAllow,
+              at: new Date().toISOString(),
+              by: currentUser ? (currentUser.displayName || currentUser.name || '') : ''
+            });
+          }
           const prevAnnual = employees[idx].annualBalance !== undefined ? employees[idx].annualBalance : ent.regular;
           const prevCasual = employees[idx].casualBalance !== undefined ? employees[idx].casualBalance : ent.casual;
           employees[idx] = {
@@ -6421,7 +6499,11 @@
 
       const att = getEmployeeCycleAttendanceTotals(emp.id, cycle);
       const bonusesList = monthlyBonuses.filter(b => b.empId === emp.id && b.cycle === cycle);
-      const bonusesTotal = bonusesList.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const incentivesList = bonusesList.filter(b => String(b.type || '').indexOf('حافز') === 0);
+      const rewardsList = bonusesList.filter(b => String(b.type || '').indexOf('حافز') !== 0);
+      const incentivesTotal = incentivesList.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const rewardsTotal = rewardsList.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const bonusesTotal = incentivesTotal + rewardsTotal;
 
       const activeLoans = loans.filter(l => l.empId === emp.id && !l.settled && Number(l.remaining ?? l.amount) > 0);
       const monthlyLoanDed = activeLoans
@@ -6456,7 +6538,7 @@
 
       return {
         basic, allowTransport, allowHousing, allowNature, allowOther, allowTotal, gross,
-        att, bonusesList, bonusesTotal, monthlyLoanDed, instLoanDed, totalLoanDed,
+        att, bonusesList, bonusesTotal, incentivesList, rewardsList, incentivesTotal, rewardsTotal, monthlyLoanDed, instLoanDed, totalLoanDed,
         totalRemainingLoansAfter, totalEarnings, totalDeductions, netSalary, cycleLogs, annBal, casBal,
         penaltiesList, penaltiesTotal, refundsList, refundsTotal
       };
@@ -6474,9 +6556,9 @@
       if (d.att.fixedCount > 0) otSubtitleParts.push(`${d.att.fixedCount} سهرة ثابتة`);
       const otSubtitle = otSubtitleParts.length ? otSubtitleParts.join(' + ') : 'لا توجد ساعات إضافية';
 
-      const bonusSubtitle = d.bonusesList.length
-        ? d.bonusesList.map(b => `${escapePayslipText(b.type)} (${Number(b.amount).toLocaleString()} ج.م)`).join('، ')
-        : 'لا توجد مكافآت مسجلة';
+      const bonusLine = list => list.map(b => `${escapePayslipText(b.type)} (${Number(b.amount).toLocaleString()} ج.م)`).join('، ');
+      const rewardsSubtitle = d.rewardsList.length ? bonusLine(d.rewardsList) : 'لا توجد مكافآت مسجلة';
+      const incentivesSubtitle = d.incentivesList.length ? bonusLine(d.incentivesList) : 'لا توجد حوافز مسجلة';
 
       const absSubtitleParts = [];
       if (d.att.unexcusedDays > 0) absSubtitleParts.push(`${d.att.unexcusedDays} يوم بدون إذن`);
@@ -6588,18 +6670,25 @@
                     </tr>
                     <tr class="bg-emerald-50/50">
                       <td class="p-3">
-                        <div class="font-extrabold text-emerald-900">المكافآت والحوافز المعتمدة</div>
-                        <div class="text-[11px] text-emerald-700 font-semibold">${bonusSubtitle}</div>
+                        <div class="font-extrabold text-emerald-900">المكافآت المعتمدة</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold">${rewardsSubtitle}</div>
                       </td>
-                      <td class="p-3 font-black text-left text-emerald-800">+ ${d.bonusesTotal.toLocaleString()}</td>
+                      <td class="p-3 font-black text-left text-emerald-800">+ ${d.rewardsTotal.toLocaleString()}</td>
                     </tr>
-                    ${d.refundsTotal > 0 ? `<tr class="bg-emerald-50/50">
+                    <tr class="bg-emerald-50/50">
+                      <td class="p-3">
+                        <div class="font-extrabold text-emerald-900">الحوافز المعتمدة</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold">${incentivesSubtitle}</div>
+                      </td>
+                      <td class="p-3 font-black text-left text-emerald-800">+ ${d.incentivesTotal.toLocaleString()}</td>
+                    </tr>
+                    <tr class="bg-emerald-50/50">
                       <td class="p-3">
                         <div class="font-extrabold text-emerald-900">استردادات وإضافات</div>
-                        <div class="text-[11px] text-emerald-700 font-semibold">${escapePayslipText(d.refundsList.map(p => (p.type === 'days' ? (Number(p.value) || 0) + ' يوم' : (Number(p.value) || 0).toLocaleString() + ' ج') + (p.reason ? ' — ' + p.reason : '')).join(' • '))}</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold">${d.refundsList.length ? escapePayslipText(d.refundsList.map(p => (p.type === 'days' ? (Number(p.value) || 0) + ' يوم' : (Number(p.value) || 0).toLocaleString() + ' ج') + (p.reason ? ' — ' + p.reason : '')).join(' • ')) : 'لا توجد استردادات مسجلة'}</div>
                       </td>
                       <td class="p-3 font-black text-left text-emerald-800">+ ${d.refundsTotal.toLocaleString()}</td>
-                    </tr>` : ''}
+                    </tr>
                     <tr class="bg-emerald-100/80 border-t-2 border-emerald-300">
                       <td class="p-3 font-black text-emerald-950 text-sm">إجمالي الاستحقاقات</td>
                       <td class="p-3 font-black text-left text-emerald-950 text-sm">${d.totalEarnings.toLocaleString()} ج.م</td>
@@ -10019,6 +10108,7 @@
       renderDashboard();
       renderPayrollAnalytics();
       renderEmployeesTable();
+      renderEmployeesFullTable();
       renderExitedTable();
       renderBonusesTable();
       renderPenaltiesTab();
