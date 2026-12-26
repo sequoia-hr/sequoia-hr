@@ -198,7 +198,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v69</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v70</div>
             </div>
           </div>
         </div>
@@ -3364,8 +3364,8 @@
       PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = false; });
       const on = keys => keys.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
       if (role === 'employee') {
-        on(['selfService', 'requests', 'requestCorrection']);
-        showToast('تم ضبط صلاحيات الموظف: يشوف بياناته ومرتبه وإجازاته بس، ويقدم طلب تصحيح أو إجازة');
+        on(['selfService', 'requests', 'requestCorrection', 'leaves', 'leavesSubmit', 'viewLoans', 'viewCustody']);
+        showToast('تم ضبط صلاحيات الموظف: بياناتي + طلب إجازة + يشوف سلفته وعهده + طلب تصحيح بيانات');
       } else if (role === 'manager') {
         on(['dashboard', 'employees', 'salary', 'viewPayroll', 'attendance', 'viewDeductions', 'deductions',
             'viewBonuses', 'bonuses', 'leaves', 'leavesSubmit', 'approveMgr', 'requestCorrection', 'salaryPropose', 'requests', 'viewInsurance']);
@@ -3379,6 +3379,10 @@
       } else if (role === 'hr') {
         PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
         showToast('تم ضبط صلاحيات HR: كل الصلاحيات على كل الشاشات');
+      }
+      const _linkSel = document.getElementById('u-linked-emp');
+      if (_linkSel && !_linkSel.value) {
+        setTimeout(function () { showToast('مهم: اختار الموظف المرتبط بالحساب من «حساب الموظف مرتبط بـ» قبل الحفظ', '⚠️'); }, 1400);
       }
     }
 
@@ -3623,7 +3627,7 @@
       const dScopes = Array.isArray(u.deptScopes) ? u.deptScopes : (u.deptScope ? [u.deptScope] : []);
       const sScopes = Array.isArray(u.secScopes) ? u.secScopes : (u.deptScope && u.secScope ? [`${u.deptScope}||${u.secScope}`] : []);
       if (u.scopeAll) return 'وصول كامل لكل الإدارات والأقسام';
-      if (u.empId) { const me = employees.find(e => Number(e.id) === Number(u.empId)); return me ? ('حسابه الشخصي فقط: ' + escapePayslipText(me.name)) : 'حسابه الشخصي فقط'; }
+      if (u.empId) { const me = employees.find(e => Number(e.id) === Number(u.empId)); return me ? ('مرتبط بموظف: ' + escapePayslipText(me.code) + ' - ' + escapePayslipText(me.name)) : 'مرتبط بموظف مش موجود في السجل'; }
       if (dScopes.length === 0 && sScopes.length === 0) return 'بدون نطاق — لا يرى أي موظف';
       const parts = [];
       dScopes.forEach(d => parts.push(`${escapePayslipText(d)} (كاملة)`));
@@ -7159,6 +7163,9 @@
       const ann = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
       const cas = emp.casualBalance !== undefined ? emp.casualBalance : ent.casual;
       const allowTotal = d.allowTotal;
+      const myLoansAll = loans.filter(l => Number(l.empId) === Number(emp.id));
+      const myOpenLoans = myLoansAll.filter(l => !l.settled && Number(l.remaining ?? l.amount) > 0);
+      const myCustody = custodyList.filter(c => Number(c.empId) === Number(emp.id));
       host.innerHTML =
         '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">' +
           '<div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">' +
@@ -7175,6 +7182,25 @@
           '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">' +
             '<div class="border border-slate-200 rounded-xl p-3"><div class="font-extrabold text-slate-800 mb-1">التأمينات</div><div class="font-bold text-slate-600">' + escapePayslipText(emp.socStatus || 'مؤمن عليه') + (emp.socNum ? ' — رقم: ' + escapePayslipText(emp.socNum) : '') + '</div><div class="font-bold text-slate-600">التأمين الصحي: ' + escapePayslipText(emp.healthStatus || 'غير مسجل') + '</div></div>' +
             '<div class="border border-slate-200 rounded-xl p-3"><div class="font-extrabold text-slate-800 mb-1">بياناتي الأساسية</div><div class="font-bold text-slate-600">الرقم القومي: ' + escapePayslipText(emp.nationalId || '-') + '</div><div class="font-bold text-slate-600">تاريخ التعيين: ' + escapePayslipText(emp.hireDate || '-') + '</div></div>' +
+          '</div>' +
+          '<div class="border border-slate-200 rounded-xl p-3 text-xs space-y-1">' +
+            '<div class="font-extrabold text-slate-800">السُلف والعهد</div>' +
+            (myOpenLoans.length
+              ? myOpenLoans.map(l => {
+                  const rem = Number(l.remaining ?? l.amount) || 0;
+                  const ded = l.kind === 'monthly' ? rem : Math.min(rem, Number(l.installment) || rem);
+                  const kindLbl = l.kind === 'monthly' ? 'سلفة شهرية (تُخصم كاملة)' : 'سلفة مقسطة';
+                  return '<div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">' +
+                    '<span class="font-bold text-amber-900">' + kindLbl + ' — إجمالي ' + (Number(l.amount) || 0).toLocaleString() + ' ج.م</span>' +
+                    '<span class="font-bold text-slate-700">يُخصم هذا الشهر: ' + ded.toLocaleString() + ' ج.م — المتبقي: ' + Math.max(0, rem - ded).toLocaleString() + ' ج.م</span>' +
+                  '</div>';
+                }).join('')
+              : '<div class="font-bold text-slate-500">مفيش سلف مفتوحة عليك.</div>') +
+            '<div class="font-bold text-slate-700">إجمالي أقساط السلف هذا الشهر: ' + (d.totalLoanDed || 0).toLocaleString() + ' ج.م — المتبقي بعدها: ' + (d.totalRemainingLoansAfter || 0).toLocaleString() + ' ج.م</div>' +
+            '<div class="font-extrabold text-slate-800 pt-1">العهد</div>' +
+            (myCustody.length
+              ? '<ul class="list-disc pr-5 font-bold text-slate-700">' + myCustody.map(c => '<li>' + escapePayslipText(c.desc) + ' — ' + Number(c.val || 0).toLocaleString() + ' ج.م — ' + (c.cleared ? 'مُخلاة' : 'قائمة') + '</li>').join('') + '</ul>'
+              : '<div class="font-bold text-slate-500">مفيش عهد مسجلة عليك.</div>') +
           '</div>' +
           '<div class="flex flex-wrap gap-2 pt-2">' +
             '<button onclick="switchTab(\'requests\')" class="px-4 py-3 rounded-xl bg-amber-700 text-white font-extrabold text-sm">في ملاحظة في بياناتي؟ اطلب تصحيح</button>' +
@@ -8319,6 +8345,7 @@
     }
 
     function editLoanRecord(id) {
+      if (!canEdit('loans')) { showToast('ليس لديك صلاحية تعديل السُلف', '🔒'); return; }
       const l = loans.find(x => x.id === id);
       if (!l) return;
       document.getElementById('edit-loan-id').value = l.id;
@@ -8350,6 +8377,7 @@
     }
 
     function payLoanInstallment(id) {
+      if (!canEdit('loans')) { showToast('ليس لديك صلاحية تعديل السُلف', '🔒'); return; }
       const l = loans.find(x => x.id === id);
       if (!l || l.settled) return;
       if (l.kind === 'monthly') {
@@ -8388,6 +8416,7 @@
     }
 
     function deleteLoanRecord(id) {
+      if (!canEdit('loans')) { showToast('ليس لديك صلاحية حذف السُلف', '🔒'); return; }
       loans = loans.filter(x => x.id !== id);
       if (Number(document.getElementById('edit-loan-id')?.value) === id) resetLoanForm();
       persistAll();
@@ -8398,6 +8427,7 @@
     function renderLoansTable() {
       const tbody = document.getElementById('loans-tbody');
       if (!tbody) return;
+      const canManageLoans = canEdit('loans');
       const list = loans.filter(l => {
         const emp = employees.find(x => x.id === l.empId);
         return emp && isEmployeeInUserScope(emp, currentUser);
@@ -8423,9 +8453,9 @@
                 <td class="p-3 font-bold">${Number(l.amount).toLocaleString()} ج.م</td>
                 <td class="p-3">${statusText}</td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-                  ${!l.settled ? `<button onclick="payLoanInstallment(${l.id})" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px]">${isMonthly ? 'تسوية' : 'خصم قسط'}</button>` : ''}
+                  ${canManageLoans ? `${!l.settled ? `<button onclick="payLoanInstallment(${l.id})" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px]">${isMonthly ? 'تسوية' : 'خصم قسط'}</button>` : ''}
                   <button onclick="editLoanRecord(${l.id})" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold text-[11px]">تعديل</button>
-                  <button onclick="deleteLoanRecord(${l.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>
+                  <button onclick="deleteLoanRecord(${l.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>'}
                 </td>
               </tr>`;
           }).join('')
@@ -9221,6 +9251,7 @@
     }
 
     function editCustodyRecord(id) {
+      if (!canEdit('custody')) { showToast('ليس لديك صلاحية تعديل العُهد', '🔒'); return; }
       const c = custodyList.find(x => x.id === id);
       if (!c) return;
       document.getElementById('edit-cust-id').value = c.id;
@@ -9246,6 +9277,7 @@
     }
 
     function toggleCustodyClear(id) {
+      if (!canEdit('custody')) { showToast('ليس لديك صلاحية تعديل العُهد', '🔒'); return; }
       const c = custodyList.find(x => x.id === id);
       if (!c) return;
       c.cleared = !c.cleared;
@@ -9254,6 +9286,7 @@
     }
 
     function deleteCustodyRecord(id) {
+      if (!canEdit('custody')) { showToast('ليس لديك صلاحية حذف العُهد', '🔒'); return; }
       custodyList = custodyList.filter(x => x.id !== id);
       if (Number(document.getElementById('edit-cust-id')?.value) === id) resetCustodyForm();
       persistAll();
@@ -9264,6 +9297,7 @@
     function renderCustodyTable() {
       const tbody = document.getElementById('custody-tbody');
       if (!tbody) return;
+      const canManageCustody = canEdit('custody');
       const list = custodyList.filter(c => {
         const emp = employees.find(x => x.id === c.empId);
         return emp && isEmployeeInUserScope(emp, currentUser);
@@ -9279,9 +9313,9 @@
                 <td class="p-3 font-bold">${Number(c.val).toLocaleString()} ج.م</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${c.cleared ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${c.cleared ? 'مُخلاة' : 'قائمة'}</span></td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
-                  <button onclick="toggleCustodyClear(${c.id})" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-bold text-[11px]">${c.cleared ? 'إعادة' : 'إخلاء'}</button>
+                  ${canManageCustody ? `<button onclick="toggleCustodyClear(${c.id})" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-bold text-[11px]">${c.cleared ? 'إعادة' : 'إخلاء'}</button>
                   <button onclick="editCustodyRecord(${c.id})" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
-                  <button onclick="deleteCustodyRecord(${c.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>
+                  <button onclick="deleteCustodyRecord(${c.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>'}
                 </td>
               </tr>`;
           }).join('')
@@ -10622,7 +10656,7 @@
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-bold text-slate-900">${escapePayslipText(u.displayName)}</td>
             <td class="p-3 font-mono text-[11px]">${escapePayslipText(u.username)} / <span class="text-slate-400">${escapePayslipText(_credsMap[_credsKey(u.username)] || '••••')}</span></td>
-            <td class="p-3 font-bold text-emerald-800">${scopeLabel}</td>
+            <td class="p-3 font-bold text-emerald-800">${scopeLabel}${!u.empId ? '<div class="mt-1"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">مش مربوط بموظف</span></div>' : ''}</td>
             <td class="p-3"><div class="flex flex-wrap gap-1">${tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${t}</span>`).join('')}</div></td>
             <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
               <button onclick="editSystemUser(${u.id})" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
