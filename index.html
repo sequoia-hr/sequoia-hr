@@ -198,7 +198,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v73</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v74</div>
             </div>
           </div>
         </div>
@@ -7027,7 +7027,8 @@
             '<div class="text-[11px] font-bold text-slate-600">من ' + (Number(r.currentSalary) || 0).toLocaleString() + ' إلى <span class="text-indigo-800">' + (Number(r.finalSalary || r.proposedSalary) || 0).toLocaleString() + '</span> ج.م' +
             (r.note ? ' — ' + escapePayslipText(r.note) : '') + '</div>' +
             '<div class="text-[10px] text-slate-500 font-bold">اقترحه: ' + escapePayslipText(r.createdBy || '-') + (r.fmBy ? ' • مدير المصنع: ' + escapePayslipText(r.fmBy) : '') + (r.hrBy ? ' • HR: ' + escapePayslipText(r.hrBy) : '') + '</div></div>' +
-            '<div class="flex items-center gap-1 flex-wrap"><span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ' + meta[1] + '">' + meta[0] + '</span>' + acts + '</div>' +
+            '<div class="flex items-center gap-1 flex-wrap"><span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ' + meta[1] + '">' + meta[0] + '</span>' + acts +
+              (canEdit('salaryApproveHr') ? '<button onclick="deleteSalaryRequest(' + r.id + ')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-extrabold text-[10px]">حذف</button>' : '') + '</div>' +
             '</div>';
         }).join('') : '<div class="text-center text-slate-400 font-bold p-4">لا توجد اقتراحات</div>';
       }
@@ -7101,7 +7102,8 @@
             '<div class="text-[11px] font-bold text-slate-600">' + escapePayslipText(r.note || '') + '</div>' +
             '<div class="text-[10px] text-slate-500 font-bold">رفعه: ' + escapePayslipText(r.createdBy || '-') + ' — ' + escapePayslipText(String(r.createdAt || '').slice(0, 10)) + '</div></div>' +
             '<div class="flex gap-1">' + (done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-[10px]">تم</span>' :
-              (canEdit('editEmp') ? '<button onclick="resolveDataRequest(' + r.id + ')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[10px]">تم التصحيح</button>' : '')) + '</div>' +
+              (canEdit('editEmp') ? '<button onclick="resolveDataRequest(' + r.id + ')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[10px]">تم التصحيح</button>' : '')) +
+              (canEdit('editEmp') ? '<button onclick="deleteDataRequest(' + r.id + ')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-extrabold text-[10px]">حذف</button>' : '') + '</div>' +
             '</div>';
         }).join('') : '<div class="text-center text-slate-400 font-bold p-4">لا توجد طلبات</div>';
       }
@@ -7181,6 +7183,22 @@
       r.rejectedBy = penActorName(); r.rejectedAt = new Date().toISOString();
       persistAll(); refreshAllViews();
       showToast('تم رفض الاقتراح');
+    }
+
+    function deleteDataRequest(id) {
+      if (!canEdit('editEmp')) { showToast('ليس لديك صلاحية حذف الطلبات', '🔒'); return; }
+      if (!confirm('حذف الطلب نهائيًا من السجل؟')) return;
+      dataRequests = dataRequests.filter(x => Number(x.id) !== Number(id));
+      persistAll(); refreshAllViews();
+      showToast('تم حذف الطلب');
+    }
+
+    function deleteSalaryRequest(id) {
+      if (!canEdit('salaryApproveHr')) { showToast('ليس لديك صلاحية حذف الاقتراحات', '🔒'); return; }
+      if (!confirm('حذف الاقتراح نهائيًا من السجل؟')) return;
+      salaryRequests = salaryRequests.filter(x => Number(x.id) !== Number(id));
+      persistAll(); refreshAllViews();
+      showToast('تم حذف الاقتراح');
     }
 
     function submitDataRequest() {
