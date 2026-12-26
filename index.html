@@ -198,7 +198,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v70</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v71</div>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@
           </button>
           <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🌴</span><span>الإجازات ونماذج الطباعة</span>
           </button>
-          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">📨</span> الطلبات والاقتراحات</button>
+          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">📨</span> الطلبات والاقتراحات<span id="nav-requests-badge" class="hidden mr-auto ml-2 min-w-[20px] text-center px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black"></span></button>
           <button id="nav-myspace" onclick="switchTab('myspace')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">👤</span> بياناتي</button>
           <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>السُلف والأقساط الشهرية</span>
           </button>
@@ -1490,6 +1490,8 @@
           <h3 class="font-black text-sm text-indigo-950">الطلبات والاقتراحات</h3>
           <p class="text-indigo-900 font-semibold">اقتراح تعديل راتب (مدير مباشر ← مدير المصنع ← HR) وطلبات تصحيح بيانات الموظفين.</p>
         </div>
+
+        <div id="my-responses-box" class="space-y-2"></div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
           <div class="flex items-center justify-between border-b pb-2">
@@ -6943,6 +6945,19 @@
     // ================= الطلبات والاقتراحات + بياناتي =================
     function salReqStatus(r) { return String(r.status || 'pending_fm'); }
 
+    function responsesAckKey() {
+      return 'sq_ack_' + ((currentUser && currentUser.username) || 'anon');
+    }
+
+    function ackResponse(ackId) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(responsesAckKey()) || '[]'); } catch (e) { list = []; }
+      if (list.indexOf(ackId) === -1) list.push(ackId);
+      try { localStorage.setItem(responsesAckKey(), JSON.stringify(list)); } catch (e) {}
+      renderRequestsTab();
+      showToast('تمام — الرد اتسجل إنك شفته');
+    }
+
     function renderRequestsTab() {
       const formCard = document.getElementById('sal-req-form');
       if (formCard) formCard.classList.toggle('hidden', !canEdit('salaryPropose'));
@@ -7014,6 +7029,58 @@
             '<div class="flex items-center gap-1 flex-wrap"><span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ' + meta[1] + '">' + meta[0] + '</span>' + acts + '</div>' +
             '</div>';
         }).join('') : '<div class="text-center text-slate-400 font-bold p-4">لا توجد اقتراحات</div>';
+      }
+
+      // --- ردود على طلبات الموظف، بشكل رسائل ---
+      let ackIds = [];
+      try { ackIds = JSON.parse(localStorage.getItem(responsesAckKey()) || '[]'); } catch (e) { ackIds = []; }
+      const myEmp = myEmployeeRecord();
+      const respCards = [];
+      if (myEmp) {
+        dataRequests.filter(r => Number(r.empId) === Number(myEmp.id) && r.status === 'resolved').forEach(r => {
+          const ackId = 'data-' + r.id;
+          if (ackIds.indexOf(ackId) > -1) return;
+          respCards.push(
+            '<div class="rounded-2xl border-2 border-emerald-300 bg-white p-4 shadow-sm">' +
+              '<div class="flex items-start gap-3">' +
+                '<div class="w-11 h-11 rounded-full bg-emerald-600 text-white grid place-items-center font-black text-xl shrink-0">✓</div>' +
+                '<div class="flex-1 min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2"><span class="font-black text-emerald-950 text-sm">تم تنفيذ طلبك</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px]">جديد</span></div>' +
+                  '<div class="mt-1 text-[12px] font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">«' + escapePayslipText(r.note || '') + '»</div>' +
+                  '<div class="mt-1.5 text-[11px] font-bold text-emerald-800">تم التعديل بواسطة ' + escapePayslipText(r.resolvedBy || 'HR') + ' — ' + escapePayslipText(String(r.resolvedAt || '').slice(0, 10)) + '</div>' +
+                '</div>' +
+                '<button onclick="ackResponse(\'' + ackId + '\')" class="px-3 py-2 rounded-xl bg-emerald-700 text-white font-extrabold text-[11px] shrink-0">تم الاطلاع</button>' +
+              '</div>' +
+            '</div>');
+        });
+        salaryRequests.filter(r => Number(r.empId) === Number(myEmp.id)).forEach(r => {
+          const st = salReqStatus(r);
+          if (st !== 'approved' && st !== 'rejected') return;
+          const ackId = 'sal-' + r.id;
+          if (ackIds.indexOf(ackId) > -1) return;
+          const ok = st === 'approved';
+          respCards.push(
+            '<div class="rounded-2xl border-2 ' + (ok ? 'border-emerald-300' : 'border-slate-300') + ' bg-white p-4 shadow-sm">' +
+              '<div class="flex items-start gap-3">' +
+                '<div class="w-11 h-11 rounded-full ' + (ok ? 'bg-emerald-600' : 'bg-slate-500') + ' text-white grid place-items-center font-black text-xl shrink-0">' + (ok ? '✓' : '×') + '</div>' +
+                '<div class="flex-1 min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2"><span class="font-black ' + (ok ? 'text-emerald-950' : 'text-slate-800') + ' text-sm">' + (ok ? 'تم اعتماد تعديل راتبك' : 'طلب تعديل الراتب لم يتم اعتماده') + '</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px]">جديد</span></div>' +
+                  (ok
+                    ? '<div class="mt-1 text-[12px] font-bold text-slate-700">من ' + (Number(r.currentSalary) || 0).toLocaleString() + ' إلى <span class="text-emerald-800">' + (Number(r.finalSalary || r.proposedSalary) || 0).toLocaleString() + '</span> ج.م</div>'
+                    : '<div class="mt-1 text-[12px] font-bold text-slate-600">' + escapePayslipText(r.note || '') + '</div>') +
+                  '<div class="mt-1.5 text-[11px] font-bold text-slate-600">بواسطة ' + escapePayslipText((ok ? r.hrBy : r.rejectedBy) || 'HR') + ' — ' + escapePayslipText(String((ok ? r.hrAt : r.rejectedAt) || '').slice(0, 10)) + '</div>' +
+                '</div>' +
+                '<button onclick="ackResponse(\'' + ackId + '\')" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-extrabold text-[11px] shrink-0">تم الاطلاع</button>' +
+              '</div>' +
+            '</div>');
+        });
+      }
+      const respBox = document.getElementById('my-responses-box');
+      if (respBox) respBox.innerHTML = respCards.join('');
+      const navBadge = document.getElementById('nav-requests-badge');
+      if (navBadge) {
+        navBadge.textContent = respCards.length ? String(respCards.length) : '';
+        navBadge.classList.toggle('hidden', respCards.length === 0);
       }
 
       const dlist = dataRequests.filter(r => {
