@@ -198,7 +198,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v71</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v73</div>
             </div>
           </div>
         </div>
@@ -284,6 +284,7 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="p-5 space-y-5">
+        <div id="approval-inbox"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div onclick="switchTab('employees')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-[#00bf00]">
             <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
@@ -7920,9 +7921,12 @@
     function editLeaveRecord(id) {
       const l = leaves.find(x => x.id === id);
       if (!l) return;
-      const canEdit = canCurrentUserFinalApproveLeave() || canCurrentUserManagerApproveLeave() || l.status === 'بانتظار موافقة المدير المباشر';
+      const _ownEmp = myEmployeeRecord();
+      const _isMine = _ownEmp && Number(_ownEmp.id) === Number(l.empId);
+      const _stillPending = l.status === 'بانتظار موافقة المدير المباشر';
+      const canEdit = _stillPending && (_isMine || canCurrentUserFinalApproveLeave());
       if (!canEdit) {
-        showToast('لا يمكنك تعديل هذه الإجازة بعد اعتمادها', '🔒');
+        showToast(l.status === 'بانتظار موافقة المدير المباشر' ? 'التعديل لصاحب الطلب أو HR فقط' : 'الطلب اتخذ قرار فيه — التعديل بيتقفل', '🔒');
         return;
       }
       document.getElementById('edit-leave-id').value = l.id;
@@ -8182,6 +8186,13 @@
       }
       const l = leaves.find(x => x.id === id);
       if (!l) return;
+      const _st = l.status;
+      const _canRejectNow = (_st === 'بانتظار موافقة المدير المباشر' && canCurrentUserManagerApproveLeave())
+        || ((_st === 'موافقة المدير — بانتظار HR' || _st === 'بانتظار موافقة HR') && canCurrentUserFinalApproveLeave());
+      if (!_canRejectNow) {
+        showToast('الطلب مش في مرحلتك — الاعتماد خلص ومينفعش يترفض بعد كده', '⚠️');
+        return;
+      }
       if (l.balanceDeducted) {
         const emp = employees.find(x => x.id === l.empId);
         if (emp) {
@@ -8259,6 +8270,8 @@
       if (!tbody) return;
       const canMgr = canCurrentUserManagerApproveLeave();
       const canHr = canCurrentUserFinalApproveLeave();
+      const _myRow = myEmployeeRecord();
+      const myEmpRow = _myRow ? Number(_myRow.id) : 0;
       const canConvertToAbs = canHr || canCurrentUserEditAttendance();
       const list = leaves.filter(l => {
         const emp = employees.find(x => x.id === l.empId);
@@ -8308,11 +8321,14 @@
             if (isWaitMgr && !canMgr && canHr) {
               actions += `<span class="text-[10px] text-amber-800 font-bold px-1.5">بانتظار المدير</span>`;
             }
-            if ((isWaitMgr || isWaitHr) && (canMgr || canHr)) {
+            if ((isWaitMgr && canMgr) || (isWaitHr && canHr)) {
               actions += `<button onclick="rejectLeave(${l.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">رفض</button>`;
             }
-            if (!isClosed && (canHr || canMgr || isWaitMgr)) {
+            if (isWaitMgr && (Number(l.empId) === myEmpRow || canHr)) {
               actions += `<button onclick="editLeaveRecord(${l.id})" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold text-[11px]">تعديل</button>`;
+            }
+            if (isWaitHr && !canHr) {
+              actions += `<span class="text-[10px] text-blue-800 font-bold px-1.5">بانتظار HR</span>`;
             }
             if (!isClosed && canConvertToAbs) {
               actions += `<button onclick="openConvertLeaveModal(${l.id})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-[11px]">تحويل لغياب</button>`;
@@ -10891,7 +10907,100 @@
       });
     }
 
+    function renderApprovalInbox() {
+      const box = document.getElementById('approval-inbox');
+      if (!box) return;
+      if (!currentUser) { box.innerHTML = ''; return; }
+      const canMgr = canCurrentUserManagerApproveLeave();
+      const canHr = canCurrentUserFinalApproveLeave();
+      const inScope = empId => {
+        const e = employees.find(x => Number(x.id) === Number(empId));
+        return !!e && isEmployeeInUserScope(e, currentUser);
+      };
+      const who = id => { const e = employees.find(x => Number(x.id) === Number(id)); return e ? (String(e.code) + ' - ' + e.name) : '-'; };
+      const btn = (fn, id, label, cls) => '<button onclick="' + fn + '(' + id + ')" class="px-2.5 py-1.5 rounded-lg ' + cls + ' font-extrabold text-[11px]">' + label + '</button>';
+      const items = [];
+
+      leaves.forEach(l => {
+        if (!inScope(l.empId)) return;
+        if (l.status === 'بانتظار موافقة المدير المباشر' && canMgr) {
+          items.push({ icon: '🗓️', title: 'طلب إجازة ' + escapePayslipText(l.type), who: who(l.empId),
+            detail: (Number(l.days) || 0) + ' يوم — من ' + escapePayslipText(l.from || '-') + ' إلى ' + escapePayslipText(l.to || ''),
+            acts: btn('managerApproveLeave', l.id, 'موافقة', 'bg-blue-600 text-white') + btn('rejectLeave', l.id, 'رفض', 'bg-rose-100 text-rose-700') });
+        } else if ((l.status === 'موافقة المدير — بانتظار HR' || l.status === 'بانتظار موافقة HR') && canHr) {
+          items.push({ icon: '🗓️', title: 'اعتماد نهائي لإجازة ' + escapePayslipText(l.type), who: who(l.empId),
+            detail: (Number(l.days) || 0) + ' يوم — موافقة المدير: ' + escapePayslipText(l.mgrApprovedBy || '-'),
+            acts: btn('hrFinalApproveLeave', l.id, 'اعتماد نهائي', 'bg-emerald-700 text-white') + btn('rejectLeave', l.id, 'رفض', 'bg-rose-100 text-rose-700') });
+        }
+      });
+
+      salaryRequests.forEach(r => {
+        if (!inScope(r.empId)) return;
+        const st = salReqStatus(r);
+        if (st === 'pending_fm' && canEdit('salaryApproveFm')) {
+          items.push({ icon: '💰', title: 'اقتراح تعديل راتب', who: who(r.empId),
+            detail: 'من ' + (Number(r.currentSalary) || 0).toLocaleString() + ' إلى ' + (Number(r.proposedSalary) || 0).toLocaleString() + ' ج.م',
+            acts: btn('approveSalaryFm', r.id, 'اعتماد', 'bg-blue-600 text-white') + btn('adjustSalaryFm', r.id, 'تعديل ثم اعتماد', 'bg-indigo-100 text-indigo-900') + btn('rejectSalaryRequest', r.id, 'رفض', 'bg-rose-100 text-rose-700') });
+        } else if (st === 'pending_hr' && canEdit('salaryApproveHr')) {
+          items.push({ icon: '💰', title: 'اعتماد نهائي لتعديل راتب', who: who(r.empId),
+            detail: 'إلى ' + (Number(r.finalSalary || r.proposedSalary) || 0).toLocaleString() + ' ج.م — مدير المصنع: ' + escapePayslipText(r.fmBy || '-'),
+            acts: btn('approveSalaryHr', r.id, 'اعتماد نهائي', 'bg-emerald-700 text-white') + btn('rejectSalaryRequest', r.id, 'رفض', 'bg-rose-100 text-rose-700') });
+        }
+      });
+
+      if (canEdit('editEmp')) {
+        dataRequests.forEach(r => {
+          if (r.status === 'resolved' || !inScope(r.empId)) return;
+          items.push({ icon: '📝', title: 'طلب تصحيح بيانات', who: who(r.empId),
+            detail: escapePayslipText(String(r.note || '').slice(0, 80)),
+            acts: btn('resolveDataRequest', r.id, 'تم التصحيح', 'bg-emerald-700 text-white') });
+        });
+      }
+
+      penaltyLogs.forEach(p => {
+        if (!inScope(p.empId)) return;
+        const stage = penStageLabelForCurrentUser(p);
+        if (!stage) return;
+        const emp = employees.find(x => Number(x.id) === Number(p.empId));
+        const amt = emp ? penaltyAmountFor(emp, p) : (Number(p.amount) || 0);
+        const lbl = stage === 'mgr' ? 'خصم بانتظار اعتمادك' : (stage === 'hr' ? 'اعتماد نهائي لخصم' : 'طلب إلغاء خصم');
+        const act = stage === 'mgr' ? btn('approvePenaltyMgr', p.id, 'اعتماد', 'bg-blue-600 text-white')
+          : (stage === 'hr' ? btn('approvePenaltyHr', p.id, 'اعتماد نهائي', 'bg-emerald-700 text-white')
+          : btn('approvePenaltyCancel', p.id, 'اعتماد الإلغاء', 'bg-purple-700 text-white'));
+        items.push({ icon: '➖', title: lbl, who: who(p.empId),
+          detail: (Number(amt) || 0).toLocaleString() + ' ج.م — دورة ' + escapePayslipText(p.cycle || ''),
+          acts: act + btn('rejectPenaltyRecord', p.id, 'رفض', 'bg-rose-100 text-rose-700') });
+      });
+
+      monthlyBonuses.forEach(b => {
+        if (!inScope(b.empId)) return;
+        const stage = bonusStageForCurrentUser(b);
+        if (!stage) return;
+        items.push({ icon: '🎁', title: stage === 'mgr' ? 'مكافأة بانتظار اعتمادك' : 'اعتماد نهائي لمكافأة', who: who(b.empId),
+          detail: escapePayslipText(b.type || '') + ' — ' + (Number(b.amount) || 0).toLocaleString() + ' ج.م',
+          acts: stage === 'mgr' ? btn('approveBonusMgr', b.id, 'اعتماد', 'bg-blue-600 text-white') : btn('approveBonusHr', b.id, 'اعتماد نهائي', 'bg-emerald-700 text-white') });
+      });
+
+      if (!items.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 shadow-sm">' +
+        '<div class="flex items-center justify-between mb-2">' +
+          '<div class="font-black text-amber-950 text-sm">بانتظار موافقتك <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-black">' + items.length + '</span></div>' +
+          '<div class="text-[11px] font-bold text-amber-800">قرر من هنا مباشرة أو افتح القسم من القائمة</div>' +
+        '</div>' +
+        '<div class="space-y-2">' + items.map(it =>
+          '<div class="bg-white rounded-xl border border-amber-200 p-3 flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="font-extrabold text-slate-900 text-[13px]">' + it.icon + ' ' + it.title + '</div>' +
+              '<div class="text-[11px] font-bold text-slate-700">' + it.who + '</div>' +
+              '<div class="text-[11px] font-bold text-slate-500">' + it.detail + '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1">' + it.acts + '</div>' +
+          '</div>').join('') +
+        '</div></div>';
+    }
+
     function renderDashboard() {
+      renderApprovalInbox();
       const scoped = getScopedEmployees();
       const depts = Object.keys(ORG_STRUCTURE);
       const totalSecs = depts.reduce((a, d) => a + (ORG_STRUCTURE[d]?.length || 0), 0);
