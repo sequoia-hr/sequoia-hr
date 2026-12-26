@@ -223,6 +223,8 @@
           </button>
           <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🌴</span><span>الإجازات ونماذج الطباعة</span>
           </button>
+          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">📨</span> الطلبات والاقتراحات</button>
+          <button id="nav-myspace" onclick="switchTab('myspace')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">👤</span> بياناتي</button>
           <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>السُلف والأقساط الشهرية</span>
           </button>
           <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🦺</span><span>العُهد ومهمات الوقاية</span>
@@ -855,6 +857,7 @@
             <input type="hidden" id="edit-bonus-cycle" />
             <div>
               <label class="block font-bold mb-1">اختر الموظف</label>
+              <input type="text" id="bonus-emp-search" oninput="filterEmpSelect('bonus-emp-select', this.value, 'calcBonusPreview')" placeholder="اكتب كود الموظف أو اسمه للبحث..." class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2 mb-1.5 font-bold" />
               <select id="bonus-emp-select" onchange="calcBonusPreview()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -1036,6 +1039,7 @@
             <input type="hidden" id="edit-leave-id" />
             <div>
               <label class="block font-bold mb-1">الموظف</label>
+              <input type="text" id="leave-emp-search" oninput="filterEmpSelect('leave-emp-select', this.value, 'updateLeaveEmpHint')" placeholder="اكتب كود الموظف أو اسمه للبحث..." class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-2 mb-1.5 font-bold" />
               <select id="leave-emp-select" onchange="updateLeaveEmpHint()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white font-bold"></select>
               <div id="leave-emp-hint" class="mt-1.5 p-2 rounded-lg bg-slate-50 border text-[11px] text-slate-700"></div>
             </div>
@@ -1480,6 +1484,69 @@
         </div>
       </section>
 
+      <section id="tab-requests" class="hidden p-5 space-y-5">
+        <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-2xl text-xs">
+          <h3 class="font-black text-sm text-indigo-950">الطلبات والاقتراحات</h3>
+          <p class="text-indigo-900 font-semibold">اقتراح تعديل راتب (مدير مباشر ← مدير المصنع ← HR) وطلبات تصحيح بيانات الموظفين.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h4 class="font-extrabold text-sm text-slate-900">اقتراحات تعديل الرواتب</h4>
+            <div id="sal-req-badge" class="font-black text-indigo-800"></div>
+          </div>
+          <div id="sal-req-form" class="space-y-2 border border-indigo-200 bg-indigo-50/40 rounded-xl p-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+              <div class="md:col-span-2">
+                <label class="block font-bold mb-1">الموظف</label>
+                <input type="text" id="sal-req-search" oninput="filterEmpSelect('sal-req-emp', this.value, '')" placeholder="اكتب كود الموظف أو اسمه..." class="w-full border border-indigo-300 rounded-xl p-2 mb-1 font-bold" />
+                <select id="sal-req-emp" class="w-full border border-slate-300 rounded-xl p-2 font-bold"></select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">الراتب المقترح (ج.م)</label>
+                <input type="number" id="sal-req-amount" class="w-full border border-slate-300 rounded-xl p-2 font-extrabold" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">السبب / المبرر</label>
+                <input type="text" id="sal-req-note" placeholder="مثال: ترقية / زيادة إنتاجية" class="w-full border border-slate-300 rounded-xl p-2 font-bold" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div id="sal-req-current" class="font-bold text-slate-600">الراتب الحالي: -</div>
+              <button onclick="submitSalaryRequest()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-extrabold">رفع اقتراح تعديل الراتب</button>
+            </div>
+          </div>
+          <div id="sal-req-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h4 class="font-extrabold text-sm text-slate-900">طلبات تصحيح البيانات</h4>
+            <div id="data-req-badge" class="font-black text-amber-800"></div>
+          </div>
+          <div id="data-req-form" class="space-y-2 border border-amber-200 bg-amber-50/40 rounded-xl p-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div>
+                <label class="block font-bold mb-1">الموظف</label>
+                <select id="data-req-emp" class="w-full border border-slate-300 rounded-xl p-2 font-bold"></select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block font-bold mb-1">الملاحظة المطلوب تصحيحها</label>
+                <input type="text" id="data-req-note" placeholder="مثال: الرقم القومي مكتوب غلط / تاريخ التعيين مختلف" class="w-full border border-slate-300 rounded-xl p-2 font-bold" />
+              </div>
+            </div>
+            <div class="text-left">
+              <button onclick="submitDataRequest()" class="px-4 py-2 rounded-xl bg-amber-700 text-white font-extrabold">رفع طلب التصحيح</button>
+            </div>
+          </div>
+          <div id="data-req-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <section id="tab-myspace" class="hidden p-5 space-y-5">
+        <div id="myspace-content"></div>
+      </section>
+
       <section id="tab-users" class="hidden p-5 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
@@ -1528,9 +1595,11 @@
             <div class="space-y-2 bg-slate-50 p-3 rounded-xl border">
               <div class="flex flex-wrap items-center justify-between gap-1 border-b pb-1.5">
                 <span class="font-extrabold text-slate-800">الأذونات والصلاحيات المفصلة:</span>
-                <div class="flex gap-1">
-                  <button type="button" onclick="applyEmployeePresetPerms()" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-[10px]">موظف (رفع طلب فقط)</button>
-                  <button type="button" onclick="applyManagerPresetPerms()" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">مدير إدارة / قسم</button>
+                <div class="flex flex-wrap gap-1">
+                  <button type="button" onclick="applyRolePreset('employee')" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold text-[10px]">١. موظف</button>
+                  <button type="button" onclick="applyRolePreset('manager')" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold text-[10px]">٢. مدير مباشر</button>
+                  <button type="button" onclick="applyRolePreset('factory')" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[10px]">٣. مدير المصنع</button>
+                  <button type="button" onclick="applyRolePreset('hr')" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-[10px]">٤. HR (أدمن)</button>
                 </div>
               </div>
 
@@ -2437,6 +2506,8 @@
       let ownerIns = JSON.parse(localStorage.getItem('sq_owner_ins_v1') || 'null');
       let pens = JSON.parse(localStorage.getItem('sq_penalties_v1') || 'null');
       let salHist = JSON.parse(localStorage.getItem('sq_salary_hist_v1') || 'null');
+      let salReqs = JSON.parse(localStorage.getItem('sq_sal_req_v1') || 'null');
+      let dataReqs = JSON.parse(localStorage.getItem('sq_data_req_v1') || 'null');
 
       if (!emps) {
         const legacyEmps = JSON.parse(localStorage.getItem('sequoia_hr_employees_v4') || 'null');
@@ -2455,6 +2526,8 @@
       if (!ownerIns) ownerIns = { name: '', insNum: '', wage: 0 };
       if (!pens) pens = [];
       if (!salHist) salHist = [];
+      if (!salReqs) salReqs = [];
+      if (!dataReqs) dataReqs = [];
 
       emps.forEach(e => {
         if (e.dept) {
@@ -2462,7 +2535,7 @@
           if (e.section && !org[e.dept].includes(e.section)) org[e.dept].push(e.section);
         }
       });
-      return { org, emps, lvs, lns, cust, usrs, bons, attLogs, ownerIns, pens, salHist };
+      return { org, emps, lvs, lns, cust, usrs, bons, attLogs, ownerIns, pens, salHist, salReqs, dataReqs };
     }
 
     const loaded = loadInitialData();
@@ -2477,6 +2550,8 @@
     let ownerInsurance = loaded.ownerIns;
     let penaltyLogs = Array.isArray(loaded.pens) ? loaded.pens : [];
     let salaryHistory = Array.isArray(loaded.salHist) ? loaded.salHist : [];
+    let salaryRequests = Array.isArray(loaded.salReqs) ? loaded.salReqs : [];
+    let dataRequests = Array.isArray(loaded.dataReqs) ? loaded.dataReqs : [];
     let currentUser = null;
     let _fbApp = null;
     let _fbAuth = null;
@@ -2501,7 +2576,9 @@
       attendance: function () { return { attendanceLogs }; },
       insurance:  function () { return { ownerInsurance }; },
       penalties:  function () { return { penaltyLogs }; },
-      salaryHistory: function () { return { salaryHistory }; }
+      salaryHistory: function () { return { salaryHistory }; },
+      salaryRequests: function () { return { salaryRequests }; },
+      dataRequests: function () { return { dataRequests }; }
     };
     let _isApplyingRemoteUpdate = false;
     let _chartDeptInstance = null;
@@ -2599,6 +2676,8 @@
           if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           if (Array.isArray(data.penaltyLogs)) penaltyLogs = data.penaltyLogs;
           if (Array.isArray(data.salaryHistory)) salaryHistory = data.salaryHistory;
+          if (Array.isArray(data.salaryRequests)) salaryRequests = data.salaryRequests;
+          if (Array.isArray(data.dataRequests)) dataRequests = data.dataRequests;
           saveToLocalCacheOnly();
           refreshAllViews();
           signAllDocs();
@@ -2632,6 +2711,8 @@
       localStorage.setItem('sq_owner_ins_v1', JSON.stringify(ownerInsurance));
       localStorage.setItem('sq_penalties_v1', JSON.stringify(penaltyLogs));
       localStorage.setItem('sq_salary_hist_v1', JSON.stringify(salaryHistory));
+      localStorage.setItem('sq_sal_req_v1', JSON.stringify(salaryRequests));
+      localStorage.setItem('sq_data_req_v1', JSON.stringify(dataRequests));
     }
 
     function signAllDocs() {
@@ -2844,6 +2925,8 @@
           if (data.ownerInsurance) ownerInsurance = data.ownerInsurance;
           if (Array.isArray(data.penaltyLogs)) penaltyLogs = data.penaltyLogs;
           if (Array.isArray(data.salaryHistory)) salaryHistory = data.salaryHistory;
+          if (Array.isArray(data.salaryRequests)) salaryRequests = data.salaryRequests;
+          if (Array.isArray(data.dataRequests)) dataRequests = data.dataRequests;
           persistAll();
           refreshAllViews();
           showToast('تمت استعادة جميع البيانات بنجاح');
@@ -3064,6 +3147,18 @@
         { label: 'العُهد ومهمات الوقاية', view: 'viewCustody', edit: 'custody', editLbl: 'إدارة العُهد' },
         { label: 'التأمينات والتأمين الصحي', view: 'viewInsurance', edit: 'insurance', editLbl: 'إدارة التأمينات' }
       ]},
+      { section: 'الموظف (خدمة ذاتية)', rows: [
+        { label: 'شاشة «بياناتي» (مرتبه وإجازاته وتأميناته)', view: 'selfService' },
+        { label: 'شاشة الطلبات والاقتراحات', view: 'requests' },
+        { label: 'تقديم طلب تصحيح بيانات', approve: 'requestCorrection' }
+      ]},
+      { section: 'اقتراحات واعتمادات إضافية', rows: [
+        { label: 'اقتراح تعديل راتب موظف', approve: 'salaryPropose' },
+        { label: 'اعتماد تعديل الراتب — مدير المصنع', approve: 'salaryApproveFm' },
+        { label: 'اعتماد تعديل الراتب — نهائي (HR)', approve: 'salaryApproveHr' },
+        { label: 'إضافة حوافز (مش مكافآت بس)', approve: 'bonusesIncentives' },
+        { label: 'تقديم إجازة لأي موظف في كل الإدارات', approve: 'leaveForOthers' }
+      ]},
       { section: 'النظام', rows: [
         { label: 'إدارة المستخدمين والصلاحيات', view: 'users' }
       ]}
@@ -3088,13 +3183,14 @@
       attendance: 'attendance', payroll: 'viewPayroll', payslip: 'viewPayroll',
       deductions: 'viewDeductions', bonuses: 'viewBonuses', leaves: 'leaves',
       loans: 'viewLoans', custody: 'viewCustody', insurance: 'viewInsurance',
-      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', users: 'users'
+      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', users: 'users',
+      requests: 'requests', myspace: 'selfService'
     };
 
     const TAB_EDIT_KEY = {
       employees: 'editEmp', attendance: 'editAtt', deductions: 'deductions', bonuses: 'bonuses',
       leaves: 'leavesSubmit', loans: 'loans', custody: 'custody', insurance: 'insurance',
-      'health-insurance': 'insurance', users: 'users'
+      'health-insurance': 'insurance', users: 'users', requests: 'requestCorrection'
     };
 
     function isMainAdmin() { return Boolean(currentUser && Number(currentUser.id) === 1); }
@@ -3239,12 +3335,30 @@
       showToast('تم ضبط صلاحيات الموظف: عرض الرئيسية والإجازات فقط — من غير أي تعديل');
     }
 
-    function applyManagerPresetPerms() {
+    function applyRolePreset(role) {
       PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = false; });
-      ['dashboard', 'employees', 'salary', 'attendance', 'viewPayroll', 'leaves', 'leavesSubmit', 'viewDeductions', 'viewBonuses', 'viewLoans', 'viewCustody', 'viewInsurance'].forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
-      ['approveMgr', 'editAtt', 'deductions', 'bonuses'].forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
-      showToast('تم ضبط صلاحيات المدير: عرض كل الشاشات + اعتماد إجازات + تسجيل خصم/مكافأة يحتاج اعتماد');
+      const on = keys => keys.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
+      if (role === 'employee') {
+        on(['selfService', 'requests', 'requestCorrection']);
+        showToast('تم ضبط صلاحيات الموظف: يشوف بياناته ومرتبه وإجازاته بس، ويقدم طلب تصحيح أو إجازة');
+      } else if (role === 'manager') {
+        on(['dashboard', 'employees', 'salary', 'viewPayroll', 'attendance', 'viewDeductions', 'deductions',
+            'viewBonuses', 'bonuses', 'leaves', 'leavesSubmit', 'approveMgr', 'requestCorrection', 'salaryPropose', 'requests', 'viewInsurance']);
+        showToast('تم ضبط صلاحيات المدير المباشر: عرض موظفيه + مكافأة/خصم يحتاج اعتماد + اقتراح تعديل راتب + اعتماد إجازاتهم');
+      } else if (role === 'factory') {
+        on(['dashboard', 'employees', 'salary', 'viewPayroll', 'attendance', 'viewDeductions', 'deductions',
+            'viewBonuses', 'bonuses', 'bonusesIncentives', 'leaves', 'leavesSubmit', 'leaveForOthers',
+            'viewInsurance', 'penApproveMgr', 'salaryApproveFm', 'requestCorrection', 'salaryPropose', 'requests', 'exportPayroll', 'exportEmp']);
+        showToast('تم ضبط صلاحيات مدير المصنع: عرض كل الإدارات والرواتب والتأمينات + رفع مكافأة/حافز/خصم + اعتماد المديرين + اقتراح رواتب');
+      } else if (role === 'hr') {
+        PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
+        showToast('تم ضبط صلاحيات HR: كل الصلاحيات على كل الشاشات');
+      }
     }
+
+    function applyEmployeePresetPerms() { applyRolePreset('employee'); }
+
+    function applyManagerPresetPerms() { applyRolePreset('manager'); }
 
     function switchTab(tabId, instant = false) {
       const _vk = TAB_VIEW_KEY[tabId];
@@ -3268,10 +3382,12 @@
         'health-insurance': 'التأمين الصحي ومتابعة الكتيبات',
         bank: 'كشف رواتب بنك أبوظبي الإسلامي (ADIB)',
         cash: 'كشف رواتب الكاش',
+        requests: 'الطلبات والاقتراحات',
+        myspace: 'بياناتي (الموظف)',
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -3726,8 +3842,8 @@
         if (deptF && e.dept !== deptF) return false;
         if (secF && e.section !== secF) return false;
         if (q) {
-          const hay = `${e.code} ${e.name} ${e.nationalId || ''} ${e.bankAccount || ''} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = normArabic(`${e.code} ${e.name} ${e.nationalId || ''} ${e.bankAccount || ''} ${e.dept} ${e.section} ${e.title}`);
+          if (!hay.includes(normArabic(q))) return false;
         }
         return true;
       }));
@@ -3856,8 +3972,8 @@
         if (deptF && e.dept !== deptF) return false;
         if (secF && e.section !== secF) return false;
         if (q) {
-          const hay = `${e.code} ${e.name} ${e.nationalId || ''} ${e.bankAccount || ''} ${e.dept} ${e.section} ${e.title}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = normArabic(`${e.code} ${e.name} ${e.nationalId || ''} ${e.bankAccount || ''} ${e.dept} ${e.section} ${e.title}`);
+          if (!hay.includes(normArabic(q))) return false;
         }
         return true;
       }));
@@ -5356,15 +5472,58 @@
     }
 
     // --- PAYROLL, BONUSES, OVERTIME & ATTENDANCE LEDGER ---
+    function normArabic(str) {
+      return String(str === undefined || str === null ? '' : str).toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ئ/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ة/g, 'ه')
+        .trim();
+    }
+
+    function filterEmpSelect(selectId, query, cbName) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const q = normArabic(query);
+      const scoped = getScopedEmployees();
+      const matched = q
+        ? scoped.filter(e => (normArabic(e.code).includes(q) || normArabic(e.name).includes(q)))
+        : scoped;
+      const prev = el.value;
+      let html = '<option value="">— اختر الموظف —</option>';
+      html += matched.map(e => '<option value="' + e.id + '">' + escapePayslipText(e.code) + ' — ' + escapePayslipText(e.name) + ' (' + escapePayslipText(e.section || e.dept || '') + ')</option>').join('');
+      if (!matched.length) html = '<option value="">مفيش موظف مطابق للبحث</option>';
+      el.innerHTML = html;
+      if (prev && matched.some(e => Number(e.id) === Number(prev))) {
+        el.value = prev;
+      } else if (matched.length === 1) {
+        el.value = String(matched[0].id);
+      } else {
+        el.value = '';
+      }
+      if (cbName && typeof window[cbName] === 'function') window[cbName]();
+      else if (cbName === 'updateLeaveEmpHint') updateLeaveEmpHint();
+    }
+
+    function clearEmpSearchInputs() {
+      ['bonus-emp-search', 'leave-emp-search'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
     function populateEmployeeSelects() {
       const scoped = getScopedEmployees();
-      const opts = scoped.map(e => `<option value="${e.id}">${escapePayslipText(e.name)} (${escapePayslipText(e.code)}) — ${escapePayslipText(e.section)}</option>`).join('');
+      const opts = scoped.map(e => `<option value="${e.id}">${escapePayslipText(e.code)} — ${escapePayslipText(e.name)} (${escapePayslipText(e.section)}</option>`).join('');
       ['leave-emp-select', 'loan-emp-select', 'cust-emp-select', 'bonus-emp-select'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
-        el.innerHTML = opts || `<option value="">لا يوجد موظفون في نطاقك</option>`;
-        if (prev && scoped.some(e => e.id === Number(prev))) el.value = prev;
+        el.innerHTML = `<option value="">— اختر الموظف —</option>` + (opts || '');
+        if (!opts) el.innerHTML = `<option value="">لا يوجد موظفون في نطاقك</option>`;
+        el.value = (prev && scoped.some(e => e.id === Number(prev))) ? prev : '';
       });
       const psSel = document.getElementById('payslip-emp-select');
       if (psSel) {
@@ -5409,6 +5568,19 @@
       out.value = `${Math.round(amount).toLocaleString()} ج.م`;
     }
 
+    function bonusStatus(b) { return String(b.status || 'approved'); }
+    function isBonusActive(b) { return bonusStatus(b) === 'approved'; }
+    function bonusStageForCurrentUser(b) {
+      const st = bonusStatus(b);
+      if (st === 'pending_mgr' && canPenApproveMgr()) return 'mgr';
+      if (st === 'pending_hr' && canPenApproveHr()) return 'hr';
+      return '';
+    }
+    function bonusPushStep(b, action, note) {
+      if (!Array.isArray(b.steps)) b.steps = [];
+      b.steps.push({ at: new Date().toISOString(), by: penActorName(), action: action, note: note || '' });
+    }
+
     function addBonusRecord() {
       if (!canCurrentUserEditBonuses()) {
         showToast('ليس لديك صلاحية تسجيل أو تعديل المكافآت والحوافز', '🔒');
@@ -5419,6 +5591,10 @@
       const emp = employees.find(x => x.id === empId);
       if (!emp) { showToast('اختر موظفاً أولاً', '⚠️'); return; }
       const type = document.getElementById('bonus-type').value;
+      if (String(type).indexOf('حافز') === 0 && !canEdit('bonusesIncentives')) {
+        showToast('إضافة الحوافز مسموحة لمدير المصنع أو HR فقط — المكافآت متاحة لك', '🔒');
+        return;
+      }
       const mode = document.getElementById('bonus-calc-mode').value;
       const inputVal = Number(document.getElementById('bonus-input-val').value) || 0;
       const notes = document.getElementById('bonus-notes').value.trim();
@@ -5455,13 +5631,25 @@
         return;
       }
 
-      monthlyBonuses.unshift({
-        id: Date.now(), empId, cycle, type, mode, inputVal, formulaLabel, amount, notes: notes || '-'
-      });
+      const _bn = penActorName();
+      const _bt = new Date().toISOString();
+      const _brec = {
+        id: Date.now(), empId, cycle, type, mode, inputVal, formulaLabel, amount, notes: notes || '-',
+        createdBy: _bn, createdAt: _bt, status: 'pending_mgr',
+        steps: [{ at: _bt, by: _bn, action: 'إنشاء ' + (String(type).indexOf('حافز') === 0 ? 'حافز' : 'مكافأة'), note: notes || '' }]
+      };
+      if (canPenApproveHr()) {
+        _brec.status = 'approved'; _brec.hrApprovedBy = _bn; _brec.hrApprovedAt = _bt;
+        _brec.steps.push({ at: _bt, by: _bn, action: 'اعتماد نهائي (HR)' });
+      } else if (canPenApproveMgr()) {
+        _brec.status = 'pending_hr'; _brec.mgrApprovedBy = _bn; _brec.mgrApprovedAt = _bt;
+        _brec.steps.push({ at: _bt, by: _bn, action: 'اعتماد مدير المصنع' });
+      }
+      monthlyBonuses.unshift(_brec);
       document.getElementById('bonus-notes').value = '';
       persistAll();
       refreshAllViews();
-      showToast('تم اعتماد وإضافة المكافأة / الحافز بنجاح');
+      showToast(bonusStatus(_brec) === 'approved' ? 'تم اعتماد وإضافة المكافأة / الحافز بنجاح' : 'تم رفع الطلب — مستني اعتماد ' + (bonusStatus(_brec) === 'pending_mgr' ? 'مدير المصنع' : 'HR'));
     }
 
     function editBonusRecord(id) {
@@ -5485,6 +5673,44 @@
       document.getElementById('bonus-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
+    function approveBonusMgr(id) {
+      if (!canPenApproveMgr()) { showToast('الاعتماد في هذه المرحلة لمدير المصنع فقط', '🔒'); return; }
+      const b = monthlyBonuses.find(x => Number(x.id) === Number(id));
+      if (!b || bonusStatus(b) !== 'pending_mgr') { showToast('الطلب مش في مرحلة مدير المصنع', '⚠️'); return; }
+      b.status = 'pending_hr';
+      b.mgrApprovedBy = penActorName(); b.mgrApprovedAt = new Date().toISOString();
+      bonusPushStep(b, 'اعتماد مدير المصنع');
+      persistAll(); refreshAllViews();
+      showToast('تم اعتماد الطلب وإرساله لاعتماد HR');
+    }
+
+    function approveBonusHr(id) {
+      if (!canPenApproveHr()) { showToast('الاعتماد النهائي لـ HR فقط', '🔒'); return; }
+      const b = monthlyBonuses.find(x => Number(x.id) === Number(id));
+      if (!b || bonusStatus(b) !== 'pending_hr') { showToast('الطلب مش في مرحلة اعتماد HR', '⚠️'); return; }
+      if (b.mgrApprovedBy && b.mgrApprovedBy === penActorName() && !isMainAdmin()) {
+        showToast('مينفعش تعتمد نفس الطلب في المرحلتين — لازم شخص تاني', '🔒');
+        return;
+      }
+      b.status = 'approved';
+      b.hrApprovedBy = penActorName(); b.hrApprovedAt = new Date().toISOString();
+      bonusPushStep(b, 'اعتماد نهائي (HR)');
+      persistAll(); refreshAllViews();
+      showToast('تم الاعتماد النهائي، والمكافأة اتطبقت على الراتب');
+    }
+
+    function rejectBonusRecord(id) {
+      const b = monthlyBonuses.find(x => Number(x.id) === Number(id));
+      if (!b) return;
+      if (!bonusStageForCurrentUser(b)) { showToast('لا تملك صلاحية رفض الطلب في هذه المرحلة', '🔒'); return; }
+      if (!confirm('رفض هذا الطلب؟')) return;
+      b.status = 'rejected';
+      b.rejectedBy = penActorName(); b.rejectedAt = new Date().toISOString();
+      bonusPushStep(b, 'رفض الطلب');
+      persistAll(); refreshAllViews();
+      showToast('تم رفض الطلب');
+    }
+
     function resetBonusForm() {
       const idEl = document.getElementById('edit-bonus-id');
       if (idEl) idEl.value = '';
@@ -5499,6 +5725,9 @@
       const bEl = document.getElementById('btn-save-bonus');
       if (bEl) bEl.innerText = '+ اعتماد وإضافة المكافأة / الحافز للشهر';
       document.getElementById('btn-cancel-bonus-edit')?.classList.add('hidden');
+      const bs = document.getElementById('bonus-emp-select');
+      if (bs) bs.value = '';
+      clearEmpSearchInputs();
       calcBonusPreview();
     }
 
@@ -5516,6 +5745,18 @@
 
     // --- DEPARTMENT-WIDE INCENTIVES WITH PER-EMPLOYEE OVERRIDES ---
     let _deptIncRows = [];
+
+    function applyBonusTypePermissions() {
+      const sel = document.getElementById('bonus-type');
+      if (!sel) return;
+      const allowInc = canEdit('bonusesIncentives');
+      Array.from(sel.options).forEach(o => {
+        const isInc = String(o.value).indexOf('حافز') === 0;
+        o.hidden = isInc && !allowInc;
+        o.disabled = isInc && !allowInc;
+      });
+      if (!allowInc && String(sel.value).indexOf('حافز') === 0) sel.value = 'مكافأة تشجيعية';
+    }
 
     function initDeptIncentiveSelect() {
       const sel = document.getElementById('deptinc-dept');
@@ -5666,6 +5907,9 @@
         if (amt <= 0) return;
         monthlyBonuses = monthlyBonuses.filter(b => !(Number(b.empId) === Number(r.empId) && b.cycle === cycle && b.type === 'حافز إدارة'));
         monthlyBonuses.unshift({
+          status: canPenApproveHr() ? 'approved' : 'pending_hr',
+          createdBy: penActorName(), createdAt: new Date().toISOString(),
+          steps: [{ at: new Date().toISOString(), by: penActorName(), action: canPenApproveHr() ? 'اعتماد نهائي (HR)' : 'حافز إدارة — بانتظار HR' }],
           id: stamp + i, empId: r.empId, cycle: cycle, type: 'حافز إدارة', mode: 'percent',
           inputVal: Number(r.pct) || 0,
           formulaLabel: 'حافز إدارة ' + (Number(r.pct) || 0) + '% من الأساسي' + (prorate && (r.lost || 0) > 0 ? ' (بعد خصم ' + r.lost + ' يوم من ' + r.working + ')' : ''),
@@ -5681,6 +5925,7 @@
 
     function renderBonusesTable() {
       initDeptIncentiveSelect();
+      applyBonusTypePermissions();
       const tbody = document.getElementById('bonuses-tbody');
       if (!tbody) return;
       const cycle = getBonusCycle();
@@ -5703,6 +5948,16 @@
                 <td class="p-3 text-slate-600">${escapePayslipText(b.notes)}</td>
                 <td class="p-3 font-black text-emerald-700">+ ${Number(b.amount).toLocaleString()} ج.م</td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+                  ${(() => {
+                    const st = bonusStatus(b);
+                    const meta = { pending_mgr: ['بانتظار مدير المصنع','bg-amber-100 text-amber-900'], pending_hr: ['بانتظار HR','bg-blue-100 text-blue-900'], approved: ['معتمد','bg-emerald-100 text-emerald-900'], rejected: ['مرفوض','bg-slate-200 text-slate-600'] }[st] || ['معتمد','bg-emerald-100 text-emerald-900'];
+                    const stage = bonusStageForCurrentUser(b);
+                    let btns = `<span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ${meta[1]}">${meta[0]}</span>`;
+                    if (stage === 'mgr') btns += ` <button onclick="approveBonusMgr(${b.id})" class="px-2 py-1 rounded-lg bg-blue-600 text-white font-bold text-[11px]">اعتماد</button>`;
+                    if (stage === 'hr') btns += ` <button onclick="approveBonusHr(${b.id})" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[11px]">اعتماد نهائي</button>`;
+                    if (stage) btns += ` <button onclick="rejectBonusRecord(${b.id})" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold text-[11px]">رفض</button>`;
+                    return btns;
+                  })()}
                   ${canEdit ? `<button onclick="editBonusRecord(${b.id})" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
                   <button onclick="deleteBonusRecord(${b.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '<span class="text-slate-400 text-[11px]">عرض فقط</span>'}
                 </td>
@@ -5886,7 +6141,7 @@
       const unexcusedDedDays = calculateUnexcusedDeductionDays(unexcused, unexcusedRateMode);
       const absDedVal = (unexcusedDedDays + excused) * dayRate;
 
-      const empBonus = monthlyBonuses.filter(b => b.empId === empId && b.cycle === cycle).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const empBonus = monthlyBonuses.filter(b => b.empId === empId && b.cycle === cycle && isBonusActive(b)).reduce((s, b) => s + (Number(b.amount) || 0), 0);
       const loanDed = loans.filter(l => l.empId === empId && !l.settled && Number(l.remaining ?? l.amount) > 0).reduce((s, l) => {
         const rem = Number(l.remaining ?? l.amount) || 0;
         return s + (l.kind === 'monthly' ? rem : Math.min(rem, Number(l.installment) || rem));
@@ -6299,7 +6554,7 @@
 
     function getPayrollRowData(e, cycle) {
       const att = getEmployeeCycleAttendanceTotals(e.id, cycle);
-      const bonusRecs = monthlyBonuses.filter(b => b.empId === e.id && b.cycle === cycle);
+      const bonusRecs = monthlyBonuses.filter(b => b.empId === e.id && b.cycle === cycle && isBonusActive(b));
       const incentives = bonusRecs.filter(b => String(b.type || '').indexOf('حافز') === 0).reduce((s, b) => s + (Number(b.amount) || 0), 0);
       const rewards = bonusRecs.filter(b => String(b.type || '').indexOf('حافز') !== 0).reduce((s, b) => s + (Number(b.amount) || 0), 0);
       const bonus = incentives + rewards;
@@ -6364,7 +6619,7 @@
         const att = getEmployeeCycleAttendanceTotals(e.id, cycle);
         sumOt += att.otAmount;
         sumAbs += att.absDeductionAmount;
-        const _brecs = monthlyBonuses.filter(b => b.empId === e.id && b.cycle === cycle);
+        const _brecs = monthlyBonuses.filter(b => b.empId === e.id && b.cycle === cycle && isBonusActive(b));
         sumBon += _brecs.reduce((s, b) => s + (Number(b.amount) || 0), 0);
         sumInc += _brecs.filter(b => String(b.type || '').indexOf('حافز') === 0).reduce((s, b) => s + (Number(b.amount) || 0), 0);
         sumPen += getEmpPenaltyTotal(e.id, cycle);
@@ -6646,6 +6901,255 @@
       showToast('تم حذف الخصم');
     }
 
+
+    // ================= الطلبات والاقتراحات + بياناتي =================
+    function salReqStatus(r) { return String(r.status || 'pending_fm'); }
+
+    function renderRequestsTab() {
+      const formCard = document.getElementById('sal-req-form');
+      if (formCard) formCard.classList.toggle('hidden', !canEdit('salaryPropose'));
+      const dataCard = document.getElementById('data-req-form');
+      if (dataCard) dataCard.classList.toggle('hidden', !canEdit('requestCorrection'));
+      const empSel = document.getElementById('sal-req-emp');
+      const dataSel = document.getElementById('data-req-emp');
+      const scoped = getScopedEmployees();
+      const _opts = scoped.map(e => '<option value="' + e.id + '">' + escapePayslipText(e.code) + ' — ' + escapePayslipText(e.name) + '</option>').join('');
+      if (empSel) {
+        const prev = empSel.value;
+        empSel.innerHTML = '<option value="">— اختر الموظف —</option>' + _opts;
+        if (prev && scoped.some(e => String(e.id) === String(prev))) empSel.value = prev;
+      }
+      if (dataSel) {
+        const own = myEmployeeRecord();
+        if (own && !canEdit('editEmp')) {
+          dataSel.innerHTML = '<option value="' + own.id + '">' + escapePayslipText(own.code) + ' — ' + escapePayslipText(own.name) + '</option>';
+        } else {
+          const prevD = dataSel.value;
+          dataSel.innerHTML = '<option value="">— اختر الموظف —</option>' + _opts;
+          if (prevD && scoped.some(e => String(e.id) === String(prevD))) dataSel.value = prevD;
+        }
+      }
+      const curBox = document.getElementById('sal-req-current');
+      if (curBox && empSel) {
+        const e = employees.find(x => Number(x.id) === Number(empSel.value));
+        curBox.textContent = e ? 'الراتب الحالي: ' + (Number(e.salary) || 0).toLocaleString() + ' ج.م' : 'الراتب الحالي: -';
+      }
+
+      const list = salaryRequests.filter(r => {
+        const e = employees.find(x => Number(x.id) === Number(r.empId));
+        return e && isEmployeeInUserScope(e, currentUser);
+      }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const mine = list.filter(r => {
+        const st = salReqStatus(r);
+        return (st === 'pending_fm' && canEdit('salaryApproveFm')) || (st === 'pending_hr' && canEdit('salaryApproveHr'));
+      }).length;
+      const badge = document.getElementById('sal-req-badge');
+      if (badge) badge.textContent = mine > 0 ? mine + ' بانتظار اعتمادك' : '';
+
+      const host = document.getElementById('sal-req-list');
+      if (host) {
+        host.innerHTML = list.length ? list.map(r => {
+          const e = employees.find(x => Number(x.id) === Number(r.empId));
+          const st = salReqStatus(r);
+          const meta = {
+            pending_fm: ['بانتظار مدير المصنع', 'bg-amber-100 text-amber-900'],
+            pending_hr: ['بانتظار اعتماد HR', 'bg-blue-100 text-blue-900'],
+            approved: ['معتمد ومطبق', 'bg-emerald-100 text-emerald-900'],
+            rejected: ['مرفوض', 'bg-slate-200 text-slate-600']
+          }[st] || ['بانتظار مدير المصنع', 'bg-amber-100 text-amber-900'];
+          let acts = '';
+          if (st === 'pending_fm' && canEdit('salaryApproveFm')) {
+            acts += '<button onclick="approveSalaryFm(' + r.id + ')" class="px-2 py-1 rounded-lg bg-blue-600 text-white font-extrabold text-[10px]">اعتماد</button> ';
+            acts += '<button onclick="adjustSalaryFm(' + r.id + ')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-extrabold text-[10px]">تعديل ثم اعتماد</button> ';
+          }
+          if (st === 'pending_hr' && canEdit('salaryApproveHr')) {
+            acts += '<button onclick="approveSalaryHr(' + r.id + ')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[10px]">اعتماد نهائي</button> ';
+          }
+          if ((st === 'pending_fm' || st === 'pending_hr') && (canEdit('salaryApproveFm') || canEdit('salaryApproveHr'))) {
+            acts += '<button onclick="rejectSalaryRequest(' + r.id + ')" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-[10px]">رفض</button>';
+          }
+          return '<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
+            '<div><div class="font-extrabold text-slate-900">' + escapePayslipText(e ? e.name : '-') + ' <span class="text-[10px] text-slate-500">(' + escapePayslipText(e ? e.code : '') + ')</span></div>' +
+            '<div class="text-[11px] font-bold text-slate-600">من ' + (Number(r.currentSalary) || 0).toLocaleString() + ' إلى <span class="text-indigo-800">' + (Number(r.finalSalary || r.proposedSalary) || 0).toLocaleString() + '</span> ج.م' +
+            (r.note ? ' — ' + escapePayslipText(r.note) : '') + '</div>' +
+            '<div class="text-[10px] text-slate-500 font-bold">اقترحه: ' + escapePayslipText(r.createdBy || '-') + (r.fmBy ? ' • مدير المصنع: ' + escapePayslipText(r.fmBy) : '') + (r.hrBy ? ' • HR: ' + escapePayslipText(r.hrBy) : '') + '</div></div>' +
+            '<div class="flex items-center gap-1 flex-wrap"><span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ' + meta[1] + '">' + meta[0] + '</span>' + acts + '</div>' +
+            '</div>';
+        }).join('') : '<div class="text-center text-slate-400 font-bold p-4">لا توجد اقتراحات</div>';
+      }
+
+      const dlist = dataRequests.filter(r => {
+        const e = employees.find(x => Number(x.id) === Number(r.empId));
+        return e && isEmployeeInUserScope(e, currentUser);
+      }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const openCount = dlist.filter(r => r.status !== 'resolved').length;
+      const dbadge = document.getElementById('data-req-badge');
+      if (dbadge) dbadge.textContent = openCount > 0 ? openCount + ' مفتوح' : '';
+      const dhost = document.getElementById('data-req-list');
+      if (dhost) {
+        dhost.innerHTML = dlist.length ? dlist.map(r => {
+          const e = employees.find(x => Number(x.id) === Number(r.empId));
+          const done = r.status === 'resolved';
+          return '<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2' + (done ? ' opacity-60' : '') + '">' +
+            '<div><div class="font-extrabold text-slate-900">' + escapePayslipText(e ? e.name : '-') + ' <span class="text-[10px] text-slate-500">(' + escapePayslipText(e ? e.code : '') + ')</span></div>' +
+            '<div class="text-[11px] font-bold text-slate-600">' + escapePayslipText(r.note || '') + '</div>' +
+            '<div class="text-[10px] text-slate-500 font-bold">رفعه: ' + escapePayslipText(r.createdBy || '-') + ' — ' + escapePayslipText(String(r.createdAt || '').slice(0, 10)) + '</div></div>' +
+            '<div class="flex gap-1">' + (done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-[10px]">تم</span>' :
+              (canEdit('editEmp') ? '<button onclick="resolveDataRequest(' + r.id + ')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[10px]">تم التصحيح</button>' : '')) + '</div>' +
+            '</div>';
+        }).join('') : '<div class="text-center text-slate-400 font-bold p-4">لا توجد طلبات</div>';
+      }
+    }
+
+    function submitSalaryRequest() {
+      if (!canEdit('salaryPropose')) { showToast('غير مسموح لك باقتراح تعديل راتب', '🔒'); return; }
+      const empId = Number(document.getElementById('sal-req-emp').value);
+      const emp = employees.find(e => Number(e.id) === empId);
+      if (!emp) { showToast('اختر الموظف أولاً', '⚠️'); return; }
+      const proposed = Number(document.getElementById('sal-req-amount').value) || 0;
+      if (proposed <= 0) { showToast('أدخل الراتب المقترح', '⚠️'); return; }
+      const note = (document.getElementById('sal-req-note').value || '').trim();
+      salaryRequests.unshift({
+        id: Date.now(), empId: empId, currentSalary: Number(emp.salary) || 0, proposedSalary: proposed,
+        note: note, createdBy: penActorName(), createdAt: new Date().toISOString(), status: 'pending_fm', steps: []
+      });
+      document.getElementById('sal-req-amount').value = '';
+      document.getElementById('sal-req-note').value = '';
+      persistAll(); refreshAllViews();
+      showToast('تم رفع الاقتراح لمدير المصنع');
+    }
+
+    function approveSalaryFm(id) {
+      if (!canEdit('salaryApproveFm')) { showToast('اعتماد هذه المرحلة لمدير المصنع فقط', '🔒'); return; }
+      const r = salaryRequests.find(x => Number(x.id) === Number(id));
+      if (!r || salReqStatus(r) !== 'pending_fm') return;
+      r.status = 'pending_hr';
+      r.fmBy = penActorName(); r.fmAt = new Date().toISOString();
+      r.finalSalary = Number(r.proposedSalary) || 0;
+      persistAll(); refreshAllViews();
+      showToast('تم الاعتماد وإرساله لـ HR');
+    }
+
+    function adjustSalaryFm(id) {
+      if (!canEdit('salaryApproveFm')) { showToast('غير مسموح', '🔒'); return; }
+      const r = salaryRequests.find(x => Number(x.id) === Number(id));
+      if (!r || salReqStatus(r) !== 'pending_fm') return;
+      const val = prompt('الراتب بعد التعديل (ج.م):', String(r.proposedSalary));
+      if (val === null) return;
+      const num = Number(val);
+      if (!num || num <= 0) { showToast('قيمة غير صحيحة', '⚠️'); return; }
+      r.status = 'pending_hr';
+      r.fmBy = penActorName(); r.fmAt = new Date().toISOString();
+      r.finalSalary = num;
+      r.fmAdjusted = true;
+      persistAll(); refreshAllViews();
+      showToast('تم تعديل الراتب واعتماده، وراح لـ HR');
+    }
+
+    function approveSalaryHr(id) {
+      if (!canEdit('salaryApproveHr')) { showToast('الاعتماد النهائي لـ HR فقط', '🔒'); return; }
+      const r = salaryRequests.find(x => Number(x.id) === Number(id));
+      if (!r || salReqStatus(r) !== 'pending_hr') return;
+      const emp = employees.find(e => Number(e.id) === Number(r.empId));
+      if (!emp) return;
+      const newSal = Number(r.finalSalary || r.proposedSalary) || 0;
+      const oldSal = Number(emp.salary) || 0;
+      emp.salary = newSal;
+      salaryHistory.unshift({
+        id: Date.now(), empId: emp.id, from: oldSal, to: newSal,
+        fromAllow: ['allowTransport','allowHousing','allowNature','allowOther'].reduce((t,k) => t + (Number(emp[k]) || 0), 0),
+        toAllow: ['allowTransport','allowHousing','allowNature','allowOther'].reduce((t,k) => t + (Number(emp[k]) || 0), 0),
+        at: new Date().toISOString(), by: penActorName()
+      });
+      r.status = 'approved';
+      r.hrBy = penActorName(); r.hrAt = new Date().toISOString();
+      persistAll(); refreshAllViews();
+      showToast('تم اعتماد التعديل وتطبيقه على راتب الموظف');
+    }
+
+    function rejectSalaryRequest(id) {
+      const r = salaryRequests.find(x => Number(x.id) === Number(id));
+      if (!r) return;
+      if (!confirm('رفض اقتراح تعديل الراتب؟')) return;
+      r.status = 'rejected';
+      r.rejectedBy = penActorName(); r.rejectedAt = new Date().toISOString();
+      persistAll(); refreshAllViews();
+      showToast('تم رفض الاقتراح');
+    }
+
+    function submitDataRequest() {
+      if (!canEdit('requestCorrection')) { showToast('غير مسموح', '🔒'); return; }
+      const sel = document.getElementById('data-req-emp');
+      const empId = Number(sel ? sel.value : 0);
+      const emp = employees.find(e => Number(e.id) === empId);
+      if (!emp) { showToast('اختر الموظف', '⚠️'); return; }
+      const note = (document.getElementById('data-req-note').value || '').trim();
+      if (!note) { showToast('اكتب الملاحظة المطلوب تصحيحها', '⚠️'); return; }
+      dataRequests.unshift({
+        id: Date.now(), empId: empId, note: note, createdBy: penActorName(),
+        createdAt: new Date().toISOString(), status: 'open'
+      });
+      document.getElementById('data-req-note').value = '';
+      persistAll(); refreshAllViews();
+      showToast('تم رفع طلب التصحيح');
+    }
+
+    function resolveDataRequest(id) {
+      const r = dataRequests.find(x => Number(x.id) === Number(id));
+      if (!r) return;
+      r.status = 'resolved';
+      r.resolvedBy = penActorName(); r.resolvedAt = new Date().toISOString();
+      persistAll(); refreshAllViews();
+      showToast('تم إغلاق الطلب');
+    }
+
+    function myEmployeeRecord() {
+      if (!currentUser) return null;
+      const linked = Number(currentUser.empId) || 0;
+      if (linked) return employees.find(e => Number(e.id) === linked) || null;
+      const byName = employees.find(e => String(e.name || '').trim() === String(currentUser.displayName || '').trim());
+      return byName || null;
+    }
+
+    function renderMySpaceTab() {
+      const host = document.getElementById('myspace-content');
+      if (!host) return;
+      const emp = myEmployeeRecord();
+      if (!emp) {
+        host.innerHTML = '<div class="bg-white p-8 rounded-2xl border border-dashed text-center font-extrabold text-slate-600">حسابك مش مربوط بملف موظف. اطلب من HR يربط حسابك.</div>';
+        return;
+      }
+      const cycle = (document.getElementById('cycle-select') || {}).value || '2026-12';
+      const d = buildPayslipData(emp, cycle);
+      const ent = computeLeaveEntitlement(emp);
+      const ann = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
+      const cas = emp.casualBalance !== undefined ? emp.casualBalance : ent.casual;
+      const allowTotal = d.allowTotal;
+      host.innerHTML =
+        '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">' +
+          '<div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">' +
+            '<div><div class="text-lg font-black text-slate-900">' + escapePayslipText(emp.name) + '</div>' +
+            '<div class="text-xs font-bold text-slate-600">' + escapePayslipText(emp.title || '') + ' — ' + escapePayslipText(emp.dept || '') + (emp.section ? ' / ' + escapePayslipText(emp.section) : '') + '</div></div>' +
+            '<div class="text-xs font-mono font-bold text-slate-500">كود: ' + escapePayslipText(emp.code) + '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">' +
+            '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="font-bold text-slate-600">الأساسي</div><div class="text-lg font-black text-emerald-900">' + (Number(emp.salary) || 0).toLocaleString() + ' ج.م</div></div>' +
+            '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="font-bold text-slate-600">البدلات</div><div class="text-lg font-black text-emerald-900">' + allowTotal.toLocaleString() + ' ج.م</div></div>' +
+            '<div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><div class="font-bold text-slate-600">صافي الدورة الحالية</div><div class="text-lg font-black text-blue-900">' + d.netSalary.toLocaleString() + ' ج.م</div></div>' +
+            '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="font-bold text-slate-600">رصيد الإجازات</div><div class="text-lg font-black text-amber-900">' + ann + ' اعتيادي / ' + cas + ' عارضة</div></div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">' +
+            '<div class="border border-slate-200 rounded-xl p-3"><div class="font-extrabold text-slate-800 mb-1">التأمينات</div><div class="font-bold text-slate-600">' + escapePayslipText(emp.socStatus || 'مؤمن عليه') + (emp.socNum ? ' — رقم: ' + escapePayslipText(emp.socNum) : '') + '</div><div class="font-bold text-slate-600">التأمين الصحي: ' + escapePayslipText(emp.healthStatus || 'غير مسجل') + '</div></div>' +
+            '<div class="border border-slate-200 rounded-xl p-3"><div class="font-extrabold text-slate-800 mb-1">بياناتي الأساسية</div><div class="font-bold text-slate-600">الرقم القومي: ' + escapePayslipText(emp.nationalId || '-') + '</div><div class="font-bold text-slate-600">تاريخ التعيين: ' + escapePayslipText(emp.hireDate || '-') + '</div></div>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-2 pt-2">' +
+            '<button onclick="switchTab(\'requests\')" class="px-4 py-3 rounded-xl bg-amber-700 text-white font-extrabold text-sm">في ملاحظة في بياناتي؟ اطلب تصحيح</button>' +
+            '<button onclick="switchTab(\'leaves\')" class="px-4 py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">تقديم طلب إجازة</button>' +
+          '</div>' +
+          '<div class="text-[11px] font-bold text-slate-500">البيانات للعرض فقط — مفيش تعديل من هنا.</div>' +
+        '</div>';
+    }
+
     function renderPenaltiesTab() {
       const tb = document.getElementById('pen-tbody');
       if (!tb) return;
@@ -6739,7 +7243,7 @@
         const allowTotal = getEmpAllowancesTotal(e);
         const gross = getEmpGrossSalary(e);
         const att = getEmployeeCycleAttendanceTotals(e.id, cycle);
-        const empBonus = monthlyBonuses.filter(b => b.empId === e.id && b.cycle === cycle).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+        const empBonus = monthlyBonuses.filter(b => b.empId === e.id && b.cycle === cycle && isBonusActive(b)).reduce((s, b) => s + (Number(b.amount) || 0), 0);
         const loanDed = loans.filter(l => l.empId === e.id && !l.settled && Number(l.remaining ?? l.amount) > 0).reduce((s, l) => {
           const rem = Number(l.remaining ?? l.amount) || 0;
           return s + (l.kind === 'monthly' ? rem : Math.min(rem, Number(l.installment) || rem));
@@ -6813,7 +7317,7 @@
       const gross = basic + allowTotal;
 
       const att = getEmployeeCycleAttendanceTotals(emp.id, cycle);
-      const bonusesList = monthlyBonuses.filter(b => b.empId === emp.id && b.cycle === cycle);
+      const bonusesList = monthlyBonuses.filter(b => b.empId === emp.id && b.cycle === cycle && isBonusActive(b));
       const incentivesList = bonusesList.filter(b => String(b.type || '').indexOf('حافز') === 0);
       const rewardsList = bonusesList.filter(b => String(b.type || '').indexOf('حافز') !== 0);
       const incentivesTotal = incentivesList.reduce((s, b) => s + (Number(b.amount) || 0), 0);
@@ -7319,6 +7823,9 @@
       if (bEl) bEl.innerText = 'رفع الطلب للمدير المباشر';
       document.getElementById('btn-cancel-leave-edit')?.classList.add('hidden');
       document.getElementById('leave-weekend-msg')?.classList.add('hidden');
+      const ls = document.getElementById('leave-emp-select');
+      if (ls) ls.value = '';
+      clearEmpSearchInputs();
       updateLeaveEmpHint();
     }
 
@@ -10262,7 +10769,7 @@
       const cycle = document.getElementById('cycle-select')?.value || '2026-12';
       const totalBonuses = monthlyBonuses.filter(b => {
         const emp = employees.find(x => x.id === b.empId);
-        return emp && isEmployeeInUserScope(emp, currentUser) && b.cycle === cycle;
+        return emp && isEmployeeInUserScope(emp, currentUser) && b.cycle === cycle && isBonusActive(b);
       }).reduce((s, b) => s + (Number(b.amount) || 0), 0);
       const totalMonthlyLoans = loans.filter(l => {
         const emp = employees.find(x => x.id === l.empId);
@@ -10425,6 +10932,8 @@
       renderBankTab();
       renderCashTab();
       renderUsersTable();
+      renderRequestsTab();
+      renderMySpaceTab();
       applyNavPermissions();
       applyReadOnlyBanners();
     }
