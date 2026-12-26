@@ -808,7 +808,10 @@
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
             <div class="flex items-center justify-between border-b pb-2">
               <h4 class="font-extrabold text-sm text-slate-900">حركات الدورة (خصومات واستردادات)</h4>
-              <div id="pen-total-badge" class="font-black text-rose-800"></div>
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-1 text-[10px] font-extrabold text-slate-600"><input type="checkbox" id="pen-only-pending" onchange="renderPenaltiesTab()" class="accent-rose-600" /> بانتظار الاعتماد فقط</label>
+                <div id="pen-total-badge" class="font-black text-rose-800"></div>
+              </div>
             </div>
             <div class="overflow-x-auto border rounded-xl max-h-[520px] overflow-y-auto">
               <table class="w-full text-[11px]">
@@ -822,7 +825,7 @@
                     <th class="p-2">المبلغ (ج.م)</th>
                     <th class="p-2">التاريخ</th>
                     <th class="p-2 text-right">السبب</th>
-                    <th class="p-2">حذف</th>
+                    <th class="p-2">الاعتماد</th>
                   </tr>
                 </thead>
                 <tbody id="pen-tbody" class="divide-y divide-slate-100"></tbody>
@@ -1531,38 +1534,7 @@
                 </div>
               </div>
 
-              <div class="space-y-1">
-                <div class="text-[10px] font-black text-slate-500">عام والموظفون</div>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard" checked class="accent-emerald-600" /> عرض الرئيسية والمؤشرات العامة</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-employees" checked class="accent-emerald-600" /> عرض سجل الموظفين</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-emp" class="accent-emerald-600" /> إضافة وتعديل وحذف الموظفين والهيكل</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-export-emp" class="accent-emerald-600" /> تصدير سجل الموظفين (Excel)</label>
-              </div>
-
-              <div class="space-y-1 pt-1 border-t border-slate-200">
-                <div class="text-[10px] font-black text-slate-500">البصمة والرواتب</div>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-salary" class="accent-emerald-600" /> عرض الرواتب وحاسبة البصمة</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-attendance" class="accent-emerald-600" /> فتح شاشة البصمة والحضور والانصراف (عرض فقط)</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-edit-att" class="accent-emerald-600" /> تسجيل/تعديل الإضافي والسهرات والغياب</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-bonuses" class="accent-emerald-600" /> إضافة واعتماد المكافآت والحوافز</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-deductions" class="accent-emerald-600" /> إضافة الخصومات والجزاءات</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-export-payroll" class="accent-emerald-600" /> تصدير كشف الرواتب الشهري (Excel)</label>
-              </div>
-
-              <div class="space-y-1 pt-1 border-t border-slate-200">
-                <div class="text-[10px] font-black text-slate-500">الإجازات ومسار الاعتماد</div>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-leaves" checked class="accent-emerald-600" /> عرض وتقديم طلبات الإجازات</label>
-                <label class="flex items-center gap-2 text-blue-900 font-extrabold"><input type="checkbox" id="perm-approve-mgr" class="accent-blue-600" /> موافقة المدير المباشر على إجازات نطاقه</label>
-                <label class="flex items-center gap-2 text-emerald-900 font-extrabold"><input type="checkbox" id="perm-approve-hr" class="accent-emerald-600" /> الاعتماد النهائي للإجازات وخصم الرصيد (HR)</label>
-              </div>
-
-              <div class="space-y-1 pt-1 border-t border-slate-200">
-                <div class="text-[10px] font-black text-slate-500">أقسام أخرى</div>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-loans" class="accent-emerald-600" /> إدارة السُلف والأقساط الشهرية</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-custody" class="accent-emerald-600" /> إدارة العُهد ومهمات الوقاية</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="perm-insurance" class="accent-emerald-600" /> عرض وإدارة التأمينات الاجتماعية والتأمين الصحي</label>
-                <label class="hidden flex items-center gap-2"><input type="checkbox" id="perm-users" class="accent-emerald-600" /> إدارة المستخدمين والصلاحيات (حصري لمدير النظام)</label>
-              </div>
+              <div id="perms-grid" class="space-y-2"></div>
             </div>
             <button onclick="saveSystemUser()" class="w-full py-2.5 rounded-xl bg-[#153e2e] hover:bg-[#1e543f] text-white font-extrabold">
               حفظ بيانات وصلاحيات المستخدم
@@ -3063,6 +3035,149 @@
       return status === 'معتمدة نهائياً (HR)' || status === 'معتمدة';
     }
 
+    const PERM_MODULES = [
+      { section: 'الرئيسية والموظفون', rows: [
+        { label: 'الرئيسية والمؤشرات العامة', view: 'dashboard' },
+        { label: 'سجل الموظفين والهيكل', view: 'employees', edit: 'editEmp', editLbl: 'إضافة/تعديل/حذف' },
+        { label: 'الأساسي والبدلات (المرتبات)', view: 'salary', edit: 'editSalary', editLbl: 'تعديل الأساسي والبدلات' },
+        { label: 'تصدير سجل الموظفين Excel', view: 'exportEmp' }
+      ]},
+      { section: 'الحضور والرواتب', rows: [
+        { label: 'شاشة الحضور والانصراف (البصمة)', view: 'attendance', edit: 'editAtt', editLbl: 'تسجيل وتعديل' },
+        { label: 'كشف الرواتب والقسيمة', view: 'viewPayroll' },
+        { label: 'تصدير كشف الرواتب Excel', view: 'exportPayroll' }
+      ]},
+      { section: 'الخصومات والمكافآت', rows: [
+        { label: 'الخصومات والجزاءات والاستردادات', view: 'viewDeductions', edit: 'deductions', editLbl: 'إضافة خصم/استرداد' },
+        { label: 'اعتماد الخصومات — مدير المصنع', approve: 'penApproveMgr' },
+        { label: 'اعتماد الخصومات — نهائي (HR)', approve: 'penApproveHr' },
+        { label: 'المكافآت والحوافز', view: 'viewBonuses', edit: 'bonuses', editLbl: 'إضافة مكافأة/حافز' }
+      ]},
+      { section: 'الإجازات', rows: [
+        { label: 'الإجازات (عرض السجل)', view: 'leaves' },
+        { label: 'تقديم طلب إجازة', edit: 'leavesSubmit' },
+        { label: 'موافقة المدير المباشر', approve: 'approveMgr' },
+        { label: 'الاعتماد النهائي (HR)', approve: 'approveHr' }
+      ]},
+      { section: 'السُلف والعُهد والتأمينات', rows: [
+        { label: 'السُلف والأقساط', view: 'viewLoans', edit: 'loans', editLbl: 'إدارة السُلف' },
+        { label: 'العُهد ومهمات الوقاية', view: 'viewCustody', edit: 'custody', editLbl: 'إدارة العُهد' },
+        { label: 'التأمينات والتأمين الصحي', view: 'viewInsurance', edit: 'insurance', editLbl: 'إدارة التأمينات' }
+      ]},
+      { section: 'النظام', rows: [
+        { label: 'إدارة المستخدمين والصلاحيات', view: 'users' }
+      ]}
+    ];
+
+    const PERM_ALL_KEYS = (function () {
+      const keys = [];
+      PERM_MODULES.forEach(sec => sec.rows.forEach(r => {
+        ['view', 'edit', 'approve'].forEach(k => { if (r[k] && keys.indexOf(r[k]) === -1) keys.push(r[k]); });
+      }));
+      return keys;
+    })();
+
+    const PERM_FALLBACK = {
+      viewDeductions: ['deductions'], viewBonuses: ['bonuses'], viewLoans: ['loans'],
+      viewCustody: ['custody'], viewInsurance: ['insurance'], viewPayroll: ['salary'],
+      leavesSubmit: ['leaves'], editSalary: ['editEmp'], editAtt: ['salary']
+    };
+
+    const TAB_VIEW_KEY = {
+      dashboard: 'dashboard', employees: 'employees', exited: 'employees',
+      attendance: 'attendance', payroll: 'viewPayroll', payslip: 'viewPayroll',
+      deductions: 'viewDeductions', bonuses: 'viewBonuses', leaves: 'leaves',
+      loans: 'viewLoans', custody: 'viewCustody', insurance: 'viewInsurance',
+      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', users: 'users'
+    };
+
+    const TAB_EDIT_KEY = {
+      employees: 'editEmp', attendance: 'editAtt', deductions: 'deductions', bonuses: 'bonuses',
+      leaves: 'leavesSubmit', loans: 'loans', custody: 'custody', insurance: 'insurance',
+      'health-insurance': 'insurance', users: 'users'
+    };
+
+    function isMainAdmin() { return Boolean(currentUser && Number(currentUser.id) === 1); }
+
+    function permValue(perms, key) {
+      const p = perms || {};
+      if (p[key] !== undefined) return Boolean(p[key]);
+      const fb = PERM_FALLBACK[key] || [];
+      for (let i = 0; i < fb.length; i++) {
+        if (p[fb[i]] !== undefined) return Boolean(p[fb[i]]);
+      }
+      return false;
+    }
+
+    function canView(key) {
+      if (isMainAdmin()) return true;
+      return permValue(currentUser ? currentUser.perms : {}, key);
+    }
+
+    function canEdit(key) {
+      if (isMainAdmin()) return true;
+      return permValue(currentUser ? currentUser.perms : {}, key);
+    }
+
+    function renderPermsGrid() {
+      const host = document.getElementById('perms-grid');
+      if (!host) return;
+      let html = '';
+      PERM_MODULES.forEach(sec => {
+        html += '<div class="border border-slate-200 rounded-xl overflow-hidden bg-white">' +
+          '<div class="bg-slate-100 px-3 py-1 text-[10px] font-black text-slate-700">' + sec.section + '</div>' +
+          '<div class="divide-y divide-slate-100">';
+        sec.rows.forEach(r => {
+          html += '<div class="flex items-center justify-between gap-2 px-3 py-1.5">' +
+            '<div class="text-[11px] font-bold text-slate-800">' + r.label + '</div>' +
+            '<div class="flex items-center gap-3 text-[10px] font-extrabold whitespace-nowrap">' +
+            (r.view ? '<label class="flex items-center gap-1 text-slate-700"><input type="checkbox" id="perm-' + r.view + '" class="accent-emerald-600" /> عرض</label>' : '') +
+            (r.edit ? '<label class="flex items-center gap-1 text-blue-800"><input type="checkbox" id="perm-' + r.edit + '" class="accent-blue-600" /> ' + (r.editLbl || 'تعديل') + '</label>' : '') +
+            (r.approve ? '<label class="flex items-center gap-1 text-purple-800"><input type="checkbox" id="perm-' + r.approve + '" class="accent-purple-600" /> اعتماد</label>' : '') +
+            '</div></div>';
+        });
+        html += '</div></div>';
+      });
+      host.innerHTML = html;
+    }
+
+    function ensurePermsGrid() {
+      const host = document.getElementById('perms-grid');
+      if (host && !host.children.length) renderPermsGrid();
+    }
+
+    function setPermCheckboxes(perms) {
+      PERM_ALL_KEYS.forEach(k => {
+        const el = document.getElementById('perm-' + k);
+        if (el) el.checked = permValue(perms, k);
+      });
+      const usersEl = document.getElementById('perm-users');
+      if (usersEl) usersEl.checked = Boolean(perms && perms.users);
+    }
+
+    function applyNavPermissions() {
+      Object.keys(TAB_VIEW_KEY).forEach(t => {
+        const btn = document.getElementById('nav-' + t);
+        if (btn) btn.style.display = canView(TAB_VIEW_KEY[t]) ? '' : 'none';
+      });
+    }
+
+    function applyReadOnlyBanners() {
+      document.querySelectorAll('[data-ro-banner]').forEach(el => el.remove());
+      Object.keys(TAB_EDIT_KEY).forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        if (!sec) return;
+        const vk = TAB_VIEW_KEY[t];
+        if (vk && !canView(vk)) return;
+        if (canEdit(TAB_EDIT_KEY[t])) return;
+        const div = document.createElement('div');
+        div.setAttribute('data-ro-banner', '1');
+        div.className = 'bg-amber-50 border border-amber-300 text-amber-900 font-extrabold text-xs rounded-2xl px-4 py-2';
+        div.textContent = '🔒 وضع العرض فقط — مفيش صلاحية إضافة أو تعديل في الشاشة دي.';
+        sec.insertBefore(div, sec.firstChild);
+      });
+    }
+
     function canCurrentUserManagerApproveLeave() {
       if (!currentUser) return false;
       if (currentUser.id === 1) return true;
@@ -3085,6 +3200,10 @@
     }
 
     function canCurrentUserEditAttendance() {
+      return canEdit('editAtt');
+    }
+
+    function _legacyCanCurrentUserEditAttendance() {
       if (!currentUser) return false;
       if (Number(currentUser.id) === 1) return true;
       const p = currentUser.perms || {};
@@ -3092,6 +3211,10 @@
     }
 
     function canCurrentUserEditBonuses() {
+      return canEdit('bonuses');
+    }
+
+    function _legacyCanCurrentUserEditBonuses() {
       if (!currentUser) return false;
       if (Number(currentUser.id) === 1) return true;
       const p = currentUser.perms || {};
@@ -3111,25 +3234,22 @@
     }
 
     function applyEmployeePresetPerms() {
-      ['perm-dashboard','perm-employees','perm-edit-emp','perm-export-emp','perm-salary','perm-attendance','perm-edit-att','perm-export-payroll','perm-loans','perm-approve-mgr','perm-approve-hr','perm-custody','perm-insurance','perm-users']
-        .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
-      document.getElementById('perm-leaves').checked = true;
-      showToast('تم ضبط صلاحيات الموظف (يقدم طلب الإجازة فقط وينتظر موافقة مديره ثم HR)');
+      PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = false; });
+      ['leaves', 'dashboard'].forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
+      showToast('تم ضبط صلاحيات الموظف: عرض الرئيسية والإجازات فقط — من غير أي تعديل');
     }
 
     function applyManagerPresetPerms() {
-      ['perm-edit-emp','perm-export-emp','perm-salary','perm-attendance','perm-edit-att','perm-export-payroll','perm-bonuses','perm-deductions','perm-loans','perm-approve-hr','perm-custody','perm-insurance','perm-users']
-        .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
-      document.getElementById('perm-dashboard').checked = true;
-      document.getElementById('perm-employees').checked = true;
-      document.getElementById('perm-leaves').checked = true;
-      document.getElementById('perm-approve-mgr').checked = true;
-      showToast('تم تفعيل صلاحيات المدير المباشر (يرى الإدارات/الأقسام المحددة ويوافق على إجازاتهم)');
+      PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = false; });
+      ['dashboard', 'employees', 'salary', 'attendance', 'viewPayroll', 'leaves', 'leavesSubmit', 'viewDeductions', 'viewBonuses', 'viewLoans', 'viewCustody', 'viewInsurance'].forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
+      ['approveMgr', 'editAtt', 'deductions', 'bonuses'].forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = true; });
+      showToast('تم ضبط صلاحيات المدير: عرض كل الشاشات + اعتماد إجازات + تسجيل خصم/مكافأة يحتاج اعتماد');
     }
 
     function switchTab(tabId, instant = false) {
-      if (tabId === 'attendance' && !canCurrentUserViewAttendance()) {
-        showToast('ليس لديك صلاحية فتح شاشة البصمة والحضور', '🔒');
+      const _vk = TAB_VIEW_KEY[tabId];
+      if (_vk && !canView(_vk)) {
+        showToast('ليس لديك صلاحية فتح الشاشة دي', '🔒');
         return;
       }
       const titles = {
@@ -3505,6 +3625,18 @@
 
     function getExitedEmployees() {
       return employees.filter(e => isEmployeeInUserScope(e, currentUser) && isExitedEmployee(e));
+    }
+
+    function applySalaryFieldPermissions() {
+      const allow = canEdit('editSalary');
+      ['m-salary', 'm-allow-transport', 'm-allow-housing', 'm-allow-nature', 'm-allow-other'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = !allow;
+        el.classList.toggle('bg-slate-100', !allow);
+        el.classList.toggle('text-slate-500', !allow);
+        el.title = allow ? '' : 'ليس لديك صلاحية تعديل الأساسي والبدلات';
+      });
     }
 
     function renderModalSalaryHistory(empId) {
@@ -3913,6 +4045,7 @@
         document.getElementById('m-hire').value = e.hireDate || '2025-01-01';
         updateServicePreview();
         renderModalSalaryHistory(e.id);
+        applySalaryFieldPermissions();
         document.getElementById('m-birth').value = e.birthDate || '1993-01-01';
         document.getElementById('m-ins-years').value = e.insuranceYears || 1;
         document.getElementById('m-is10yrs-ins').checked = Boolean(e.is10YearsInsured || Number(e.insuranceYears || 0) >= 10);
@@ -3955,6 +4088,7 @@
         document.getElementById('m-hire').value = new Date().toISOString().slice(0, 10);
         if (document.getElementById('m-exit-reason')) document.getElementById('m-exit-reason').value = '';
         renderModalSalaryHistory(null);
+        applySalaryFieldPermissions();
         document.getElementById('m-birth').value = '1994-01-01';
         document.getElementById('m-ins-years').value = 1;
         document.getElementById('m-is10yrs-ins').checked = false;
@@ -4022,6 +4156,13 @@
       if (idVal) {
         const idx = employees.findIndex(x => x.id === Number(idVal));
         if (idx > -1) {
+          if (!canEdit('editSalary')) {
+            salary = Number(employees[idx].salary) || 0;
+            allowTransport = Number(employees[idx].allowTransport) || 0;
+            allowHousing = Number(employees[idx].allowHousing) || 0;
+            allowNature = Number(employees[idx].allowNature) || 0;
+            allowOther = Number(employees[idx].allowOther) || 0;
+          }
           const _oldSalary = Number(employees[idx].salary) || 0;
           const _newSalary = Number(salary) || 0;
           const _oldAllow = ['allowTransport','allowHousing','allowNature','allowOther'].reduce((t,k) => t + (Number(employees[idx][k]) || 0), 0);
@@ -6262,17 +6403,51 @@
       return String(p.direction || 'deduct') === 'add';
     }
 
+    const PEN_STATUS_META = {
+      pending_mgr:    { label: 'بانتظار مدير المصنع', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
+      pending_hr:     { label: 'بانتظار اعتماد HR', cls: 'bg-blue-100 text-blue-900 border-blue-300' },
+      approved:       { label: 'معتمد', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+      rejected:       { label: 'مرفوض', cls: 'bg-slate-200 text-slate-600 border-slate-300' },
+      cancel_pending: { label: 'طلب إلغاء — بانتظار HR', cls: 'bg-purple-100 text-purple-900 border-purple-300' },
+      cancelled:      { label: 'ملغي', cls: 'bg-slate-200 text-slate-500 border-slate-300' }
+    };
+
+    function penStatus(p) { return String(p.status || 'approved'); }
+    function isPenActive(p) { const st = penStatus(p); return st === 'approved' || st === 'cancel_pending'; }
+    function penActorName() { return currentUser ? (currentUser.displayName || currentUser.username || '') : ''; }
+    function canPenApproveMgr() {
+      if (!currentUser) return false;
+      if (Number(currentUser.id) === 1) return true;
+      return Boolean((currentUser.perms || {}).penApproveMgr);
+    }
+    function canPenApproveHr() {
+      if (!currentUser) return false;
+      if (Number(currentUser.id) === 1) return true;
+      return Boolean((currentUser.perms || {}).penApproveHr);
+    }
+    function penPushStep(p, action, note) {
+      if (!Array.isArray(p.steps)) p.steps = [];
+      p.steps.push({ at: new Date().toISOString(), by: penActorName(), action: action, note: note || '' });
+    }
+    function penStageLabelForCurrentUser(p) {
+      const st = penStatus(p);
+      if (st === 'pending_mgr' && canPenApproveMgr()) return 'mgr';
+      if (st === 'pending_hr' && canPenApproveHr()) return 'hr';
+      if (st === 'cancel_pending' && canPenApproveHr()) return 'cancel';
+      return '';
+    }
+
     function getEmpPenaltyTotal(empId, cycle) {
       const emp = employees.find(e => Number(e.id) === Number(empId));
       if (!emp) return 0;
-      return penaltyLogs.filter(p => Number(p.empId) === Number(empId) && p.cycle === cycle && !isRefundRecord(p))
+      return penaltyLogs.filter(p => Number(p.empId) === Number(empId) && p.cycle === cycle && !isRefundRecord(p) && isPenActive(p))
         .reduce((s, p) => s + penaltyAmountFor(emp, p), 0);
     }
 
     function getEmpRefundTotal(empId, cycle) {
       const emp = employees.find(e => Number(e.id) === Number(empId));
       if (!emp) return 0;
-      return penaltyLogs.filter(p => Number(p.empId) === Number(empId) && p.cycle === cycle && isRefundRecord(p))
+      return penaltyLogs.filter(p => Number(p.empId) === Number(empId) && p.cycle === cycle && isRefundRecord(p) && isPenActive(p))
         .reduce((s, p) => s + penaltyAmountFor(emp, p), 0);
     }
 
@@ -6290,10 +6465,7 @@
     }
 
     function canCurrentUserManagePenalties() {
-      if (!currentUser) return false;
-      if (Number(currentUser.id) === 1) return true;
-      const p = currentUser.perms || {};
-      return Boolean(p.deductions || p.salary || p.editAtt);
+      return canEdit('deductions');
     }
 
     function initPenaltiesTab() {
@@ -6356,22 +6528,115 @@
       const date = document.getElementById('pen-date').value || new Date().toISOString().slice(0, 10);
       const reason = (document.getElementById('pen-reason').value || '').trim();
       const direction = document.getElementById('pen-direction') ? document.getElementById('pen-direction').value : 'deduct';
-      penaltyLogs.unshift({
+      const _name = penActorName();
+      const _now = new Date().toISOString();
+      let _status = 'pending_mgr';
+      const _rec = {
         id: Date.now(), empId: empId, cycle: cycle, type: type, value: val, direction: direction,
         amount: penaltyAmountFor(emp, { type: type, value: val }),
-        date: date, reason: reason, createdBy: currentUser ? currentUser.displayName : ''
-      });
+        date: date, reason: reason, createdBy: _name,
+        status: _status, steps: [{ at: _now, by: _name, action: 'إنشاء ' + (direction === 'add' ? 'استرداد' : 'خصم'), note: reason }]
+      };
+      if (canPenApproveHr()) {
+        _rec.status = 'approved';
+        _rec.hrApprovedBy = _name; _rec.hrApprovedAt = _now;
+        _rec.steps.push({ at: _now, by: _name, action: 'اعتماد نهائي (HR)' });
+      } else if (canPenApproveMgr()) {
+        _rec.status = 'pending_hr';
+        _rec.mgrApprovedBy = _name; _rec.mgrApprovedAt = _now;
+        _rec.steps.push({ at: _now, by: _name, action: 'اعتماد مدير المصنع' });
+      }
+      penaltyLogs.unshift(_rec);
       persistAll();
       refreshAllViews();
       renderPenaltiesTab();
       document.getElementById('pen-reason').value = '';
       document.getElementById('pen-value').value = type === 'days' ? 1 : '';
       updatePenPreview();
-      showToast((direction === 'add' ? 'تم تسجيل استرداد لـ ' : 'تم تسجيل الخصم على ') + emp.name);
+      const _stLbl = PEN_STATUS_META[penStatus(_rec)] ? PEN_STATUS_META[penStatus(_rec)].label : '';
+      showToast((direction === 'add' ? 'تم تسجيل استرداد لـ ' : 'تم تسجيل الخصم على ') + emp.name + (penStatus(_rec) === 'approved' ? ' (معتمد)' : ' — ' + _stLbl));
+    }
+
+    function approvePenaltyMgr(id) {
+      if (!canPenApproveMgr()) { showToast('الاعتماد في هذه المرحلة لمدير المصنع فقط', '🔒'); return; }
+      const p = penaltyLogs.find(x => Number(x.id) === Number(id));
+      if (!p || penStatus(p) !== 'pending_mgr') { showToast('هذا الطلب ليس في مرحلة مدير المصنع', '⚠️'); return; }
+      p.status = 'pending_hr';
+      p.mgrApprovedBy = penActorName(); p.mgrApprovedAt = new Date().toISOString();
+      penPushStep(p, 'اعتماد مدير المصنع');
+      persistAll(); refreshAllViews();
+      showToast('تم اعتماد الطلب وإرساله لاعتماد HR');
+    }
+
+    function approvePenaltyHr(id) {
+      if (!canPenApproveHr()) { showToast('الاعتماد النهائي لـ HR فقط', '🔒'); return; }
+      const p = penaltyLogs.find(x => Number(x.id) === Number(id));
+      if (!p || penStatus(p) !== 'pending_hr') { showToast('هذا الطلب ليس في مرحلة اعتماد HR', '⚠️'); return; }
+      if (p.mgrApprovedBy && p.mgrApprovedBy === penActorName() && !isMainAdmin()) {
+        showToast('مينفعش تعتمد نفس الطلب في المرحلتين — لازم شخص تاني يعتمده نهائياً', '🔒');
+        return;
+      }
+      p.status = 'approved';
+      p.hrApprovedBy = penActorName(); p.hrApprovedAt = new Date().toISOString();
+      penPushStep(p, 'اعتماد نهائي (HR)');
+      persistAll(); refreshAllViews();
+      showToast('تم الاعتماد النهائي، والحركة اتطبقت على الرواتب');
+    }
+
+    function rejectPenaltyRecord(id) {
+      const p = penaltyLogs.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      const st = penStatus(p);
+      const stage = penStageLabelForCurrentUser(p);
+      if (!stage) { showToast('لا تملك صلاحية رفض الطلب في هذه المرحلة', '🔒'); return; }
+      if (!confirm('رفض هذا الطلب؟')) return;
+      p.status = 'rejected';
+      p.rejectedBy = penActorName(); p.rejectedAt = new Date().toISOString();
+      penPushStep(p, st === 'cancel_pending' ? 'رفض طلب الإلغاء' : 'رفض الطلب');
+      persistAll(); refreshAllViews();
+      showToast('تم رفض الطلب');
+    }
+
+    function requestPenaltyCancel(id) {
+      if (!canCurrentUserManagePenalties()) { showToast('ليس لديك صلاحية', '🔒'); return; }
+      const p = penaltyLogs.find(x => Number(x.id) === Number(id));
+      if (!p || penStatus(p) !== 'approved') { showToast('الطلب المطلوب إلغاؤه غير معتمد', '⚠️'); return; }
+      const why = (prompt('سبب طلب إلغاء الخصم / الجزاء؟') || '').trim();
+      if (!why) { showToast('لازم تكتب سبب طلب الإلغاء', '⚠️'); return; }
+      p.status = 'cancel_pending';
+      p.cancelRequestedBy = penActorName(); p.cancelRequestedAt = new Date().toISOString();
+      p.cancelReason = why;
+      penPushStep(p, 'طلب إلغاء', why);
+      persistAll(); refreshAllViews();
+      showToast('تم إرسال طلب الإلغاء لـ HR للاعتماد');
+    }
+
+    function approvePenaltyCancel(id) {
+      if (!canPenApproveHr()) { showToast('اعتماد الإلغاء لـ HR فقط', '🔒'); return; }
+      const p = penaltyLogs.find(x => Number(x.id) === Number(id));
+      if (!p || penStatus(p) !== 'cancel_pending') { showToast('لا يوجد طلب إلغاء على هذه الحركة', '⚠️'); return; }
+      const emp = employees.find(e => Number(e.id) === Number(p.empId));
+      const amt = emp ? penaltyAmountFor(emp, p) : (Number(p.amount) || 0);
+      const _now = new Date().toISOString();
+      const _name = penActorName();
+      p.status = 'cancelled';
+      p.cancelledBy = _name; p.cancelledAt = _now;
+      penPushStep(p, 'اعتماد الإلغاء');
+      const isRefund = isRefundRecord(p);
+      penaltyLogs.unshift({
+        id: Date.now() + 1, empId: p.empId, cycle: p.cycle, type: 'amount',
+        value: amt, direction: isRefund ? 'deduct' : 'add', amount: amt,
+        date: new Date().toISOString().slice(0, 10),
+        reason: 'إلغاء ' + (isRefund ? 'استرداد' : 'خصم') + ' — ' + (p.reason || '') + ' (طلب: ' + (p.cancelRequestedBy || '') + ')',
+        createdBy: _name, status: 'approved', hrApprovedBy: _name, hrApprovedAt: _now, refundOf: p.id,
+        steps: [{ at: _now, by: _name, action: (isRefund ? 'خصم عكسي' : 'استرداد') + ' بسبب إلغاء حركة معتمدة' }]
+      });
+      persistAll(); refreshAllViews();
+      showToast('تم إلغاء الحركة وتسجيل استرداد بالقيمة، والحركة محفوظة في السجل');
     }
 
     function deletePenalty(id) {
-      if (!canCurrentUserManagePenalties()) { showToast('ليس لديك صلاحية', '🔒'); return; }
+      if (!canPenApproveHr()) { showToast('الحذف النهائي لـ HR فقط — غير كده ارفع طلب إلغاء', '🔒'); return; }
       const rec = penaltyLogs.find(p => Number(p.id) === Number(id));
       const emp = rec ? employees.find(e => Number(e.id) === Number(rec.empId)) : null;
       if (!confirm('حذف خصم ' + (emp ? emp.name : '') + '؟')) return;
@@ -6386,29 +6651,79 @@
       if (!tb) return;
       const cycle = (document.getElementById('pen-cycle-select') || {}).value || (document.getElementById('cycle-select') || {}).value || '2026-12';
       const canManage = canCurrentUserManagePenalties();
+      const onlyPending = Boolean(document.getElementById('pen-only-pending') && document.getElementById('pen-only-pending').checked);
       const scoped = getScopedEmployees();
-      const list = penaltyLogs.filter(p => p.cycle === cycle && scoped.some(e => Number(e.id) === Number(p.empId)));
-      let total = 0, totalAdd = 0;
+      let list = penaltyLogs.filter(p => p.cycle === cycle && scoped.some(e => Number(e.id) === Number(p.empId)));
+      let total = 0, totalAdd = 0, pendingCount = 0;
+      list.forEach(p => {
+        const emp = employees.find(e => Number(e.id) === Number(p.empId));
+        const amt = emp ? penaltyAmountFor(emp, p) : (Number(p.amount) || 0);
+        const st = penStatus(p);
+        if (st === 'pending_mgr' || st === 'pending_hr' || st === 'cancel_pending') pendingCount++;
+        if (!isPenActive(p)) return;
+        if (isRefundRecord(p)) totalAdd += amt; else total += amt;
+      });
+      const myTurn = list.filter(p => penStageLabelForCurrentUser(p)).length;
+      if (onlyPending) list = list.filter(p => ['pending_mgr', 'pending_hr', 'cancel_pending'].indexOf(penStatus(p)) > -1);
+
       tb.innerHTML = list.length ? list.map(p => {
         const emp = employees.find(e => Number(e.id) === Number(p.empId));
         const amt = emp ? penaltyAmountFor(emp, p) : (Number(p.amount) || 0);
         const isAdd = isRefundRecord(p);
-        if (isAdd) totalAdd += amt; else total += amt;
+        const st = penStatus(p);
+        const meta = PEN_STATUS_META[st] || PEN_STATUS_META.approved;
+        const dead = (st === 'cancelled' || st === 'rejected');
         const typeLbl = p.type === 'days' ? 'أيام من الأساسي' : 'مبلغ مقطوع';
-        return '<tr class="hover:bg-rose-50/40">' +
+        const stage = penStageLabelForCurrentUser(p);
+        const chain = ['أضاف: ' + (p.createdBy || '—')];
+        if (p.mgrApprovedBy) chain.push('مدير المصنع: ' + p.mgrApprovedBy);
+        if (p.hrApprovedBy) chain.push('HR: ' + p.hrApprovedBy);
+        if (p.cancelRequestedBy) chain.push('طلب إلغاء: ' + p.cancelRequestedBy);
+        if (p.cancelledBy) chain.push('ألغاه: ' + p.cancelledBy);
+        if (p.rejectedBy) chain.push('رفضه: ' + p.rejectedBy);
+        const acts = [];
+        if (stage === 'mgr') {
+          acts.push('<button onclick="approvePenaltyMgr(' + p.id + ')" class="px-2 py-1 rounded-lg bg-blue-600 text-white font-extrabold text-[10px]">اعتماد</button>');
+          acts.push('<button onclick="rejectPenaltyRecord(' + p.id + ')" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-[10px]">رفض</button>');
+        } else if (stage === 'hr') {
+          acts.push('<button onclick="approvePenaltyHr(' + p.id + ')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[10px]">اعتماد نهائي</button>');
+          acts.push('<button onclick="rejectPenaltyRecord(' + p.id + ')" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-[10px]">رفض</button>');
+        } else if (stage === 'cancel') {
+          acts.push('<button onclick="approvePenaltyCancel(' + p.id + ')" class="px-2 py-1 rounded-lg bg-purple-700 text-white font-extrabold text-[10px]">اعتماد الإلغاء</button>');
+          acts.push('<button onclick="rejectPenaltyRecord(' + p.id + ')" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-[10px]">رفض</button>');
+        } else if (st === 'approved' && canManage) {
+          acts.push('<button onclick="requestPenaltyCancel(' + p.id + ')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold text-[10px]">طلب إلغاء</button>');
+        }
+        if (canPenApproveHr()) {
+          acts.push('<button onclick="deletePenalty(' + p.id + ')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-[10px]">حذف</button>');
+        }
+        return '<tr class="hover:bg-rose-50/40' + (dead ? ' opacity-60' : '') + '">' +
           '<td class="p-2 font-bold">' + escapePayslipText(emp ? emp.name : '—') + '</td>' +
           '<td class="p-2 font-mono text-slate-500">' + escapePayslipText(emp ? emp.code : '') + '</td>' +
-          '<td class="p-2"><span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ' + (isAdd ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900') + '">' + (isAdd ? 'استرداد / إضافة' : 'خصم') + '</span></td>' +
+          '<td class="p-2"><span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] ' + (isAdd ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900') + '">' + (isAdd ? 'استرداد / إضافة' : 'خصم / جزاء') + '</span></td>' +
           '<td class="p-2 font-bold">' + typeLbl + '</td>' +
           '<td class="p-2 text-center font-bold">' + (p.type === 'days' ? (Number(p.value) || 0) + ' يوم' : (Number(p.value) || 0).toLocaleString() + ' ج') + '</td>' +
-          '<td class="p-2 text-center font-black ' + (isAdd ? 'text-emerald-700' : 'text-rose-700') + '">' + (isAdd ? '+ ' : '- ') + amt.toLocaleString() + '</td>' +
+          '<td class="p-2 text-center font-black ' + (dead ? 'line-through text-slate-400' : (isAdd ? 'text-emerald-700' : 'text-rose-700')) + '">' + (isAdd ? '+ ' : '- ') + amt.toLocaleString() + '</td>' +
           '<td class="p-2 text-center font-mono">' + escapePayslipText(p.date || '') + '</td>' +
-          '<td class="p-2 text-slate-600">' + escapePayslipText(p.reason || '-') + '</td>' +
-          '<td class="p-2 text-center">' + (canManage ? '<button onclick="deletePenalty(' + p.id + ')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>' : '<span class="text-slate-400">—</span>') + '</td>' +
+          '<td class="p-2 text-slate-600">' + escapePayslipText(p.reason || '-') +
+            (p.cancelReason ? '<div class="text-[9px] text-purple-800 font-bold">سبب طلب الإلغاء: ' + escapePayslipText(p.cancelReason) + '</div>' : '') + '</td>' +
+          '<td class="p-2">' +
+            '<div class="flex flex-col gap-1 items-start">' +
+              '<span class="px-2 py-0.5 rounded-full border font-extrabold text-[9px] whitespace-nowrap ' + meta.cls + '">' + meta.label + '</span>' +
+              '<div class="text-[9px] text-slate-500 font-bold leading-tight">' + chain.map(c => escapePayslipText(c)).join('<br>') + '</div>' +
+              (acts.length ? '<div class="flex gap-1 flex-wrap">' + acts.join('') + '</div>' : '') +
+            '</div>' +
+          '</td>' +
           '</tr>';
-      }).join('') : '<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">لا توجد حركات في هذه الدورة</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="p-6 text-center text-slate-400 font-bold">' + (onlyPending ? 'لا توجد طلبات بانتظار الاعتماد' : 'لا توجد حركات في هذه الدورة') + '</td></tr>';
+
       const badge = document.getElementById('pen-total-badge');
-      if (badge) badge.innerHTML = 'خصومات: ' + total.toLocaleString() + ' ج.م' + (totalAdd > 0 ? ' • استردادات: +' + totalAdd.toLocaleString() + ' ج.م' : '');
+      if (badge) {
+        badge.innerHTML = 'خصومات معتمدة: ' + total.toLocaleString() + ' ج.م' +
+          (totalAdd > 0 ? ' • استردادات: +' + totalAdd.toLocaleString() + ' ج.م' : '') +
+          (pendingCount > 0 ? ' • <span class="text-amber-700">' + pendingCount + ' بانتظار الاعتماد</span>' : '') +
+          (myTurn > 0 ? ' • <span class="text-blue-700">' + myTurn + ' عندك أنت</span>' : '');
+      }
     }
 
     function exportPayrollCSV() {
@@ -6522,9 +6837,9 @@
         return s + Math.max(0, rem - ded);
       }, 0);
 
-      const penaltiesList = penaltyLogs.filter(p => Number(p.empId) === Number(emp.id) && p.cycle === cycle && !isRefundRecord(p));
+      const penaltiesList = penaltyLogs.filter(p => Number(p.empId) === Number(emp.id) && p.cycle === cycle && !isRefundRecord(p) && isPenActive(p));
       const penaltiesTotal = penaltiesList.reduce((s, p) => s + penaltyAmountFor(emp, p), 0);
-      const refundsList = penaltyLogs.filter(p => Number(p.empId) === Number(emp.id) && p.cycle === cycle && isRefundRecord(p));
+      const refundsList = penaltyLogs.filter(p => Number(p.empId) === Number(emp.id) && p.cycle === cycle && isRefundRecord(p) && isPenActive(p));
       const refundsTotal = refundsList.reduce((s, p) => s + penaltyAmountFor(emp, p), 0);
 
       const totalEarnings = gross + att.otAmount + bonusesTotal + refundsTotal;
@@ -7172,6 +7487,11 @@
       }
       const l = leaves.find(x => x.id === id);
       if (!l) return;
+      if (l.status !== 'بانتظار موافقة المدير المباشر') {
+        showToast('الطلب مش في مرحلة المدير المباشر', '⚠️');
+        return;
+      }
+      if (l.hrApprovedBy) { showToast('الطلب معتمد نهائياً بالفعل', '⚠️'); return; }
       l.status = 'موافقة المدير — بانتظار HR';
       l.mgrApprovedBy = currentUser ? currentUser.displayName : 'المدير المباشر';
       persistAll();
@@ -7186,6 +7506,15 @@
       }
       const l = leaves.find(x => x.id === id);
       if (!l || isLeaveFinalApproved(l.status)) return;
+      if (l.status !== 'موافقة المدير — بانتظار HR' && l.status !== 'بانتظار موافقة HR') {
+        showToast('الطلب لسه محتاج موافقة المدير المباشر الأول', '⚠️');
+        return;
+      }
+      const _me = currentUser ? (currentUser.displayName || currentUser.username || '') : '';
+      if (l.mgrApprovedBy && l.mgrApprovedBy === _me && !isMainAdmin()) {
+        showToast('مينفعش تعتمد نفس الطلب مرتين — لازم شخص تاني يعتمده في المرحلة التانية', '🔒');
+        return;
+      }
       const emp = employees.find(x => x.id === l.empId);
       if (emp && !l.balanceDeducted) {
         const ent = computeLeaveEntitlement(emp);
@@ -7593,6 +7922,10 @@
     };
 
     function canCurrentUserManageLoans() {
+      return canEdit('loans');
+    }
+
+    function _legacyCanCurrentUserManageLoans() {
       if (!currentUser) return false;
       if (Number(currentUser.id) === 1) return true;
       return Boolean(currentUser.perms && currentUser.perms.loans);
@@ -9596,24 +9929,10 @@
       document.getElementById('u-password').value = '';
       renderUserMultiScopePicker([], []);
       document.getElementById('perm-scope-all').checked = false;
-      fillUserLinkedEmployeeSelect(null);
-      document.getElementById('perm-dashboard').checked = false;
-      document.getElementById('perm-employees').checked = false;
-      document.getElementById('perm-edit-emp').checked = false;
-      document.getElementById('perm-export-emp').checked = false;
-      document.getElementById('perm-salary').checked = false;
-      document.getElementById('perm-attendance').checked = false;
-      document.getElementById('perm-edit-att').checked = false;
-      document.getElementById('perm-bonuses').checked = false;
-      document.getElementById('perm-deductions').checked = false;
-      document.getElementById('perm-export-payroll').checked = false;
-      document.getElementById('perm-leaves').checked = true;
-      document.getElementById('perm-approve-mgr').checked = false;
-      document.getElementById('perm-approve-hr').checked = false;
-      document.getElementById('perm-loans').checked = false;
-      document.getElementById('perm-custody').checked = false;
-      document.getElementById('perm-insurance').checked = false;
-      document.getElementById('perm-users').checked = false;
+      renderPermsGrid();
+      PERM_ALL_KEYS.forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = false; });
+      const _lv = document.getElementById('perm-leaves'); if (_lv) _lv.checked = true;
+      const _dv = document.getElementById('perm-dashboard'); if (_dv) _dv.checked = true;
     }
 
     function editSystemUser(id) {
@@ -9637,22 +9956,14 @@
       document.getElementById('perm-scope-all').checked = Boolean(u.scopeAll);
       fillUserLinkedEmployeeSelect(u.empId || null);
       const p = u.perms || {};
-      document.getElementById('perm-dashboard').checked = Boolean(p.dashboard);
-      document.getElementById('perm-employees').checked = Boolean(p.employees);
-      document.getElementById('perm-edit-emp').checked = Boolean(p.editEmp);
-      document.getElementById('perm-export-emp').checked = Boolean(p.exportEmp !== undefined ? p.exportEmp : p.employees);
-      document.getElementById('perm-salary').checked = Boolean(p.salary);
-      document.getElementById('perm-attendance').checked = Boolean(p.attendance !== undefined ? p.attendance : (p.salary || p.editAtt));
-      document.getElementById('perm-edit-att').checked = Boolean(p.editAtt !== undefined ? p.editAtt : p.salary);
-      document.getElementById('perm-bonuses').checked = Boolean(p.bonuses);
-      document.getElementById('perm-deductions').checked = Boolean(p.deductions !== undefined ? p.deductions : (p.salary || p.editAtt));
-      document.getElementById('perm-export-payroll').checked = Boolean(p.exportPayroll !== undefined ? p.exportPayroll : p.salary);
-      document.getElementById('perm-leaves').checked = Boolean(p.leaves);
-      document.getElementById('perm-approve-mgr').checked = Boolean(p.approveMgr);
-      document.getElementById('perm-approve-hr').checked = Boolean(p.approveHr);
-      document.getElementById('perm-loans').checked = Boolean(p.loans);
-      document.getElementById('perm-custody').checked = Boolean(p.custody);
-      document.getElementById('perm-insurance').checked = Boolean(p.insurance !== undefined ? p.insurance : (p.employees || p.salary));
+      renderPermsGrid();
+      if (Number(u.id) === 1) {
+        const _all = {};
+        PERM_ALL_KEYS.forEach(k => { _all[k] = true; });
+        setPermCheckboxes(_all);
+      } else {
+        setPermCheckboxes(p);
+      }
       document.getElementById('perm-users').checked = Boolean(Number(u.id) === 1);
     }
 
@@ -9671,25 +9982,12 @@
       const isEditingMainAdmin = editId && Number(editId) === 1;
       const scopeAll = Boolean(document.getElementById('perm-scope-all')?.checked);
       const linkedEmpId = Number(document.getElementById('u-linked-emp')?.value) || null;
-      const perms = {
-        dashboard: document.getElementById('perm-dashboard').checked,
-        employees: document.getElementById('perm-employees').checked,
-        editEmp: document.getElementById('perm-edit-emp').checked,
-        exportEmp: document.getElementById('perm-export-emp').checked,
-        salary: document.getElementById('perm-salary').checked,
-        attendance: document.getElementById('perm-attendance').checked,
-        editAtt: document.getElementById('perm-edit-att').checked,
-        bonuses: document.getElementById('perm-bonuses').checked,
-        deductions: document.getElementById('perm-deductions').checked,
-        exportPayroll: document.getElementById('perm-export-payroll').checked,
-        leaves: document.getElementById('perm-leaves').checked,
-        approveMgr: document.getElementById('perm-approve-mgr').checked,
-        approveHr: document.getElementById('perm-approve-hr').checked,
-        loans: document.getElementById('perm-loans').checked,
-        custody: document.getElementById('perm-custody').checked,
-        insurance: document.getElementById('perm-insurance').checked,
-        users: isEditingMainAdmin ? true : false
-      };
+      const perms = {};
+      PERM_ALL_KEYS.forEach(k => {
+        const el = document.getElementById('perm-' + k);
+        perms[k] = el ? Boolean(el.checked) : permValue(_prevUser ? _prevUser.perms : {}, k);
+      });
+      perms.users = isEditingMainAdmin ? true : false;
       if (!displayName || !username || !password) {
         showToast('أدخل الاسم واسم المستخدم وكلمة المرور', '⚠️');
         return;
@@ -9752,6 +10050,7 @@
     }
 
     function renderUsersTable() {
+      ensurePermsGrid();
       const tbody = document.getElementById('users-tbody');
       if (!tbody) return;
       tbody.innerHTML = systemUsers.map(u => {
@@ -9770,6 +10069,8 @@
           p.leaves && 'تقديم إجازة',
           p.approveMgr && 'موافقة مدير',
           p.approveHr && 'اعتماد HR',
+          p.penApproveMgr && 'اعتماد خصومات (مدير مصنع)',
+          p.penApproveHr && 'اعتماد خصومات نهائي',
           p.loans && 'سُلف',
           p.custody && 'عُهد',
           p.insurance && 'تأمينات وصحي',
@@ -10124,6 +10425,8 @@
       renderBankTab();
       renderCashTab();
       renderUsersTable();
+      applyNavPermissions();
+      applyReadOnlyBanners();
     }
 
     // INIT DATE & INITIAL RENDER
