@@ -60,6 +60,35 @@
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
     .seq-card:hover { box-shadow: 0 16px 36px -14px rgba(0, 150, 50, 0.14); transform: translateY(-2px); }
+    @keyframes kpiIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+    .kpi-card {
+      position: relative; overflow: hidden; cursor: pointer;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 18px -12px rgba(7, 66, 37, 0.18);
+      transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .3s ease;
+      animation: kpiIn .55s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .kpi-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 24px 44px -20px rgba(7, 66, 37, 0.38);
+      border-color: rgba(0, 191, 0, 0.35);
+    }
+    .kpi-card::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(0, 191, 0, 0.12), transparent 62%);
+      opacity: 0; transition: opacity .3s ease;
+    }
+    .kpi-card:hover::before { opacity: 1; }
+    .kpi-card .kpi-val { transition: transform .3s cubic-bezier(.2,.8,.2,1), color .3s ease; display: inline-block; }
+    .kpi-card:hover .kpi-val { transform: scale(1.05); color: #0b5d34; }
+    .kpi-card::after {
+      content: ''; position: absolute; bottom: 0; right: 0; height: 3px; width: 0;
+      background: linear-gradient(90deg, #00bf00, #0b5d34);
+      transition: width .4s cubic-bezier(.2,.8,.2,1);
+    }
+    .kpi-card:hover::after { width: 100%; }
     /* خلفية احترافية لصفحة تسجيل الدخول */
     .login-bg {
       background:
@@ -198,7 +227,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v77</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v79</div>
             </div>
           </div>
         </div>
@@ -206,43 +235,43 @@
         <!-- Navigation Menu -->
         <nav id="mobile-nav" class="p-3.5 space-y-1.5 text-sm font-bold">
           <div class="px-3 py-1.5 text-xs text-emerald-200/70 uppercase tracking-wider">مساحة العمل</div>
-          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">📊</span><span>الرئيسية والمؤشرات</span>
+          <button id="nav-dashboard" onclick="switchTab('dashboard')" class="seq-nav-btn active w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الرئيسية والمؤشرات</span>
           </button>
-          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">👥</span><span id="nav-emp-label">سجل الموظفين والهيكل</span>
+          <button id="nav-employees" onclick="switchTab('employees')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span id="nav-emp-label">الموظفون</span>
           </button>
-          <button id="nav-exited" onclick="switchTab('exited')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">📤</span><span>المستقيلون والمنتهية خدمتهم</span>
+          <button id="nav-exited" onclick="switchTab('exited')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>المستقيلون والمنتهية خدمتهم</span>
           </button>
-          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🕒</span><span>الحضور والانصراف (البصمة)</span>
+          <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الحضور والانصراف (البصمة)</span>
           </button>
-          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🌴</span><span>الإجازات ونماذج الطباعة</span>
+          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الإجازات ونماذج الطباعة</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">بنود بتتحسب في الراتب</div>
-          <button id="nav-deductions" onclick="switchTab('deductions')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">⚖️</span><span>الخصومات والاستردادات</span>
+          <button id="nav-deductions" onclick="switchTab('deductions')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الخصومات والاستردادات</span>
           </button>
-          <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🎁</span><span>المكافآت والحوافز</span>
+          <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>المكافآت والحوافز</span>
           </button>
-          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💳</span><span>السُلف والأقساط الشهرية</span>
+          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>السُلف والأقساط الشهرية</span>
           </button>
-          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🦺</span><span>العُهد ومهمات الوقاية</span>
+          <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>العُهد ومهمات الوقاية</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">الرواتب والمستحقات</div>
-          <button id="nav-payroll" onclick="switchTab('payroll')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>الرواتب</span>
+          <button id="nav-payroll" onclick="switchTab('payroll')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الرواتب</span>
           </button>
-          <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🧾</span><span>قسيمة الأجور</span>
+          <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>قسيمة الأجور</span>
           </button>
-          <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏦</span><span>بنك أبوظبي الإسلامي (ADIB)</span>
+          <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>بنك أبوظبي الإسلامي (ADIB)</span>
           </button>
-          <button id="nav-cash" onclick="switchTab('cash')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💵</span><span>كشف الرواتب كاش</span>
+          <button id="nav-cash" onclick="switchTab('cash')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>كشف الرواتب كاش</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">التأمينات</div>
-          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🛡️</span><span>التأمينات الاجتماعية</span>
+          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>التأمينات الاجتماعية</span>
           </button>
-          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏥</span><span>التأمين الصحي</span>
+          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>التأمين الصحي</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">حسابي</div>
-          <button id="nav-myspace" onclick="switchTab('myspace')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">👤</span> بياناتي</button>
-          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">📨</span> الطلبات والاقتراحات<span id="nav-requests-badge" class="hidden mr-auto ml-2 min-w-[20px] text-center px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black"></span></button>
-          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🔐</span><span>المستخدمون والصلاحيات</span>
+          <button id="nav-myspace" onclick="switchTab('myspace')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">بياناتي</button>
+          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center">الطلبات والاقتراحات<span id="nav-requests-badge" class="hidden mr-auto ml-2 min-w-[20px] text-center px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black"></span></button>
+          <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>المستخدمون والصلاحيات</span>
           </button>
         </nav>
       </div>
@@ -290,41 +319,26 @@
       <section id="tab-dashboard" class="p-5 space-y-5">
         <div id="approval-inbox"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div onclick="switchTab('employees')" class="seq-card p-4 cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500">القوى العاملة</span>
-              <span class="w-7 h-7 rounded-lg bg-slate-50 text-slate-400 grid place-items-center text-[13px] group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">👥</span>
-            </div>
-            <div id="kpi-total-emp" class="text-[22px] font-black text-slate-900 mt-2 leading-tight">0 موظف</div>
+          <div onclick="switchTab('employees')" class="kpi-card p-4" style="animation-delay:.02s">
+            <div class="text-[11px] font-bold text-slate-500">القوى العاملة</div>
+            <div id="kpi-total-emp" class="kpi-val text-[24px] font-black text-slate-900 mt-2 leading-tight">0 موظف</div>
           </div>
-          <div onclick="switchTab('insurance')" class="seq-card p-4 cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500">التأمين الاجتماعي</span>
-              <span class="w-7 h-7 rounded-lg bg-slate-50 text-slate-400 grid place-items-center text-[13px] group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">🛡️</span>
-            </div>
-            <div id="kpi-insured" class="text-[22px] font-black text-slate-900 mt-2 leading-tight">0 مؤمن عليه</div>
+          <div onclick="switchTab('insurance')" class="kpi-card p-4" style="animation-delay:.08s">
+            <div class="text-[11px] font-bold text-slate-500">التأمين الاجتماعي</div>
+            <div id="kpi-insured" class="kpi-val text-[24px] font-black text-slate-900 mt-2 leading-tight">0 مؤمن عليه</div>
             <div id="kpi-uninsured" class="text-[11px] font-bold text-slate-400 mt-0.5">0 قيد التأمين</div>
           </div>
-          <div onclick="switchTab('leaves')" class="seq-card p-4 cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500">إجازات معلقة</span>
-              <span class="w-7 h-7 rounded-lg bg-slate-50 text-slate-400 grid place-items-center text-[13px] group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">🌴</span>
-            </div>
-            <div id="kpi-pending-leaves" class="text-[22px] font-black text-slate-900 mt-2 leading-tight">0 طلب</div>
+          <div onclick="switchTab('leaves')" class="kpi-card p-4" style="animation-delay:.14s">
+            <div class="text-[11px] font-bold text-slate-500">إجازات معلقة</div>
+            <div id="kpi-pending-leaves" class="kpi-val text-[24px] font-black text-slate-900 mt-2 leading-tight">0 طلب</div>
           </div>
-          <div onclick="switchTab('bonuses')" class="seq-card p-4 cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500">المكافآت والحوافز</span>
-              <span class="w-7 h-7 rounded-lg bg-slate-50 text-slate-400 grid place-items-center text-[13px] group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">🎁</span>
-            </div>
-            <div id="kpi-total-bonuses-kpi" class="text-[22px] font-black text-slate-900 mt-2 leading-tight">0 ج.م</div>
+          <div onclick="switchTab('bonuses')" class="kpi-card p-4" style="animation-delay:.2s">
+            <div class="text-[11px] font-bold text-slate-500">المكافآت والحوافز</div>
+            <div id="kpi-total-bonuses-kpi" class="kpi-val text-[24px] font-black text-slate-900 mt-2 leading-tight">0 ج.م</div>
           </div>
-          <div onclick="switchTab('loans')" class="seq-card p-4 cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500">أقساط السُلف</span>
-              <span class="w-7 h-7 rounded-lg bg-slate-50 text-slate-400 grid place-items-center text-[13px] group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">💳</span>
-            </div>
-            <div id="kpi-monthly-loans" class="text-[22px] font-black text-slate-900 mt-2 leading-tight">0 ج.م</div>
+          <div onclick="switchTab('loans')" class="kpi-card p-4" style="animation-delay:.26s">
+            <div class="text-[11px] font-bold text-slate-500">أقساط السُلف</div>
+            <div id="kpi-monthly-loans" class="kpi-val text-[24px] font-black text-slate-900 mt-2 leading-tight">0 ج.م</div>
             <div id="kpi-active-custody" class="text-[11px] font-bold text-slate-400 mt-0.5">0 عُهدة قائمة</div>
           </div>
         </div>
@@ -3536,7 +3550,7 @@
       const depts = Object.keys(ORG_STRUCTURE);
       const totalSecs = depts.reduce((acc, d) => acc + (ORG_STRUCTURE[d]?.length || 0), 0);
       const navLabel = document.getElementById('nav-emp-label');
-      if (navLabel) navLabel.innerText = `الموظفون (${depts.length} إدارة / ${totalSecs} قسم)`;
+      if (navLabel) navLabel.innerText = 'الموظفون';
 
       const filterDept = document.getElementById('filter-dept-select');
       if (filterDept) {
@@ -3929,7 +3943,7 @@
           '<td class="p-2 font-mono">' + dash(e.hireDate) + '</td>' +
           '<td class="p-2 text-center font-bold text-emerald-900">' + calculateServiceDurationText(e.hireDate, e.endDate) + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.phone) + '</td>' +
-          '<td class="p-2 text-center">' + num(e.salary) + '</td>' +
+          '<td class="p-2 text-center">' + num(e.salary) + (canEditPerm('salaryPropose') ? '<div class="mt-1"><button onclick="proposeSalaryFor(' + e.id + ')" class="px-1.5 py-0.5 rounded bg-white border border-indigo-300 text-indigo-800 font-extrabold text-[9px]">اقتراح</button></div>' : '') + '</td>' +
           '<td class="p-2 text-center font-mono text-[10px] text-slate-500">' + (getLastSalaryChange(e.id) ? escapePayslipText(formatHistoryDate(getLastSalaryChange(e.id).at)) : '-') + '</td>' +
           '<td class="p-2 text-center">' + num(e.allowTransport) + '</td>' +
           '<td class="p-2 text-center">' + num(e.allowHousing) + '</td>' +
@@ -3957,7 +3971,7 @@
           '<td class="p-2 text-center">' + (e.fixedSalary ? 'نعم' : 'لا') + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.endDate) + '</td>' +
           '<td class="p-2 text-center">' + (canCurrentUserEditEmployees() ? '<button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">تعديل</button>' : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>') +
-          (canEditPerm('salaryPropose') ? '<button onclick="proposeSalaryFor(' + e.id + ')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold text-[10px] mr-1">اقتراح راتب</button>' : '') + '</td>' +
+          '</td>' +
           '</tr>';
       }).join('') : '<tr><td colspan="38" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون</td></tr>';
     }
@@ -4055,7 +4069,7 @@
                 <td class="p-3 font-bold text-emerald-800">${escapePayslipText(e.section)}</td>
                 <td class="p-3 text-slate-600">${escapePayslipText(e.title)}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">${escapePayslipText(e.socStatus || 'مؤمن عليه')}</span></td>
-                <td class="p-3 font-bold text-slate-800">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}${canSeeSalary && getLastSalaryChange(e.id) ? `<div class="text-[10px] font-bold text-slate-500 mt-0.5">آخر تعديل: ${formatHistoryDate(getLastSalaryChange(e.id).at).slice(0, 10)}</div>` : ''}</td>
+                <td class="p-3 font-bold text-slate-800">${canSeeSalary ? Number(e.salary || 0).toLocaleString() + ' ج.م' : '***'}${canSeeSalary && getLastSalaryChange(e.id) ? `<div class="text-[10px] font-bold text-slate-500 mt-0.5">آخر تعديل: ${formatHistoryDate(getLastSalaryChange(e.id).at).slice(0, 10)}</div>` : ''}${canSeeSalary && canEditPerm('salaryPropose') ? `<button onclick="proposeSalaryFor(${e.id})" class="mt-1 px-2 py-0.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-extrabold text-[10px] hover:bg-indigo-50">اقتراح تعديل الراتب</button>` : ''}</td>
                 <td class="p-3">
                   ${canSeeSalary ? `<div class="font-bold text-amber-800">${totalAllow.toLocaleString()} ج.م</div><div class="text-[10px] text-slate-500">${escapePayslipText(allowDetails)}</div>` : '***'}
                 </td>
@@ -4065,7 +4079,6 @@
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${canEdit ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
                   <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '-'}
-                  ${canEditPerm('salaryPropose') ? `<button onclick="proposeSalaryFor(${e.id})" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold text-[11px]">اقتراح راتب</button>` : ''}
                 </td>
               </tr>`;
           }).join('')
@@ -11083,7 +11096,7 @@
           ? '<div class="space-y-2">' + items.map(it =>
               '<div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">' +
                 '<div class="min-w-0">' +
-                  '<div class="font-extrabold text-slate-900 text-[13px]">' + it.icon + ' ' + it.title + '</div>' +
+                  '<div class="font-extrabold text-slate-900 text-[13px]">' + it.title + '</div>' +
                   '<div class="text-[11px] font-bold text-slate-700">' + it.who + '</div>' +
                   '<div class="text-[11px] font-bold text-slate-500">' + it.detail + '</div>' +
                 '</div>' +
@@ -11093,8 +11106,21 @@
         '</div>';
     }
 
+    function initKpiSpotlight() {
+      document.querySelectorAll('.kpi-card').forEach(card => {
+        if (card.dataset.spot === '1') return;
+        card.dataset.spot = '1';
+        card.addEventListener('mousemove', ev => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+        });
+      });
+    }
+
     function renderDashboard() {
       renderApprovalInbox();
+      initKpiSpotlight();
       const scoped = getScopedEmployees();
       const depts = Object.keys(ORG_STRUCTURE);
       const totalSecs = depts.reduce((a, d) => a + (ORG_STRUCTURE[d]?.length || 0), 0);
