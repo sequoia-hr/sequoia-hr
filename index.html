@@ -198,6 +198,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v69</div>
             </div>
           </div>
         </div>
@@ -928,7 +929,7 @@
         </div>
 
         <!-- DEPARTMENT-WIDE INCENTIVES WITH PER-EMPLOYEE OVERRIDES -->
-        <div class="bg-white p-5 rounded-2xl border-2 border-emerald-300 shadow-sm space-y-3 text-xs">
+        <div id="dept-incentives-card" class="bg-white p-5 rounded-2xl border-2 border-emerald-300 shadow-sm space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <div>
               <h3 class="font-extrabold text-sm text-slate-900">حوافز إدارة كاملة بنسبة واحدة</h3>
@@ -2581,6 +2582,9 @@
       dataRequests: function () { return { dataRequests }; }
     };
     let _isApplyingRemoteUpdate = false;
+    let _isPushing = false;
+    let _pushAgain = false;
+    let _localChangeAt = '';
     let _chartDeptInstance = null;
     let _chartInsInstance = null;
     let _chartPayrollInstance = null;
@@ -2652,8 +2656,18 @@
             return;
           }
           const data = {};
-          snap.forEach(d => { Object.assign(data, d.data() || {}); });
+          let _remoteStamp = '';
+          snap.forEach(d => {
+            const _dd = d.data() || {};
+            Object.assign(data, _dd);
+            const _st = String(_dd.updatedAt || '');
+            if (_st > _remoteStamp) _remoteStamp = _st;
+          });
           if (!Object.keys(data).length) return;
+          // لو في كتابة شغالة دلوقتي، أو النسخة اللي جاية من السحابة أقدم من آخر
+          // تعديل اتعمل هنا، منطبقهاش — عشان ما نرجّعش شاشة لورا.
+          if (_isPushing) return;
+          if (_remoteStamp && _localChangeAt && _remoteStamp < _localChangeAt) return;
           _isApplyingRemoteUpdate = true;
           if (data.ORG_STRUCTURE) ORG_STRUCTURE = data.ORG_STRUCTURE;
           if (Array.isArray(data.employees)) employees = data.employees;
@@ -2783,10 +2797,16 @@
     async function pushStateToCloud() {
       const mod = window._fbModule;
       if (!mod || !_stateCol || _isApplyingRemoteUpdate) return;
+      if (_isPushing) { _pushAgain = true; return; }
+      // نلتقط نسخة من البيانات قبل بدء الكتابة، عشان أي تحديث قادم من السحابة
+      // أثناء الكتابة ميقدرش يغيّر البيانات اللي بنرفعها في نص الطريق.
+      const payloads = {};
+      Object.keys(CLOUD_DOCS).forEach(k => { payloads[k] = CLOUD_DOCS[k](); });
       const stamp = new Date().toISOString();
+      _isPushing = true;
       try {
-        for (const k of Object.keys(CLOUD_DOCS)) {
-          const payload = CLOUD_DOCS[k]();
+        for (const k of Object.keys(payloads)) {
+          const payload = payloads[k];
           const sig = JSON.stringify(payload);
           if (_lastPushed[k] === sig) continue;
           await mod.setDoc(mod.doc(_stateCol, k), { updatedAt: stamp, ...payload }, { merge: true });
@@ -2795,14 +2815,19 @@
         updateCloudBadge('تم الحفظ والمزامنة السحابية', true);
       } catch (e) {
         console.error('Cloud write failed:', e);
+        _localChangeAt = '';
         if (e && e.code === 'permission-denied') {
           showToast('مش قادر أحفظ في السحابة: صلاحيتك مش مسماحة بالكتابة هنا', '⚠️');
         }
+      } finally {
+        _isPushing = false;
+        if (_pushAgain) { _pushAgain = false; pushStateToCloud(); }
       }
     }
 
     function persistAll() {
       saveToLocalCacheOnly();
+      _localChangeAt = new Date().toISOString();
       pushStateToCloud();
     }
 
@@ -3134,7 +3159,8 @@
         { label: 'الخصومات والجزاءات والاستردادات', view: 'viewDeductions', edit: 'deductions', editLbl: 'إضافة خصم/استرداد' },
         { label: 'اعتماد الخصومات — مدير المصنع', approve: 'penApproveMgr' },
         { label: 'اعتماد الخصومات — نهائي (HR)', approve: 'penApproveHr' },
-        { label: 'المكافآت والحوافز', view: 'viewBonuses', edit: 'bonuses', editLbl: 'إضافة مكافأة/حافز' }
+        { label: 'المكافآت والحوافز', view: 'viewBonuses', edit: 'bonuses', editLbl: 'إضافة مكافأة (مكافآت فقط للمدير المباشر)' },
+        { label: 'إضافة حوافز — مدير المصنع و HR فقط', approve: 'bonusesIncentives' }
       ]},
       { section: 'الإجازات', rows: [
         { label: 'الإجازات (عرض السجل)', view: 'leaves' },
@@ -3156,7 +3182,6 @@
         { label: 'اقتراح تعديل راتب موظف', approve: 'salaryPropose' },
         { label: 'اعتماد تعديل الراتب — مدير المصنع', approve: 'salaryApproveFm' },
         { label: 'اعتماد تعديل الراتب — نهائي (HR)', approve: 'salaryApproveHr' },
-        { label: 'إضافة حوافز (مش مكافآت بس)', approve: 'bonusesIncentives' },
         { label: 'تقديم إجازة لأي موظف في كل الإدارات', approve: 'leaveForOthers' }
       ]},
       { section: 'النظام', rows: [
@@ -3344,7 +3369,8 @@
       } else if (role === 'manager') {
         on(['dashboard', 'employees', 'salary', 'viewPayroll', 'attendance', 'viewDeductions', 'deductions',
             'viewBonuses', 'bonuses', 'leaves', 'leavesSubmit', 'approveMgr', 'requestCorrection', 'salaryPropose', 'requests', 'viewInsurance']);
-        showToast('تم ضبط صلاحيات المدير المباشر: عرض موظفيه + مكافأة/خصم يحتاج اعتماد + اقتراح تعديل راتب + اعتماد إجازاتهم');
+        const incEl = document.getElementById('perm-bonusesIncentives'); if (incEl) incEl.checked = false;
+        showToast('تم ضبط صلاحيات المدير المباشر: مكافآت فقط (بدون حوافز) + خصم يحتاج اعتماد + اقتراح تعديل راتب + اعتماد إجازاتهم');
       } else if (role === 'factory') {
         on(['dashboard', 'employees', 'salary', 'viewPayroll', 'attendance', 'viewDeductions', 'deductions',
             'viewBonuses', 'bonuses', 'bonusesIncentives', 'leaves', 'leavesSubmit', 'leaveForOthers',
@@ -3912,7 +3938,7 @@
           '<td class="p-2 text-center">' + cas + '</td>' +
           '<td class="p-2 text-center">' + (e.fixedSalary ? 'نعم' : 'لا') + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.endDate) + '</td>' +
-          '<td class="p-2 text-center"><button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">تعديل</button></td>' +
+          '<td class="p-2 text-center">' + (canCurrentUserEditEmployees() ? '<button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">تعديل</button>' : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>') + '</td>' +
           '</tr>';
       }).join('') : '<tr><td colspan="38" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون</td></tr>';
     }
@@ -3937,8 +3963,10 @@
         '<td class="p-2 font-mono">' + dash(e.phone) + '</td>' +
         '<td class="p-2 font-mono">' + dash(e.nationalId) + '</td>' +
         '<td class="p-2 text-center whitespace-nowrap">' +
-          '<button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">بياناته</button> ' +
-          '<button onclick="restoreExitedEmployee(' + e.id + ')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold text-[10px]">رجوع للخدمة</button>' +
+          (canCurrentUserEditEmployees()
+            ? '<button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">بياناته</button> ' +
+              '<button onclick="restoreExitedEmployee(' + e.id + ')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold text-[10px]">رجوع للخدمة</button>'
+            : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>') +
         '</td>' +
         '</tr>').join('') : '<tr><td colspan="11" class="p-6 text-center text-slate-400 font-bold">مفيش موظفين مستقيلين أو منتهية خدمتهم</td></tr>';
       const cEl = document.getElementById('exited-count');
@@ -4136,6 +4164,10 @@
     }
 
     function openEmpModal(id = null) {
+      if (!canCurrentUserEditEmployees()) {
+        showToast('ليس لديك صلاحية تعديل بيانات الموظفين — عرض فقط', '🔒');
+        return;
+      }
       document.getElementById('add-emp-modal').classList.remove('hidden');
       if (id) {
         const e = employees.find(x => x.id === id);
@@ -5756,6 +5788,8 @@
         o.disabled = isInc && !allowInc;
       });
       if (!allowInc && String(sel.value).indexOf('حافز') === 0) sel.value = 'مكافأة تشجيعية';
+      const deptCard = document.getElementById('dept-incentives-card');
+      if (deptCard) deptCard.classList.toggle('hidden', !allowInc);
     }
 
     function initDeptIncentiveSelect() {
@@ -9353,7 +9387,7 @@
                 <td class="p-3 font-bold text-slate-800">${Math.round(compShare).toLocaleString()} ج.م</td>
                 <td class="p-3 font-black text-emerald-900">${Math.round(totalShare).toLocaleString()} ج.م</td>
                 <td class="p-3 text-center">
-                  <button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
+                  ${canCurrentUserEditEmployees() ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>` : '<span class="text-slate-400 font-bold text-[11px]">عرض فقط</span>'}
                 </td>
               </tr>`;
           }).join('')
