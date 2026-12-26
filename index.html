@@ -198,7 +198,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v74</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v76</div>
             </div>
           </div>
         </div>
@@ -214,30 +214,34 @@
           </button>
           <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🕒</span><span>الحضور والانصراف (البصمة)</span>
           </button>
-          <button id="nav-payroll" onclick="switchTab('payroll')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>الرواتب</span>
+          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🌴</span><span>الإجازات ونماذج الطباعة</span>
           </button>
+          <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">بنود بتتحسب في الراتب</div>
           <button id="nav-deductions" onclick="switchTab('deductions')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">⚖️</span><span>الخصومات والاستردادات</span>
           </button>
           <button id="nav-bonuses" onclick="switchTab('bonuses')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🎁</span><span>المكافآت والحوافز</span>
           </button>
-          <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🧾</span><span>قسيمة الأجور</span>
-          </button>
-          <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🌴</span><span>الإجازات ونماذج الطباعة</span>
-          </button>
-          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">📨</span> الطلبات والاقتراحات<span id="nav-requests-badge" class="hidden mr-auto ml-2 min-w-[20px] text-center px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black"></span></button>
-          <button id="nav-myspace" onclick="switchTab('myspace')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">👤</span> بياناتي</button>
-          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>السُلف والأقساط الشهرية</span>
+          <button id="nav-loans" onclick="switchTab('loans')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💳</span><span>السُلف والأقساط الشهرية</span>
           </button>
           <button id="nav-custody" onclick="switchTab('custody')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🦺</span><span>العُهد ومهمات الوقاية</span>
           </button>
-          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🛡️</span><span>التأمينات الاجتماعية</span>
+          <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">الرواتب والمستحقات</div>
+          <button id="nav-payroll" onclick="switchTab('payroll')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💰</span><span>الرواتب</span>
           </button>
-          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏥</span><span>التأمين الصحي</span>
+          <button id="nav-payslip" onclick="switchTab('payslip')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🧾</span><span>قسيمة الأجور</span>
           </button>
           <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏦</span><span>بنك أبوظبي الإسلامي (ADIB)</span>
           </button>
           <button id="nav-cash" onclick="switchTab('cash')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">💵</span><span>كشف الرواتب كاش</span>
           </button>
+          <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">التأمينات</div>
+          <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🛡️</span><span>التأمينات الاجتماعية</span>
+          </button>
+          <button id="nav-health-insurance" onclick="switchTab('health-insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🏥</span><span>التأمين الصحي</span>
+          </button>
+          <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">حسابي</div>
+          <button id="nav-myspace" onclick="switchTab('myspace')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">👤</span> بياناتي</button>
+          <button id="nav-requests" onclick="switchTab('requests')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="ml-2">📨</span> الطلبات والاقتراحات<span id="nav-requests-badge" class="hidden mr-auto ml-2 min-w-[20px] text-center px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black"></span></button>
           <button id="nav-users" onclick="switchTab('users')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span class="nav-ico">🔐</span><span>المستخدمون والصلاحيات</span>
           </button>
         </nav>
@@ -285,37 +289,42 @@
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="p-5 space-y-5">
         <div id="approval-inbox"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div onclick="switchTab('employees')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-[#00bf00]">
-            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
-              <span>إجمالي القوى العاملة</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition">فتح السجل</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div onclick="switchTab('employees')" class="seq-card p-4 cursor-pointer group border-r-4 border-r-[#00bf00]">
+            <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
+              <span>القوى العاملة</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition">السجل</span>
             </div>
-            <div id="kpi-total-emp" class="text-2xl font-black text-slate-900 mt-1">0 موظف</div>
-            <div id="kpi-org-count" class="text-[11px] text-emerald-700 font-bold mt-1">0 إدارة • 0 قسم</div>
+            <div id="kpi-total-emp" class="text-xl font-black text-slate-900 mt-1">0 موظف</div>
           </div>
-          <div onclick="switchTab('insurance')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-blue-600">
-            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
-              <span>موقف التأمين الاجتماعي</span>
+          <div onclick="switchTab('insurance')" class="seq-card p-4 cursor-pointer group border-r-4 border-r-blue-600">
+            <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
+              <span>التأمين الاجتماعي</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition">التأمينات</span>
             </div>
-            <div id="kpi-insured" class="text-2xl font-black text-blue-700 mt-1">0 مؤمن عليه</div>
+            <div id="kpi-insured" class="text-xl font-black text-blue-700 mt-1">0 مؤمن عليه</div>
             <div id="kpi-uninsured" class="text-[11px] text-amber-700 font-bold mt-1">0 قيد التأمين</div>
           </div>
-          <div onclick="switchTab('leaves')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-amber-500">
-            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
-              <span>طلبات الإجازات المعلقة</span>
+          <div onclick="switchTab('leaves')" class="seq-card p-4 cursor-pointer group border-r-4 border-r-amber-500">
+            <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
+              <span>إجازات معلقة</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 group-hover:bg-amber-500 group-hover:text-white transition">الإجازات</span>
             </div>
-            <div id="kpi-pending-leaves" class="text-2xl font-black text-amber-600 mt-1">0 طلب</div>
-            <div id="kpi-total-bonuses-kpi" class="text-[11px] text-emerald-700 font-bold mt-1">المكافآت والحوافز: 0 ج.م</div>
+            <div id="kpi-pending-leaves" class="text-xl font-black text-amber-600 mt-1">0 طلب</div>
           </div>
-          <div onclick="switchTab('loans')" class="seq-card p-5 cursor-pointer group border-r-4 border-r-rose-600">
-            <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
-              <span>أقساط السُلف الشهرية</span>
+          <div onclick="switchTab('bonuses')" class="seq-card p-4 cursor-pointer group border-r-4 border-r-emerald-600">
+            <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
+              <span>المكافآت والحوافز</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition">فتح</span>
+            </div>
+            <div id="kpi-total-bonuses-kpi" class="text-xl font-black text-emerald-800 mt-1">0 ج.م</div>
+          </div>
+          <div onclick="switchTab('loans')" class="seq-card p-4 cursor-pointer group border-r-4 border-r-rose-600">
+            <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
+              <span>أقساط السُلف</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 group-hover:bg-rose-600 group-hover:text-white transition">السُلف</span>
             </div>
-            <div id="kpi-monthly-loans" class="text-2xl font-black text-rose-700 mt-1">0 ج.م</div>
+            <div id="kpi-monthly-loans" class="text-xl font-black text-rose-700 mt-1">0 ج.م</div>
             <div id="kpi-active-custody" class="text-[11px] text-slate-500 font-bold mt-1">0 عُهدة قائمة</div>
           </div>
         </div>
@@ -3334,6 +3343,8 @@
       return Boolean(p.editAtt || (p.editAtt === undefined && p.salary));
     }
 
+    function canEditPerm(k) { return canEdit(k); }
+
     function canCurrentUserEditBonuses() {
       return canEdit('bonuses');
     }
@@ -3945,7 +3956,8 @@
           '<td class="p-2 text-center">' + cas + '</td>' +
           '<td class="p-2 text-center">' + (e.fixedSalary ? 'نعم' : 'لا') + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.endDate) + '</td>' +
-          '<td class="p-2 text-center">' + (canCurrentUserEditEmployees() ? '<button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">تعديل</button>' : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>') + '</td>' +
+          '<td class="p-2 text-center">' + (canCurrentUserEditEmployees() ? '<button onclick="openEmpModal(' + e.id + ')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[10px]">تعديل</button>' : '<span class="text-slate-400 font-bold text-[10px]">عرض فقط</span>') +
+          (canEditPerm('salaryPropose') ? '<button onclick="proposeSalaryFor(' + e.id + ')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold text-[10px] mr-1">اقتراح راتب</button>' : '') + '</td>' +
           '</tr>';
       }).join('') : '<tr><td colspan="38" class="p-6 text-center text-slate-400 font-bold">لا يوجد موظفون مطابقون</td></tr>';
     }
@@ -4053,6 +4065,7 @@
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${canEdit ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
                   <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '-'}
+                  ${canEditPerm('salaryPropose') ? `<button onclick="proposeSalaryFor(${e.id})" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold text-[11px]">اقتراح راتب</button>` : ''}
                 </td>
               </tr>`;
           }).join('')
@@ -6963,7 +6976,7 @@
       const formCard = document.getElementById('sal-req-form');
       if (formCard) formCard.classList.toggle('hidden', !canEdit('salaryPropose'));
       const dataCard = document.getElementById('data-req-form');
-      if (dataCard) dataCard.classList.toggle('hidden', !canEdit('requestCorrection'));
+      if (dataCard) dataCard.classList.add('hidden');
       const empSel = document.getElementById('sal-req-emp');
       const dataSel = document.getElementById('data-req-emp');
       const scoped = getScopedEmployees();
@@ -7107,6 +7120,21 @@
             '</div>';
         }).join('') : '<div class="text-center text-slate-400 font-bold p-4">لا توجد طلبات</div>';
       }
+    }
+
+    function proposeSalaryFor(empId) {
+      if (!canEdit('salaryPropose')) { showToast('غير مسموح لك باقتراح تعديل راتب', '🔒'); return; }
+      const emp = employees.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+      const cur = Number(emp.salary) || 0;
+      const val = prompt('الراتب المقترح لـ ' + emp.name + ' (الحالي ' + cur.toLocaleString() + ' ج.م):', String(cur));
+      if (val === null) return;
+      const num = Number(val);
+      if (!num || num <= 0) { showToast('قيمة غير صحيحة', '⚠️'); return; }
+      const note = prompt('سبب التعديل (اختياري):', '') || '';
+      salaryRequests.unshift({ id: Date.now(), empId: emp.id, currentSalary: cur, proposedSalary: num, note: note, createdBy: penActorName(), createdAt: new Date().toISOString(), status: 'pending_fm', steps: [] });
+      persistAll(); refreshAllViews();
+      showToast('تم رفع الاقتراح لمدير المصنع');
     }
 
     function submitSalaryRequest() {
@@ -7289,11 +7317,37 @@
               : '<div class="font-bold text-slate-500">مفيش عهد مسجلة عليك.</div>') +
           '</div>' +
           '<div class="flex flex-wrap gap-2 pt-2">' +
-            '<button onclick="switchTab(\'requests\')" class="px-4 py-3 rounded-xl bg-amber-700 text-white font-extrabold text-sm">في ملاحظة في بياناتي؟ اطلب تصحيح</button>' +
+            '<button onclick="toggleMyCorrBox()" class="px-4 py-3 rounded-xl bg-amber-700 text-white font-extrabold text-sm">في ملاحظة في بياناتي؟ اطلب تصحيح</button>' +
             '<button onclick="switchTab(\'leaves\')" class="px-4 py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">تقديم طلب إجازة</button>' +
+          '</div>' +
+          '<div id="my-corr-box" class="hidden border-2 border-amber-300 bg-amber-50 rounded-xl p-3 space-y-2">' +
+            '<div class="font-extrabold text-amber-950 text-xs">اكتب الملاحظة اللي عايز تصحيحها وHR هيشوفها على طول</div>' +
+            '<textarea id="my-corr-note" rows="3" class="w-full border border-amber-300 rounded-xl p-2 font-bold text-xs" placeholder="مثال: الرقم القومي مكتوب غلط / تاريخ التعيين مختلف"></textarea>' +
+            '<button onclick="submitMyCorrection()" class="px-4 py-2 rounded-xl bg-amber-700 text-white font-extrabold text-xs">رفع الطلب</button>' +
           '</div>' +
           '<div class="text-[11px] font-bold text-slate-500">البيانات للعرض فقط — مفيش تعديل من هنا.</div>' +
         '</div>';
+    }
+
+    function toggleMyCorrBox() {
+      const b = document.getElementById('my-corr-box');
+      if (!b) return;
+      b.classList.toggle('hidden');
+      if (!b.classList.contains('hidden')) {
+        const t = document.getElementById('my-corr-note');
+        if (t) t.focus();
+      }
+    }
+
+    function submitMyCorrection() {
+      const own = myEmployeeRecord();
+      if (!own) { showToast('حسابك مش مربوط بملف موظف — اطلب من HR يربطه', '⚠️'); return; }
+      const el = document.getElementById('my-corr-note');
+      const note = ((el && el.value) || '').trim();
+      if (!note) { showToast('اكتب الملاحظة الأول', '⚠️'); return; }
+      dataRequests.unshift({ id: Date.now(), empId: own.id, note: note, createdBy: penActorName(), createdAt: new Date().toISOString(), status: 'open' });
+      persistAll(); refreshAllViews();
+      showToast('تم رفع طلب التصحيح — هيظهر لك الرد هنا لما يتنفذ');
     }
 
     function renderPenaltiesTab() {
@@ -10938,15 +10992,18 @@
       const who = id => { const e = employees.find(x => Number(x.id) === Number(id)); return e ? (String(e.code) + ' - ' + e.name) : '-'; };
       const btn = (fn, id, label, cls) => '<button onclick="' + fn + '(' + id + ')" class="px-2.5 py-1.5 rounded-lg ' + cls + ' font-extrabold text-[11px]">' + label + '</button>';
       const items = [];
+      const cnt = { leaves: 0, salary: 0, data: 0, pen: 0, bonus: 0 };
 
       leaves.forEach(l => {
         if (!inScope(l.empId)) return;
         if (l.status === 'بانتظار موافقة المدير المباشر' && canMgr) {
-          items.push({ icon: '🗓️', title: 'طلب إجازة ' + escapePayslipText(l.type), who: who(l.empId),
+          cnt.leaves++;
+          items.push({ icon: '🌴', title: 'طلب إجازة ' + escapePayslipText(l.type), who: who(l.empId),
             detail: (Number(l.days) || 0) + ' يوم — من ' + escapePayslipText(l.from || '-') + ' إلى ' + escapePayslipText(l.to || ''),
             acts: btn('managerApproveLeave', l.id, 'موافقة', 'bg-blue-600 text-white') + btn('rejectLeave', l.id, 'رفض', 'bg-rose-100 text-rose-700') });
         } else if ((l.status === 'موافقة المدير — بانتظار HR' || l.status === 'بانتظار موافقة HR') && canHr) {
-          items.push({ icon: '🗓️', title: 'اعتماد نهائي لإجازة ' + escapePayslipText(l.type), who: who(l.empId),
+          cnt.leaves++;
+          items.push({ icon: '🌴', title: 'اعتماد نهائي لإجازة ' + escapePayslipText(l.type), who: who(l.empId),
             detail: (Number(l.days) || 0) + ' يوم — موافقة المدير: ' + escapePayslipText(l.mgrApprovedBy || '-'),
             acts: btn('hrFinalApproveLeave', l.id, 'اعتماد نهائي', 'bg-emerald-700 text-white') + btn('rejectLeave', l.id, 'رفض', 'bg-rose-100 text-rose-700') });
         }
@@ -10956,11 +11013,13 @@
         if (!inScope(r.empId)) return;
         const st = salReqStatus(r);
         if (st === 'pending_fm' && canEdit('salaryApproveFm')) {
-          items.push({ icon: '💰', title: 'اقتراح تعديل راتب', who: who(r.empId),
+          cnt.salary++;
+          items.push({ icon: '💵', title: 'اقتراح تعديل راتب', who: who(r.empId),
             detail: 'من ' + (Number(r.currentSalary) || 0).toLocaleString() + ' إلى ' + (Number(r.proposedSalary) || 0).toLocaleString() + ' ج.م',
             acts: btn('approveSalaryFm', r.id, 'اعتماد', 'bg-blue-600 text-white') + btn('adjustSalaryFm', r.id, 'تعديل ثم اعتماد', 'bg-indigo-100 text-indigo-900') + btn('rejectSalaryRequest', r.id, 'رفض', 'bg-rose-100 text-rose-700') });
         } else if (st === 'pending_hr' && canEdit('salaryApproveHr')) {
-          items.push({ icon: '💰', title: 'اعتماد نهائي لتعديل راتب', who: who(r.empId),
+          cnt.salary++;
+          items.push({ icon: '💵', title: 'اعتماد نهائي لتعديل راتب', who: who(r.empId),
             detail: 'إلى ' + (Number(r.finalSalary || r.proposedSalary) || 0).toLocaleString() + ' ج.م — مدير المصنع: ' + escapePayslipText(r.fmBy || '-'),
             acts: btn('approveSalaryHr', r.id, 'اعتماد نهائي', 'bg-emerald-700 text-white') + btn('rejectSalaryRequest', r.id, 'رفض', 'bg-rose-100 text-rose-700') });
         }
@@ -10969,6 +11028,7 @@
       if (canEdit('editEmp')) {
         dataRequests.forEach(r => {
           if (r.status === 'resolved' || !inScope(r.empId)) return;
+          cnt.data++;
           items.push({ icon: '📝', title: 'طلب تصحيح بيانات', who: who(r.empId),
             detail: escapePayslipText(String(r.note || '').slice(0, 80)),
             acts: btn('resolveDataRequest', r.id, 'تم التصحيح', 'bg-emerald-700 text-white') });
@@ -10979,13 +11039,14 @@
         if (!inScope(p.empId)) return;
         const stage = penStageLabelForCurrentUser(p);
         if (!stage) return;
+        cnt.pen++;
         const emp = employees.find(x => Number(x.id) === Number(p.empId));
         const amt = emp ? penaltyAmountFor(emp, p) : (Number(p.amount) || 0);
         const lbl = stage === 'mgr' ? 'خصم بانتظار اعتمادك' : (stage === 'hr' ? 'اعتماد نهائي لخصم' : 'طلب إلغاء خصم');
         const act = stage === 'mgr' ? btn('approvePenaltyMgr', p.id, 'اعتماد', 'bg-blue-600 text-white')
           : (stage === 'hr' ? btn('approvePenaltyHr', p.id, 'اعتماد نهائي', 'bg-emerald-700 text-white')
           : btn('approvePenaltyCancel', p.id, 'اعتماد الإلغاء', 'bg-purple-700 text-white'));
-        items.push({ icon: '➖', title: lbl, who: who(p.empId),
+        items.push({ icon: '⚖️', title: lbl, who: who(p.empId),
           detail: (Number(amt) || 0).toLocaleString() + ' ج.م — دورة ' + escapePayslipText(p.cycle || ''),
           acts: act + btn('rejectPenaltyRecord', p.id, 'رفض', 'bg-rose-100 text-rose-700') });
       });
@@ -10994,27 +11055,42 @@
         if (!inScope(b.empId)) return;
         const stage = bonusStageForCurrentUser(b);
         if (!stage) return;
+        cnt.bonus++;
         items.push({ icon: '🎁', title: stage === 'mgr' ? 'مكافأة بانتظار اعتمادك' : 'اعتماد نهائي لمكافأة', who: who(b.empId),
           detail: escapePayslipText(b.type || '') + ' — ' + (Number(b.amount) || 0).toLocaleString() + ' ج.م',
           acts: stage === 'mgr' ? btn('approveBonusMgr', b.id, 'اعتماد', 'bg-blue-600 text-white') : btn('approveBonusHr', b.id, 'اعتماد نهائي', 'bg-emerald-700 text-white') });
       });
 
-      if (!items.length) { box.innerHTML = ''; return; }
-      box.innerHTML = '<div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 shadow-sm">' +
-        '<div class="flex items-center justify-between mb-2">' +
-          '<div class="font-black text-amber-950 text-sm">بانتظار موافقتك <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-black">' + items.length + '</span></div>' +
-          '<div class="text-[11px] font-bold text-amber-800">قرر من هنا مباشرة أو افتح القسم من القائمة</div>' +
+      const chips = [
+        { n: cnt.leaves, label: 'إجازات', tab: 'leaves', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
+        { n: cnt.salary, label: 'تعديل رواتب', tab: 'employees', cls: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+        { n: cnt.data, label: 'تصحيح بيانات', tab: 'requests', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+        { n: cnt.pen, label: 'خصومات', tab: 'deductions', cls: 'bg-rose-100 text-rose-900 border-rose-300' },
+        { n: cnt.bonus, label: 'مكافآت', tab: 'bonuses', cls: 'bg-blue-100 text-blue-900 border-blue-300' }
+      ];
+
+      box.innerHTML = '<div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 shadow-sm space-y-3">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="font-black text-amber-950 text-sm">مركز الاعتمادات والطلبات' +
+            (items.length ? ' <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-black">' + items.length + ' بانتظارك</span>' : '') +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1">' + chips.map(c =>
+            '<button onclick="switchTab(\'' + c.tab + '\')" class="px-2.5 py-1 rounded-full border ' + c.cls + ' font-extrabold text-[11px]">' + c.label +
+            (c.n ? ' <span class="px-1.5 rounded-full bg-white/70">' + c.n + '</span>' : '') + '</button>').join('') +
+          '</div>' +
         '</div>' +
-        '<div class="space-y-2">' + items.map(it =>
-          '<div class="bg-white rounded-xl border border-amber-200 p-3 flex flex-wrap items-center justify-between gap-2">' +
-            '<div class="min-w-0">' +
-              '<div class="font-extrabold text-slate-900 text-[13px]">' + it.icon + ' ' + it.title + '</div>' +
-              '<div class="text-[11px] font-bold text-slate-700">' + it.who + '</div>' +
-              '<div class="text-[11px] font-bold text-slate-500">' + it.detail + '</div>' +
-            '</div>' +
-            '<div class="flex flex-wrap gap-1">' + it.acts + '</div>' +
-          '</div>').join('') +
-        '</div></div>';
+        (items.length
+          ? '<div class="space-y-2">' + items.map(it =>
+              '<div class="bg-white rounded-xl border border-amber-200 p-3 flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="font-extrabold text-slate-900 text-[13px]">' + it.icon + ' ' + it.title + '</div>' +
+                  '<div class="text-[11px] font-bold text-slate-700">' + it.who + '</div>' +
+                  '<div class="text-[11px] font-bold text-slate-500">' + it.detail + '</div>' +
+                '</div>' +
+                '<div class="flex flex-wrap gap-1">' + it.acts + '</div>' +
+              '</div>').join('') + '</div>'
+          : '<div class="bg-white rounded-xl border border-amber-200 p-4 text-center font-extrabold text-emerald-800 text-xs">مفيش حاجة مستنية موافقتك دلوقتي ✓</div>') +
+        '</div>';
     }
 
     function renderDashboard() {
@@ -11046,7 +11122,8 @@
       }).length;
 
       document.getElementById('kpi-total-emp').innerText = `${scoped.length} موظف`;
-      document.getElementById('kpi-org-count').innerText = `${depts.length} إدارة • ${totalSecs} قسم`;
+      const _orgCntEl = document.getElementById('kpi-org-count');
+      if (_orgCntEl) _orgCntEl.innerText = `${depts.length} إدارة • ${totalSecs} قسم`;
       document.getElementById('kpi-insured').innerText = `${insured} مؤمن عليه`;
       document.getElementById('kpi-uninsured').innerText = `${uninsured} قيد التأمين / معفى`;
       document.getElementById('kpi-pending-leaves').innerText = `${pendingLeaves} طلب`;
