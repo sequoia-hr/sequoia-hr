@@ -227,7 +227,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v80</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v83</div>
             </div>
           </div>
         </div>
@@ -265,6 +265,8 @@
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">الحسابات الضريبية</div>
           <button id="nav-taxcalc" onclick="switchTab('taxcalc')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>حاسبة ضريبة كسب العمل</span>
+          </button>
+          <button id="nav-taxrun" onclick="switchTab('taxrun')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>مسير ضريبة كسب العمل</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">التأمينات</div>
           <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>التأمينات الاجتماعية</span>
@@ -1319,6 +1321,19 @@
               </select>
             </div>
 
+            <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50">
+              <label class="flex items-center justify-between gap-2 text-[11px] font-black text-slate-800">
+                <span>موظف ٥٪ (ذوي الهمم)</span>
+                <input id="taxcalc-special" type="checkbox" onchange="calcSalaryTax()" class="accent-emerald-600 w-4 h-4" />
+              </label>
+              <p class="text-[10px] text-slate-500 font-bold leading-4">لما يتفعّل، الإعفاء الشخصي بيبقى 30,000 جنيه بدل 20,000، يعني زيادة 50% من مبلغ الإعفاء (المادة 23 من قانون حقوق الأشخاص ذوي الإعاقة 10 لسنة 2018).</p>
+              <label class="flex items-center justify-between gap-2 text-[11px] font-black text-slate-800 pt-2 border-t border-slate-200">
+                <span>خصم صندوق أسر الشهداء (0.05%)</span>
+                <input id="taxcalc-martyrs" type="checkbox" checked onchange="calcSalaryTax()" class="accent-emerald-600 w-4 h-4" />
+              </label>
+              <p class="text-[10px] text-slate-500 font-bold leading-4">0.05% من إجمالي الأجر الشهري، استقطاع من العامل مش ضريبة، وبيتخصم من الصافي بس ومش داخل في الوعاء الضريبي (المادة 8 من قانون صندوق تكريم الشهداء 16 لسنة 2018 المعدل بالقانون 4 لسنة 2021).</p>
+            </div>
+
             <div id="taxcalc-exempt-box" class="hidden">
               <label for="taxcalc-exempt" class="block text-[11px] font-black text-slate-700 mb-1">إجمالي البدلات المعفاة شهريًا (ج.م)</label>
               <input id="taxcalc-exempt" type="number" min="0" step="0.01" value="0" oninput="calcSalaryTax()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-[#00bf00]" />
@@ -1351,6 +1366,7 @@
               <div class="seq-card p-4 border-r-4 border-r-[#0b5d34]">
                 <div class="text-[11px] font-bold text-slate-500">صافي الأجر الشهري</div>
                 <div id="taxcalc-kpi-net-month" class="text-lg font-black text-emerald-900 mt-1">0 ج.م</div>
+                <div id="taxcalc-kpi-net-note" class="text-[10px] font-bold text-slate-500 mt-1">بعد التأمينات والضريبة</div>
               </div>
             </div>
 
@@ -1411,9 +1427,96 @@
               <div>حدود أجر الاشتراك التأميني: من 2,700 إلى 16,700 جنيه شهريًا في 2026، ومن 3,200 إلى 19,300 جنيه من 1 يناير 2027، قرارات الهيئة القومية للتأمين الاجتماعي.</div>
               <div>آخر تعديل على المادتين 8 و13 هو القانون 151 لسنة 2026 (28 يوليو 2026) وده ما غيّرش الشرائح ولا الإعفاء الشخصي، فالأرقام فوق سارية على 2026 و2027 لحد آخر مراجعة في ديسمبر 2026.</div>
               <div>التقريب: صافي الدخل السنوي يُقرَّب لأقرب عشرة جنيهات أقل قبل تطبيق الشرائح، آخر المادة 8.</div>
+              <div>موظف ٥٪ (ذوي الهمم): الإعفاء الشخصي 20,000 يزيد بنسبة 50% من المبلغ نفسه فيبقى 30,000، المادة 23 من قانون حقوق الأشخاص ذوي الإعاقة 10 لسنة 2018، ولائحته التنفيذية م63.</div>
+              <div>صندوق أسر الشهداء: 0.05% من إجمالي الأجر الشهري تُستقطع من العامل، المادة 8 من قانون إنشاء صندوق تكريم الشهداء 16 لسنة 2018 المعدلة بالقانون 4 لسنة 2021. دي استقطاع مش ضريبة، فمش بتدخل في الوعاء الضريبي.</div>
               <div>مش محسوب هنا: إعفاءات المادة 13 التانية زي أقساط التأمين على الحياة أو التأمين الصحي الخاص أو صناديق التأمين الخاصة، بتتضاف في خانة الإعفاءات الإضافية فوق.</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB: PAYROLL TAX RUN — ALL INSURED EMPLOYEES -->
+      <section id="tab-taxrun" class="hidden p-5 space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <h3 class="font-black text-sm text-emerald-950">مسير ضريبة كسب العمل — كل المؤمن عليهم</h3>
+            <p class="text-emerald-900 font-semibold text-[11px] leading-5">
+              بيحسب لكل موظف مؤمن عليه تلقائيًا من الأجر الشامل التأميني والأجر التأميني المسجلين في ملفه، بنفس معادلة الحاسبة اليدوية.
+              الشامل التأميني مستقل عن راتب المرتبات، والفرق بينه وبين الأجر التأميني هو البدلات: معفاة من التأمينات بس وبتدخل في الوعاء الضريبي.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+            <label for="taxrun-year" class="text-[11px] font-black text-emerald-950">سنة الحساب</label>
+            <select id="taxrun-year" onchange="renderTaxRun()" class="border border-emerald-400 bg-white rounded-xl px-3 py-2 font-extrabold text-emerald-950 text-xs shadow-sm">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <input id="taxrun-search" oninput="renderTaxRun()" placeholder="بحث بالاسم أو الكود" class="border border-emerald-400 bg-white rounded-xl px-3 py-2 font-bold text-emerald-950 text-xs shadow-sm w-44" />
+            <button onclick="fillInsuranceGrossFromPayroll()" class="px-3 py-2 rounded-xl bg-white border border-emerald-400 text-emerald-950 font-extrabold text-xs shadow-sm">تعبئة الشامل التأميني من راتب المرتبات</button>
+            <button onclick="exportTaxRunExcel()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold text-xs shadow-sm">تصدير Excel</button>
+            <button onclick="printTaxRun()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow-sm">طباعة</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="seq-card p-4 border-r-4 border-r-[#00bf00]">
+            <div class="text-[11px] font-bold text-slate-500">عدد المؤمن عليهم</div>
+            <div id="taxrun-kpi-count" class="text-lg font-black text-emerald-900 mt-1">0</div>
+          </div>
+          <div class="seq-card p-4">
+            <div class="text-[11px] font-bold text-slate-500">إجمالي الأجور الشاملة</div>
+            <div id="taxrun-kpi-gross" class="text-lg font-black text-slate-900 mt-1">0 ج.م</div>
+          </div>
+          <div class="seq-card p-4">
+            <div class="text-[11px] font-bold text-slate-500">إجمالي تأمينات العاملين</div>
+            <div id="taxrun-kpi-ins" class="text-lg font-black text-slate-900 mt-1">0 ج.م</div>
+          </div>
+          <div class="seq-card p-4">
+            <div class="text-[11px] font-bold text-slate-500">إجمالي الضريبة الشهرية</div>
+            <div id="taxrun-kpi-tax" class="text-lg font-black text-slate-900 mt-1">0 ج.م</div>
+          </div>
+          <div class="seq-card p-4 border-r-4 border-r-[#0b5d34]">
+            <div class="text-[11px] font-bold text-slate-500">إجمالي صافي الأجور</div>
+            <div id="taxrun-kpi-net" class="text-lg font-black text-emerald-900 mt-1">0 ج.م</div>
+          </div>
+        </div>
+
+        <div class="seq-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-black text-sm text-slate-900">كشف الضريبة الشهري</h4>
+            <span id="taxrun-rate-note" class="text-[11px] text-slate-500 font-bold">نسبة تأمينات العامل 11% — سنة 2026</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-[10px] whitespace-nowrap">
+              <thead class="bg-[#0b5d34] text-white text-[10px]">
+                <tr>
+                  <th class="p-1.5">الموظف</th>
+                  <th class="p-1.5 text-center" title="موظف ٥٪ (ذوي الهمم)">٥٪</th>
+                  <th class="p-1.5">الإدارة / القسم</th>
+                  <th class="p-1.5" title="الأجر الشامل التأميني — الفرق بينه وبين الأجر التأميني هو البدلات">الشامل التأميني</th>
+                  <th class="p-1.5" title="الأجر التأميني المسجل">تأميني</th>
+                  <th class="p-1.5" title="بدلات = الشامل التأميني − الأجر التأميني">بدلات</th>
+                  <th class="p-1.5" title="حصة العامل في التأمينات">تأمينات</th>
+                  <th class="p-1.5" title="الخاضع الشهري للضريبة = الشامل التأميني − التأمينات">خاضع/شهر</th>
+                  <th class="p-1.5" title="الوعاء السنوي الخاضع للضريبة">وعاء/سنة</th>
+                  <th class="p-1.5" title="العمود المطبق من جدول المادة 8">العمود</th>
+                  <th class="p-1.5" title="الضريبة السنوية">ضريبة/سنة</th>
+                  <th class="p-1.5" title="الضريبة الشهرية">ضريبة/شهر</th>
+                  <th class="p-1.5" title="صندوق أسر الشهداء 0.05%">الشهداء</th>
+                  <th class="p-1.5" title="صافي الأجر الشهري">الصافي/شهر</th>
+                </tr>
+              </thead>
+              <tbody id="taxrun-body" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="taxrun-foot" class="bg-emerald-50 font-black text-emerald-950"></tfoot>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-600 font-bold leading-5">
+            الكشف بيجيب الموظفين اللي موقفهم التأميني «مؤمن عليه» من سجل الموظفين، والحساب على 12 شهر بأجر ثابت.
+            الشامل التأميني تقدر تعدّله من الخانة اللي في الجدول على طول، والتعديل بيتحفظ في ملف الموظف ويظهر في صفحة التأمينات كمان.
+            علامة «بيانات ناقصة» بتظهر لو الشامل التأميني أو الأجر التأميني مش مسجلين، وساعتها الحسبة مش تطلع صح لحد ما تظبطهم.
+            علامة «محدود» معناها إن الأجر التأميني المسجل بره الحدود القانونية فالحساب اتم على الحد.
+            ده تقدير حسابي مش إقرار ضريبي رسمي.
+          </p>
         </div>
       </section>
 
@@ -1503,7 +1606,8 @@
                   <th class="p-3">الرقم القومي / التأميني</th>
                   <th class="p-3">تاريخ الاشتراك / المدة التأمينية</th>
                   <th class="p-3">الموقف التأميني</th>
-                  <th class="p-3">الأجر الشامل</th>
+                  <th class="p-3">الأجر الشامل (مرتبات)</th>
+                  <th class="p-3">الشامل التأميني</th>
                   <th class="p-3">الأجر التأميني</th>
                   <th id="ins-th-emp" class="p-3">حصة العامل (11.5%)</th>
                   <th id="ins-th-comp" class="p-3">حصة الشركة (19.25%)</th>
@@ -1978,6 +2082,11 @@
           <label class="block font-bold mb-1">تاريخ بداية الاشتراك التأميني</label>
           <input type="date" id="m-ins-start-date" onchange="previewModalInsuranceDuration()" class="w-full border border-slate-300 rounded-xl p-2.5 font-bold" />
           <div id="m-ins-duration-preview" class="text-[11px] font-bold text-emerald-700 mt-1"></div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الأجر الشامل التأميني (ج.م)</label>
+          <input type="number" id="m-ins-gross-wage" value="0" min="0" class="w-full border border-emerald-300 bg-emerald-50/50 rounded-xl p-2.5 font-extrabold text-emerald-900" />
+          <p class="text-[11px] font-bold text-slate-500 mt-1">الشامل اللي بيتحسب عليه في التأمينات، ومختلف عن راتب المرتبات. الفرق بينه وبين الأجر التأميني هو البدلات.</p>
         </div>
         <div>
           <label class="block font-bold mb-1">الأجر التأميني (ج.م)</label>
@@ -3262,6 +3371,7 @@
         bank: 'nav-bank',
         cash: 'nav-cash',
         taxcalc: 'nav-taxcalc',
+        taxrun: 'nav-taxrun',
         users: 'nav-users'
       };
       let firstAllowed = null;
@@ -3290,7 +3400,7 @@
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'insurance' || permKey === 'healthInsurance') {
           isAllowed = Boolean(isSuperAdmin || p.insurance || (p.insurance === undefined && (p.employees || p.salary)));
-        } else if (permKey === 'taxcalc') {
+        } else if (permKey === 'taxcalc' || permKey === 'taxrun') {
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll || p.viewPayroll);
         } else {
           isAllowed = Boolean(isSuperAdmin || p[permKey]);
@@ -3386,7 +3496,7 @@
       attendance: 'attendance', payroll: 'viewPayroll', payslip: 'viewPayroll',
       deductions: 'viewDeductions', bonuses: 'viewBonuses', leaves: 'leaves',
       loans: 'viewLoans', custody: 'viewCustody', insurance: 'viewInsurance',
-      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', taxcalc: 'viewPayroll', users: 'users',
+      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', taxcalc: 'viewPayroll', taxrun: 'viewPayroll', users: 'users',
       requests: 'requests', myspace: 'selfService'
     };
 
@@ -3593,12 +3703,13 @@
         bank: 'كشف رواتب بنك أبوظبي الإسلامي (ADIB)',
         cash: 'كشف رواتب الكاش',
         taxcalc: 'حاسبة ضريبة كسب العمل',
+        taxrun: 'مسير ضريبة كسب العمل لكل المؤمن عليهم',
         requests: 'الطلبات والاقتراحات',
         myspace: 'بياناتي (الموظف)',
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'taxcalc', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'taxcalc', 'taxrun', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -3619,6 +3730,7 @@
         if (tabId === 'deductions') { initPenaltiesTab(); }
         if (tabId === 'cash') { renderCashTab(); }
         if (tabId === 'taxcalc') { initTaxCalcTab(); }
+        if (tabId === 'taxrun') { renderTaxRun(); }
         refreshAllViews();
       };
       if (instant) { show(); return; }
@@ -4388,6 +4500,7 @@
         document.getElementById('m-soc-status').value = e.socStatus || 'مؤمن عليه';
         document.getElementById('m-soc-num').value = e.socNum || '';
         document.getElementById('m-ins-start-date').value = e.insStartDate || '';
+        document.getElementById('m-ins-gross-wage').value = e.insuranceGrossWage || 0;
         document.getElementById('m-ins-wage').value = e.insuranceWage || 0;
         document.getElementById('m-insurance-only').checked = Boolean(e.insuranceOnly);
         document.getElementById('m-health-status').value = e.healthStatus || 'تم التسليم للعامل';
@@ -4469,6 +4582,7 @@
       const socStatus = document.getElementById('m-soc-status').value;
       const socNum = document.getElementById('m-soc-num').value.trim();
       const insStartDate = document.getElementById('m-ins-start-date').value;
+      const insuranceGrossWage = Number(document.getElementById('m-ins-gross-wage').value) || 0;
       const insuranceWage = Number(document.getElementById('m-ins-wage').value) || 0;
       const insuranceOnly = Boolean(document.getElementById('m-insurance-only')?.checked);
       const healthStatus = document.getElementById('m-health-status').value;
@@ -4520,7 +4634,7 @@
             ...employees[idx],
             code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
             allowTransport, allowHousing, allowNature, allowOther,
-            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, insuranceOnly, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate, fixedSalary,
+            hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceGrossWage, insuranceWage, insuranceOnly, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate, fixedSalary,
             annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : prevAnnual,
             casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : prevCasual
           };
@@ -4530,7 +4644,7 @@
         employees.unshift({
           id: newId, code, name, dept, section, title, nationalId, bankAccount, phone, salary, otType, otFixedVal,
           allowTransport, allowHousing, allowNature, allowOther,
-          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceWage, insuranceOnly, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate, fixedSalary,
+          hireDate, birthDate, insuranceYears, is10YearsInsured, is5Percent, socStatus, socNum, insStartDate, insuranceGrossWage, insuranceWage, insuranceOnly, healthStatus, fpId, shiftStart, shiftEnd, fpIdAdmin, endDate, fixedSalary,
           annualBalance: rawAnnBal !== '' && !isNaN(Number(rawAnnBal)) ? Number(rawAnnBal) : ent.regular,
           casualBalance: rawCasBal !== '' && !isNaN(Number(rawCasBal)) ? Number(rawCasBal) : ent.casual
         });
@@ -9738,6 +9852,7 @@
                 </td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${statusCls}">${escapePayslipText(e.socStatus || 'مؤمن عليه')}</span></td>
                 <td class="p-3 font-bold text-slate-700">${getEmpGrossSalary(e).toLocaleString()} ج.م</td>
+                <td class="p-3"><input type="number" min="0" step="0.01" value="${Number(e.insuranceGrossWage) || 0}" onchange="setInsuranceGrossWage(${e.id}, this.value)" title="الشامل التأميني — الفرق بينه وبين الأجر التأميني هو البدلات" class="w-24 border border-emerald-300 bg-emerald-50/40 rounded-lg px-2 py-1 font-bold text-emerald-900" /></td>
                 <td class="p-3 font-black text-blue-900">${wage.toLocaleString()} ج.م</td>
                 <td class="p-3 font-bold text-slate-800">${Math.round(empShare).toLocaleString()} ج.م</td>
                 <td class="p-3 font-bold text-slate-800">${Math.round(compShare).toLocaleString()} ج.م</td>
@@ -9747,7 +9862,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
+        : `<tr><td colspan="11" class="p-6 text-center text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`;
 
       const grandTotal = sumEmp + sumComp + ownerMonthly;
       const wEl = document.getElementById('ins-kpi-wage');
@@ -9786,6 +9901,22 @@
       }
       downloadCSVFile(`sequoia_social_insurance_${year}.csv`, [headers, ...rows]);
       showToast(`تم تصدير كشف التأمينات الاجتماعية (نسب ${year}) بنجاح`);
+    }
+
+    function setInsuranceGrossWage(empId, val) {
+      const e = employees.find(function (x) { return Number(x.id) === Number(empId); });
+      if (!e) return;
+      if (!canEdit('insurance')) {
+        showToast('ليس لديك صلاحية تعديل بيانات التأمينات', '🔒');
+        renderInsuranceTab();
+        renderTaxRun();
+        return;
+      }
+      e.insuranceGrossWage = Math.max(0, Number(val) || 0);
+      persistAll();
+      renderInsuranceTab();
+      renderTaxRun();
+      showToast('تم حفظ الشامل التأميني للموظف');
     }
 
     // --- FINGERPRINT ID IMPORT (updates fpId only) ---
@@ -11434,6 +11565,8 @@
       '2027': { insEmpRate: 0.115, insMin: 3200, insMax: 19300 }
     };
     const TAX_CALC_PERSONAL_EXEMPTION = 20000;
+    const TAX_CALC_SPECIAL_NEEDS_FACTOR = 1.5; // المادة 23 من قانون 10 لسنة 2018: زيادة 50% من مبلغ الإعفاء الشخصي
+    const TAX_CALC_MARTYRS_RATE = 0.0005; // المادة 8 من قانون 16 لسنة 2018 المعدل بالقانون 4 لسنة 2021
     const TAX_CALC_OTHER_CAP = 10000;
     const TAX_CALC_OTHER_RATIO = 0.15;
     const TAX_CALC_COLUMNS = [
@@ -11470,7 +11603,9 @@
       const otherCap = Math.min(TAX_CALC_OTHER_CAP, TAX_CALC_OTHER_RATIO * Math.max(0, annualBeforeIns - insAnnual));
       const otherExempt = Math.min(extraExemptInput, otherCap);
       const afterExempts = Math.max(0, annualBeforeIns - insAnnual - otherExempt);
-      const afterPersonal = Math.max(0, afterExempts - TAX_CALC_PERSONAL_EXEMPTION);
+      const personalExemption = input.specialNeeds ? Math.round(TAX_CALC_PERSONAL_EXEMPTION * TAX_CALC_SPECIAL_NEEDS_FACTOR) : TAX_CALC_PERSONAL_EXEMPTION;
+      const afterPersonal = Math.max(0, afterExempts - personalExemption);
+      const martyrsMonthly = input.martyrs === false ? 0 : gross * TAX_CALC_MARTYRS_RATE;
       const netRounded = Math.floor(afterPersonal / 10) * 10;
 
       let colIndex = TAX_CALC_COLUMNS.findIndex(function (c) { return netRounded <= c.max; });
@@ -11491,7 +11626,7 @@
       });
 
       const taxMonthly = months > 0 ? taxAnnual / months : 0;
-      const netPayMonthly = Math.max(0, gross - insMonthly - taxMonthly);
+      const netPayMonthly = Math.max(0, gross - insMonthly - taxMonthly - martyrsMonthly);
       const effectiveRate = annualBeforeIns > 0 ? taxAnnual / annualBeforeIns : 0;
 
       return {
@@ -11500,14 +11635,15 @@
         insMin: cfg.insMin, insMax: cfg.insMax, insMonthly: insMonthly, insAnnual: insAnnual,
         annualGross: annualGross, annualBeforeIns: annualBeforeIns,
         otherExemptInput: extraExemptInput, otherCap: otherCap, otherExempt: otherExempt,
-        afterExempts: afterExempts, personalExemption: TAX_CALC_PERSONAL_EXEMPTION, afterPersonal: afterPersonal,
+        afterExempts: afterExempts, personalExemption: personalExemption, specialNeeds: Boolean(input.specialNeeds),
+        martyrsMonthly: martyrsMonthly, martyrsRate: TAX_CALC_MARTYRS_RATE, afterPersonal: afterPersonal,
         netRounded: netRounded, colIndex: colIndex, columnLabel: column.label, bands: bands,
         taxAnnual: taxAnnual, taxMonthly: taxMonthly, netPayMonthly: netPayMonthly, effectiveRate: effectiveRate
       };
     }
 
     function taxCalcNum(n) {
-      return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
     }
 
     function taxCalcMoney(n) {
@@ -11547,7 +11683,9 @@
         gross: gross,
         insWage: insEl ? Number(insEl.value) || 0 : 0,
         exemptMonthly: hasExempt && el('taxcalc-exempt') ? Number(el('taxcalc-exempt').value) || 0 : 0,
-        extraExempt: el('taxcalc-extra') ? Number(el('taxcalc-extra').value) || 0 : 0
+        extraExempt: el('taxcalc-extra') ? Number(el('taxcalc-extra').value) || 0 : 0,
+        specialNeeds: el('taxcalc-special') ? el('taxcalc-special').checked : false,
+        martyrs: el('taxcalc-martyrs') ? el('taxcalc-martyrs').checked : true
       });
 
       const setText = function (id, txt) { const node = el(id); if (node) node.innerText = txt; };
@@ -11555,6 +11693,7 @@
       setText('taxcalc-kpi-tax-year', taxCalcMoney(r.taxAnnual));
       setText('taxcalc-kpi-ins-month', taxCalcMoney(r.insMonthly));
       setText('taxcalc-kpi-net-month', taxCalcMoney(r.netPayMonthly));
+      setText('taxcalc-kpi-net-note', r.martyrsMonthly > 0 ? 'بعد التأمينات والضريبة وصندوق الشهداء ' + taxCalcMoney(r.martyrsMonthly) : 'بعد التأمينات والضريبة');
 
       const limitNote = 'الحد الأدنى لأجر الاشتراك ' + taxCalcNum(r.insMin) + ' جنيه والحد الأقصى ' + taxCalcNum(r.insMax) + ' جنيه شهريًا في سنة الحساب.';
       let limitExtra = '';
@@ -11573,11 +11712,15 @@
       addRow('الدخل السنوي الخاضع قبل التأمينات', '', r.annualBeforeIns, 'subtotal');
       addRow('يُخصم: حصة العامل في التأمينات', taxCalcRateLabel(r.insEmpRate) + ' على أجر تأميني ' + taxCalcNum(r.insWage) + ' × ' + r.months + ' شهر', -r.insAnnual);
       if (r.otherExempt > 0) addRow('يُخصم: إعفاءات إضافية (م 13 بند 3 و4)', 'الحد الأقصى المسموح ' + taxCalcNum(r.otherCap), -r.otherExempt);
-      addRow('يُخصم: الإعفاء الشخصي', 'المادة 13 بند 1', -r.personalExemption);
+      addRow('يُخصم: الإعفاء الشخصي' + (r.specialNeeds ? ' (موظف ٥٪)' : ''),
+        r.specialNeeds ? 'المادة 13 بند 1 + 50% طبقًا للمادة 23 من قانون 10 لسنة 2018' : 'المادة 13 بند 1',
+        -r.personalExemption);
       addRow('صافي الدخل السنوي الخاضع للشرائح', 'بعد التقريب لأقرب عشرة جنيهات أقل', r.netRounded, 'total');
       addRow('العمود المطبق من جدول المادة 8', '', r.columnLabel, 'text');
       addRow('الضريبة السنوية', '', r.taxAnnual, 'total');
       addRow('الضريبة الشهرية', r.months > 0 ? '÷ ' + r.months + ' شهر' : '', r.taxMonthly, 'total');
+      if (r.martyrsMonthly > 0) addRow('يُخصم: صندوق أسر الشهداء', '0.05% من إجمالي الأجر، مش داخل في الوعاء الضريبي', -r.martyrsMonthly);
+      addRow('صافي الأجر الشهري', 'الإجمالي − التأمينات − الضريبة − صندوق الشهداء', r.netPayMonthly, 'total');
 
       const body = el('taxcalc-breakdown-body');
       if (body) {
@@ -11629,7 +11772,196 @@
       if (linkEl) linkEl.checked = true;
       const flagEl = document.getElementById('taxcalc-exempt-flag');
       if (flagEl) flagEl.value = 'no';
+      const specialEl = document.getElementById('taxcalc-special');
+      if (specialEl) specialEl.checked = false;
+      const martyrsEl = document.getElementById('taxcalc-martyrs');
+      if (martyrsEl) martyrsEl.checked = true;
       calcSalaryTax();
+    }
+
+    // --- PAYROLL TAX RUN (ALL INSURED EMPLOYEES) — uses computeSalaryTax, no second formula ---
+    function taxRunIs5(e) {
+      const v = e ? e.is5Percent : false;
+      return v === true || v === 1 || v === '1' || v === 'true' || v === 'نعم';
+    }
+
+    function getTaxRunRows() {
+      const yearEl = document.getElementById('taxrun-year');
+      const year = yearEl ? yearEl.value : '2026';
+      const qEl = document.getElementById('taxrun-search');
+      const q = (qEl ? qEl.value : '').trim().toLowerCase();
+      return getInsuranceEmployees()
+        .filter(function (e) { return (e.socStatus || 'مؤمن عليه') === 'مؤمن عليه'; })
+        .filter(function (e) {
+          if (!q) return true;
+          return String(e.name || '').toLowerCase().indexOf(q) > -1 || String(e.code || '').toLowerCase().indexOf(q) > -1;
+        })
+        .sort(function (a, b) { return String(a.code || '').localeCompare(String(b.code || ''), 'ar', { numeric: true }); })
+        .map(function (e) {
+          const gross = Number(e.insuranceGrossWage) || 0;
+          const insWageRaw = Number(e.insuranceWage) || 0;
+          const r = computeSalaryTax({ year: year, gross: gross, insWage: insWageRaw, specialNeeds: taxRunIs5(e), martyrs: true });
+          return {
+            emp: e,
+            gross: gross,
+            insWageRaw: insWageRaw,
+            insWage: r.insWage,
+            exempt: Math.max(0, gross - insWageRaw),
+            insMonthly: r.insMonthly,
+            monthlyTaxable: Math.max(0, gross - r.insMonthly),
+            r: r
+          };
+        });
+    }
+
+    function renderTaxRun() {
+      const body = document.getElementById('taxrun-body');
+      if (!body) return null;
+      const rows = getTaxRunRows();
+      const fmt = function (n) { return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); };
+      const tot = { gross: 0, insWage: 0, exempt: 0, insMonthly: 0, monthlyTaxable: 0, taxYear: 0, taxMonth: 0, martyrs: 0, net: 0 };
+      const warnBadge = '<span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[9px]">بيانات ناقصة</span>';
+      const limitBadge = '<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-extrabold text-[9px]">محدود</span>';
+
+      body.innerHTML = rows.length ? rows.map(function (x) {
+        tot.gross += x.gross;
+        tot.insWage += x.insWage;
+        tot.exempt += x.exempt;
+        tot.insMonthly += x.insMonthly;
+        tot.monthlyTaxable += x.monthlyTaxable;
+        tot.taxYear += x.r.taxAnnual;
+        tot.taxMonth += x.r.taxMonthly;
+        tot.martyrs += x.r.martyrsMonthly;
+        tot.net += x.r.netPayMonthly;
+        const missing = x.gross <= 0 || x.insWageRaw <= 0;
+        const limited = x.r.insCap ? ' ' + limitBadge : '';
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="p-1.5"><div class="font-extrabold text-slate-900 text-[11px]">' + escapePayslipText(x.emp.name || '-') + '</div>' +
+            '<div class="text-[9px] text-slate-500 font-bold">كود: ' + escapePayslipText(x.emp.code || '-') + '</div>' +
+            (missing ? '<div class="mt-0.5">' + warnBadge + '</div>' : '') + '</td>' +
+          '<td class="p-1.5 text-center"><input type="checkbox" onchange="toggleTaxRunSpecial(' + Number(x.emp.id) + ')"' + (taxRunIs5(x.emp) ? ' checked' : '') + ' class="accent-emerald-600 w-4 h-4" /></td>' +
+          '<td class="p-1.5 text-slate-600 font-bold"><div style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escapePayslipText((x.emp.dept || '-') + (x.emp.section ? ' / ' + x.emp.section : '')) + '">' + escapePayslipText((x.emp.dept || '-') + (x.emp.section ? ' / ' + x.emp.section : '')) + '</div></td>' +
+          '<td class="p-1.5"><input type="number" min="0" step="0.01" value="' + (x.gross || 0) + '" onchange="setInsuranceGrossWage(' + Number(x.emp.id) + ', this.value)" title="الشامل التأميني — اضغط هنا وعدّل الرقم" class="w-20 border border-emerald-300 bg-emerald-50/40 rounded-lg px-1.5 py-1 font-bold text-emerald-900" /></td>' +
+          '<td class="p-1.5 font-bold text-blue-900">' + fmt(x.insWage) + limited + '</td>' +
+          '<td class="p-1.5 font-bold text-slate-700">' + fmt(x.exempt) + '</td>' +
+          '<td class="p-1.5 font-bold text-slate-800">' + fmt(x.insMonthly) + '</td>' +
+          '<td class="p-1.5 font-bold text-slate-800">' + fmt(x.monthlyTaxable) + '</td>' +
+          '<td class="p-1.5 font-black text-slate-900">' + fmt(x.r.netRounded) + '</td>' +
+          '<td class="p-1.5 text-[9px] font-bold text-slate-600 whitespace-normal leading-3" style="max-width:78px" title="' + escapePayslipText(x.r.columnLabel) + '">' + escapePayslipText(taxRunColumnShort(x.r.colIndex)) + '</td>' +
+          '<td class="p-1.5 font-black text-emerald-900">' + fmt(x.r.taxAnnual) + '</td>' +
+          '<td class="p-1.5 font-black text-emerald-900">' + fmt(x.r.taxMonthly) + '</td>' +
+          '<td class="p-1.5 font-bold text-slate-700">' + fmt(x.r.martyrsMonthly) + '</td>' +
+          '<td class="p-1.5 font-black text-emerald-950">' + fmt(x.r.netPayMonthly) + '</td>' +
+          '</tr>';
+      }).join('') : '<tr><td colspan="14" class="p-6 text-center text-slate-400 font-bold">مفيش موظفين مؤمن عليهم مطابقين</td></tr>';
+
+      const foot = document.getElementById('taxrun-foot');
+      if (foot) {
+        foot.innerHTML = rows.length ? '<tr>' +
+          '<td class="p-1.5" colspan="3">الإجمالي — ' + rows.length + ' موظف</td>' +
+          '<td class="p-1.5">' + fmt(tot.gross) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.insWage) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.exempt) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.insMonthly) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.monthlyTaxable) + '</td>' +
+          '<td class="p-1.5">—</td>' +
+          '<td class="p-1.5">—</td>' +
+          '<td class="p-1.5">' + fmt(tot.taxYear) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.taxMonth) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.martyrs) + '</td>' +
+          '<td class="p-1.5">' + fmt(tot.net) + '</td>' +
+          '</tr>' : '';
+      }
+
+      const setT = function (id, txt) { const n = document.getElementById(id); if (n) n.innerText = txt; };
+      setT('taxrun-kpi-count', rows.length.toLocaleString());
+      setT('taxrun-kpi-gross', fmt(tot.gross) + ' ج.م');
+      setT('taxrun-kpi-ins', fmt(tot.insMonthly) + ' ج.م');
+      setT('taxrun-kpi-tax', fmt(tot.taxMonth) + ' ج.م');
+      setT('taxrun-kpi-net', fmt(tot.net) + ' ج.م');
+      const yr = (document.getElementById('taxrun-year') || {}).value || '2026';
+      setT('taxrun-rate-note', 'نسبة تأمينات العامل ' + (yr === '2027' ? '11.5%' : '11%') + ' — سنة ' + yr);
+      return { rows: rows, tot: tot };
+    }
+
+    function toggleTaxRunSpecial(empId) {
+      const e = employees.find(function (x) { return Number(x.id) === Number(empId); });
+      if (!e) return;
+      e.is5Percent = !taxRunIs5(e);
+      persistAll();
+      renderTaxRun();
+      showToast(taxRunIs5(e) ? 'اتفعّل إعفاء موظف ٥٪ — الإعفاء الشخصي بقى 30,000' : 'اتقفل إعفاء موظف ٥٪ — الإعفاء الشخصي رجع 20,000');
+    }
+
+    function taxRunColumnShort(idx) {
+      const labels = ['حتى 600 ألف', '600–700 ألف', '700–800 ألف', '800–900 ألف', '900 ألف–1.2 مليون', 'أكثر من 1.2 مليون'];
+      return labels[Number(idx)] || '';
+    }
+
+    function taxRunExportPack() {
+      const rows = getTaxRunRows();
+      const headers = ['م', 'الكود', 'الاسم', 'موظف ٥٪', 'الإدارة', 'القسم', 'الشامل التأميني', 'الأجر التأميني', 'بدلات', 'تأمينات العامل', 'الخاضع الشهري للضريبة', 'الوعاء السنوي', 'العمود المطبق', 'الضريبة السنوية', 'الضريبة الشهرية', 'صندوق الشهداء', 'صافي الأجر الشهري'];
+      const data = rows.map(function (x, i) {
+        return [i + 1, String(x.emp.code || ''), x.emp.name || '', taxRunIs5(x.emp) ? 'نعم' : 'لا', x.emp.dept || '', x.emp.section || '',
+          x.gross, x.insWage, x.exempt, x.insMonthly, x.monthlyTaxable, x.r.netRounded, x.r.columnLabel,
+          x.r.taxAnnual, x.r.taxMonthly, x.r.martyrsMonthly, x.r.netPayMonthly];
+      });
+      const tot = { gross: 0, insWage: 0, exempt: 0, insMonthly: 0, monthlyTaxable: 0, taxYear: 0, taxMonth: 0, martyrs: 0, net: 0 };
+      rows.forEach(function (x) {
+        tot.gross += x.gross; tot.insWage += x.insWage; tot.exempt += x.exempt; tot.insMonthly += x.insMonthly;
+        tot.monthlyTaxable += x.monthlyTaxable; tot.taxYear += x.r.taxAnnual; tot.taxMonth += x.r.taxMonthly;
+        tot.martyrs += x.r.martyrsMonthly; tot.net += x.r.netPayMonthly;
+      });
+      const totalRow = ['', 'الإجمالي', rows.length + ' موظف', '', '', '', tot.gross, tot.insWage, tot.exempt, tot.insMonthly, tot.monthlyTaxable, '', '', tot.taxYear, tot.taxMonth, tot.martyrs, tot.net];
+      return { rows: rows, headers: headers, data: data, totalRow: totalRow, tot: tot };
+    }
+
+    function fillInsuranceGrossFromPayroll() {
+      const targets = getInsuranceEmployees().filter(function (e) {
+        return (e.socStatus || 'مؤمن عليه') === 'مؤمن عليه' && !(Number(e.insuranceGrossWage) > 0);
+      });
+      if (!targets.length) { showToast('كل المؤمن عليهم مسجل لهم شامل تأميني بالفعل'); return; }
+      if (!confirm('هيتم تعبئة الشامل التأميني لـ ' + targets.length + ' موظف من راتب المرتبات الحالي. تقدر تعدّل كل واحد بعدها. تكمل؟')) return;
+      targets.forEach(function (e) { e.insuranceGrossWage = getEmpGrossSalary(e); });
+      persistAll();
+      renderTaxRun();
+      renderInsuranceTab();
+      showToast('اتعبّى الشامل التأميني لـ ' + targets.length + ' موظف — راجع الأرقام وعدّل اللي مختلف');
+    }
+
+    function exportTaxRunExcel() {
+      const pack = taxRunExportPack();
+      if (!pack.rows.length) { showToast('مفيش موظفين مؤمن عليهم للتصدير', '⚠️'); return; }
+      const year = (document.getElementById('taxrun-year') || {}).value || '2026';
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([pack.headers].concat(pack.data, [pack.totalRow]));
+      ws['!cols'] = [{ wch: 5 }, { wch: 10 }, { wch: 28 }, { wch: 9 }, { wch: 20 }, { wch: 20 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 26 }, { wch: 13 }, { wch: 13 }, { wch: 12 }, { wch: 15 }];
+      XLSX.utils.book_append_sheet(wb, ws, 'TAX');
+      XLSX.writeFile(wb, 'sequoia_payroll_tax_' + year + '.xlsx');
+      showToast('تم تصدير مسير ضريبة كسب العمل');
+    }
+
+    function printTaxRun() {
+      const pack = taxRunExportPack();
+      if (!pack.rows.length) { showToast('مفيش موظفين مؤمن عليهم للطباعة', '⚠️'); return; }
+      const year = (document.getElementById('taxrun-year') || {}).value || '2026';
+      const fmt = function (n) { return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 3 }); };
+      const cell = function (c, isHead, isTotal) {
+        const style = 'border:1px solid #cbd5e1;padding:4px 6px;font-size:10px;' + (isHead ? 'background:#0b5d34;color:#fff;font-weight:800;' : (isTotal ? 'background:#ecfdf5;font-weight:800;' : ''));
+        const text = typeof c === 'number' ? fmt(c) : c;
+        return '<td style="' + style + '">' + escapePayslipText(text) + '</td>';
+      };
+      const head = '<tr>' + pack.headers.map(function (h) { return cell(h, true, false); }).join('') + '</tr>';
+      const bodyRows = pack.data.map(function (r) { return '<tr>' + r.map(function (c) { return cell(c, false, false); }).join('') + '</tr>'; }).join('');
+      const totalRow = '<tr>' + pack.totalRow.map(function (c) { return cell(c, false, true); }).join('') + '</tr>';
+      const area = document.getElementById('print-area');
+      area.innerHTML = '<div style="direction:rtl;text-align:right;font-family:Cairo,system-ui,sans-serif">' +
+        '<div style="font-size:15px;font-weight:800">شركة سكويا للإستثمار الصناعي</div>' +
+        '<div style="font-size:12px;font-weight:700;margin:2px 0 8px">مسير ضريبة كسب العمل — سنة ' + year + ' — تاريخ الطباعة: ' + new Date().toLocaleDateString('ar-EG') + '</div>' +
+        '<table style="border-collapse:collapse;width:100%">' + head + bodyRows + totalRow + '</table>' +
+        '<div style="font-size:9px;margin-top:8px;color:#475569">الحساب على 12 شهر بأجر ثابت — تقدير حسابي وليس إقرارًا ضريبيًا رسميًا.</div>' +
+        '</div>';
+      window.print();
     }
 
     function refreshAllViews() {
@@ -11657,6 +11989,7 @@
       renderUsersTable();
       renderRequestsTab();
       renderMySpaceTab();
+      renderTaxRun();
       applyNavPermissions();
       applyReadOnlyBanners();
     }
