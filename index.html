@@ -227,7 +227,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v79</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v80</div>
             </div>
           </div>
         </div>
@@ -262,6 +262,9 @@
           <button id="nav-bank" onclick="switchTab('bank')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>بنك أبوظبي الإسلامي (ADIB)</span>
           </button>
           <button id="nav-cash" onclick="switchTab('cash')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>كشف الرواتب كاش</span>
+          </button>
+          <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">الحسابات الضريبية</div>
+          <button id="nav-taxcalc" onclick="switchTab('taxcalc')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>حاسبة ضريبة كسب العمل</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">التأمينات</div>
           <button id="nav-insurance" onclick="switchTab('insurance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>التأمينات الاجتماعية</span>
@@ -1263,6 +1266,152 @@
                 </thead>
                 <tbody id="custody-tbody" class="divide-y"></tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PAYROLL INCOME TAX CALCULATOR (LAW 91/2005 AMENDED BY LAW 7/2024 + LAW 148/2019) -->
+      <section id="tab-taxcalc" class="hidden p-5 space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <h3 class="font-black text-sm text-emerald-950">حاسبة ضريبة كسب العمل — الضريبة على المرتبات وما في حكمها</h3>
+            <p class="text-emerald-900 font-semibold text-[11px] leading-5">
+              الشرائح والإعفاء الشخصي: قانون الضريبة على الدخل 91 لسنة 2005 بالمعدل بالقانون 7 لسنة 2024.
+              حصة العامل في التأمينات وحدود الأجر التأميني: قانون التأمينات الاجتماعية والمعاشات 148 لسنة 2019.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="taxcalc-year" class="text-[11px] font-black text-emerald-950">سنة الحساب</label>
+            <select id="taxcalc-year" onchange="calcSalaryTax()" class="border border-emerald-400 bg-white rounded-xl px-3 py-2 font-extrabold text-emerald-950 text-xs shadow-sm">
+              <option value="2026" selected>2026 (حتى 31/12/2026)</option>
+              <option value="2027">2027 (من 1/1/2027)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+          <div class="seq-card p-4 space-y-3">
+            <h4 class="font-black text-sm text-slate-900 border-b pb-2">بيانات الحساب</h4>
+
+            <div>
+              <label for="taxcalc-gross" class="block text-[11px] font-black text-slate-700 mb-1">إجمالي الأجر الشهري الشامل (ج.م)</label>
+              <input id="taxcalc-gross" type="number" min="0" step="0.01" value="0" oninput="calcSalaryTax()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-[#00bf00]" />
+              <p class="text-[10px] text-slate-500 font-bold mt-1 leading-4">كل ما يحصل عليه الموظف شهريًا قبل أي خصم: أساسي + بدلات + حوافز + مكافآت.</p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="taxcalc-inswage" class="block text-[11px] font-black text-slate-700">الأجر التأميني الشهري (ج.م)</label>
+                <label class="flex items-center gap-1 text-[10px] font-black text-emerald-800">
+                  <input id="taxcalc-ins-link" type="checkbox" checked onchange="calcSalaryTax()" class="accent-emerald-600" /> نفس الإجمالي
+                </label>
+              </div>
+              <input id="taxcalc-inswage" type="number" min="0" step="0.01" value="0" oninput="calcSalaryTax()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-[#00bf00] disabled:bg-slate-100 disabled:text-slate-500" />
+              <p id="taxcalc-ins-limit-note" class="text-[10px] text-slate-500 font-bold mt-1 leading-4">الحد الأدنى لأجر الاشتراك 2,700 جنيه والحد الأقصى 16,700 جنيه شهريًا في 2026.</p>
+            </div>
+
+            <div>
+              <label for="taxcalc-exempt-flag" class="block text-[11px] font-black text-slate-700 mb-1">هل يوجد بدلات معفاة من الضريبة؟</label>
+              <select id="taxcalc-exempt-flag" onchange="calcSalaryTax()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-extrabold text-slate-800 text-xs">
+                <option value="no" selected>لا يوجد</option>
+                <option value="yes">نعم يوجد</option>
+              </select>
+            </div>
+
+            <div id="taxcalc-exempt-box" class="hidden">
+              <label for="taxcalc-exempt" class="block text-[11px] font-black text-slate-700 mb-1">إجمالي البدلات المعفاة شهريًا (ج.م)</label>
+              <input id="taxcalc-exempt" type="number" min="0" step="0.01" value="0" oninput="calcSalaryTax()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-[#00bf00]" />
+              <p class="text-[10px] text-slate-500 font-bold mt-1 leading-4">المعفى طبقًا للقانون: المزايا العينية الجماعية (وجبة في موقع العمل، نقل جماعي للعاملين، رعاية صحية، أدوات وملابس العمل، سكن يوفره صاحب العمل لطبيعة العمل) والبدلات اللي بتقابل مصروفات فعلية بمستندات. أي بدل نقدي تاني خاضع للضريبة.</p>
+            </div>
+
+            <div>
+              <label for="taxcalc-extra" class="block text-[11px] font-black text-slate-700 mb-1">إعفاءات إضافية سنوية (ج.م)</label>
+              <input id="taxcalc-extra" type="number" min="0" step="0.01" value="0" oninput="calcSalaryTax()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-[#00bf00]" />
+            </div>
+            <p class="text-[10px] text-slate-500 font-bold leading-4">الإعفاءات الإضافية = أقساط تأمين على الحياة أو تأمين صحي أو اشتراكات صناديق تأمين خاصة (المادة 13 بند 3 و4)، بحد أقصى 15% من صافي الإيراد أو 10,000 جنيه أيهما أقل.</p>
+
+            <button onclick="resetTaxCalc()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs">تصفير الحاسبة</button>
+          </div>
+
+          <div class="xl:col-span-2 space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="seq-card p-4 border-r-4 border-r-[#00bf00]">
+                <div class="text-[11px] font-bold text-slate-500">الضريبة الشهرية</div>
+                <div id="taxcalc-kpi-tax-month" class="text-lg font-black text-emerald-800 mt-1">0 ج.م</div>
+              </div>
+              <div class="seq-card p-4">
+                <div class="text-[11px] font-bold text-slate-500">الضريبة السنوية</div>
+                <div id="taxcalc-kpi-tax-year" class="text-lg font-black text-slate-900 mt-1">0 ج.م</div>
+              </div>
+              <div class="seq-card p-4">
+                <div class="text-[11px] font-bold text-slate-500">تأمينات العامل شهريًا</div>
+                <div id="taxcalc-kpi-ins-month" class="text-lg font-black text-slate-900 mt-1">0 ج.م</div>
+              </div>
+              <div class="seq-card p-4 border-r-4 border-r-[#0b5d34]">
+                <div class="text-[11px] font-bold text-slate-500">صافي الأجر الشهري</div>
+                <div id="taxcalc-kpi-net-month" class="text-lg font-black text-emerald-900 mt-1">0 ج.م</div>
+              </div>
+            </div>
+
+            <div class="seq-card p-4">
+              <h4 class="font-black text-sm text-slate-900 mb-2">تفصيل الحسبة</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-[#0b5d34] text-white">
+                    <tr>
+                      <th class="p-2.5">البيان</th>
+                      <th class="p-2.5">التفصيل</th>
+                      <th class="p-2.5">القيمة (ج.م)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="taxcalc-breakdown-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="seq-card p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h4 class="font-black text-sm text-slate-900">الشرائح المطبقة (المادة 8)</h4>
+                <span id="taxcalc-column-badge" class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-950 font-black text-[11px]">العمود: حتى 600,000 جنيه</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-100 text-slate-800">
+                    <tr>
+                      <th class="p-2.5">الشريحة</th>
+                      <th class="p-2.5">النسبة</th>
+                      <th class="p-2.5">المبلغ الخاضع في الشريحة (ج.م)</th>
+                      <th class="p-2.5">الضريبة (ج.م)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="taxcalc-bands-body" class="divide-y divide-slate-100"></tbody>
+                  <tfoot class="bg-emerald-50 font-black text-emerald-950">
+                    <tr>
+                      <td class="p-2.5" colspan="3">إجمالي الضريبة السنوية (ج.م)</td>
+                      <td id="taxcalc-bands-total" class="p-2.5">0 ج.م</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <p id="taxcalc-column-note" class="text-[11px] text-slate-600 font-bold mt-2 leading-5"></p>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl text-[11px] font-bold text-amber-900 leading-5">
+              تنبيه: الناتج ده تقدير حسابي مبني على نصوص القانون المذكورة، وليس إقرارًا ضريبيًا رسميًا ولا حجة على مصلحة الضرائب.
+              الحاسبة بتفترض أجرًا ثابتًا لمدة 12 شهر، فلو الموظف التحق أو خرج في نص السنة أو أخد مكافأة متغيرة، الرقم الشهري هيختلف والتسوية بتتعمل سنويًا في الإقرار الضريبي (المادة 10 من القانون 91 لسنة 2005). راجع محاسبك قبل الاعتماد عليه في مستند رسمي.
+            </div>
+
+            <div class="seq-card p-4 text-[11px] font-bold text-slate-700 leading-6 space-y-1">
+              <h4 class="font-black text-sm text-slate-900 mb-1">الأرقام والمصادر المستخدمة</h4>
+              <div>الإعفاء الشخصي: 20,000 جنيه سنويًا، المادة 13 بند 1 من القانون 91 لسنة 2005 كما استبدلتها المادة الأولى من القانون 7 لسنة 2024.</div>
+              <div>الشرائح: 0% حتى 40,000 جنيه، 10% حتى 55,000، 15% حتى 70,000، 20% حتى 200,000، 22.5% حتى 400,000، 25% لما زاد على 400,000، و27.5% لما زاد على 1,200,000، المادة 8 من نفس القانون.</div>
+              <div>قاعدة سقوط الشرائح: جدول المادة 8 مقسوم 6 أعمدة، والعمود بيتحدد بصافي الدخل السنوي كله. اللي يعدي 600,000 جنيه بتسقط عنه الشريحة المعفاة كلها، واللي يعدي 1,200,000 جنيه بتسقط عنه كل الشرائح الأدنى ويبدأ من 25% من أول جنيه.</div>
+              <div>حصة العامل في التأمينات: 11% من أجر الاشتراك في 2026 (9% شيخوخة وعجز ووفاة + 1% مرض + 1% نظام المكافأة)، و11.5% من 1 يناير 2027 بعد زيادة 1% مناصفة بين العامل وصاحب العمل، المواد 19 و36 من القانون 148 لسنة 2019.</div>
+              <div>حدود أجر الاشتراك التأميني: من 2,700 إلى 16,700 جنيه شهريًا في 2026، ومن 3,200 إلى 19,300 جنيه من 1 يناير 2027، قرارات الهيئة القومية للتأمين الاجتماعي.</div>
+              <div>آخر تعديل على المادتين 8 و13 هو القانون 151 لسنة 2026 (28 يوليو 2026) وده ما غيّرش الشرائح ولا الإعفاء الشخصي، فالأرقام فوق سارية على 2026 و2027 لحد آخر مراجعة في ديسمبر 2026.</div>
+              <div>التقريب: صافي الدخل السنوي يُقرَّب لأقرب عشرة جنيهات أقل قبل تطبيق الشرائح، آخر المادة 8.</div>
+              <div>مش محسوب هنا: إعفاءات المادة 13 التانية زي أقساط التأمين على الحياة أو التأمين الصحي الخاص أو صناديق التأمين الخاصة، بتتضاف في خانة الإعفاءات الإضافية فوق.</div>
             </div>
           </div>
         </div>
@@ -3112,6 +3261,7 @@
         healthInsurance: 'nav-health-insurance',
         bank: 'nav-bank',
         cash: 'nav-cash',
+        taxcalc: 'nav-taxcalc',
         users: 'nav-users'
       };
       let firstAllowed = null;
@@ -3140,6 +3290,8 @@
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'insurance' || permKey === 'healthInsurance') {
           isAllowed = Boolean(isSuperAdmin || p.insurance || (p.insurance === undefined && (p.employees || p.salary)));
+        } else if (permKey === 'taxcalc') {
+          isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll || p.viewPayroll);
         } else {
           isAllowed = Boolean(isSuperAdmin || p[permKey]);
         }
@@ -3234,7 +3386,7 @@
       attendance: 'attendance', payroll: 'viewPayroll', payslip: 'viewPayroll',
       deductions: 'viewDeductions', bonuses: 'viewBonuses', leaves: 'leaves',
       loans: 'viewLoans', custody: 'viewCustody', insurance: 'viewInsurance',
-      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', users: 'users',
+      'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', taxcalc: 'viewPayroll', users: 'users',
       requests: 'requests', myspace: 'selfService'
     };
 
@@ -3440,12 +3592,13 @@
         'health-insurance': 'التأمين الصحي ومتابعة الكتيبات',
         bank: 'كشف رواتب بنك أبوظبي الإسلامي (ADIB)',
         cash: 'كشف رواتب الكاش',
+        taxcalc: 'حاسبة ضريبة كسب العمل',
         requests: 'الطلبات والاقتراحات',
         myspace: 'بياناتي (الموظف)',
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'taxcalc', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -3465,6 +3618,7 @@
         if (tabId === 'payroll') { initPayrollTab(); }
         if (tabId === 'deductions') { initPenaltiesTab(); }
         if (tabId === 'cash') { renderCashTab(); }
+        if (tabId === 'taxcalc') { initTaxCalcTab(); }
         refreshAllViews();
       };
       if (instant) { show(); return; }
@@ -11272,6 +11426,210 @@
           }
         });
       }
+    }
+
+    // --- PAYROLL INCOME TAX CALCULATOR (Law 91/2005 amended by Law 7/2024 + Law 148/2019) ---
+    const TAX_CALC_YEARS = {
+      '2026': { insEmpRate: 0.11, insMin: 2700, insMax: 16700 },
+      '2027': { insEmpRate: 0.115, insMin: 3200, insMax: 19300 }
+    };
+    const TAX_CALC_PERSONAL_EXEMPTION = 20000;
+    const TAX_CALC_OTHER_CAP = 10000;
+    const TAX_CALC_OTHER_RATIO = 0.15;
+    const TAX_CALC_COLUMNS = [
+      { max: 600000, label: 'حتى 600,000 جنيه', bands: [[40000, 0], [55000, 0.10], [70000, 0.15], [200000, 0.20], [400000, 0.225], [Infinity, 0.25]] },
+      { max: 700000, label: 'أكثر من 600,000 حتى 700,000 جنيه', bands: [[55000, 0.10], [70000, 0.15], [200000, 0.20], [400000, 0.225], [Infinity, 0.25]] },
+      { max: 800000, label: 'أكثر من 700,000 حتى 800,000 جنيه', bands: [[70000, 0.15], [200000, 0.20], [400000, 0.225], [Infinity, 0.25]] },
+      { max: 900000, label: 'أكثر من 800,000 حتى 900,000 جنيه', bands: [[200000, 0.20], [400000, 0.225], [Infinity, 0.25]] },
+      { max: 1200000, label: 'أكثر من 900,000 حتى 1,200,000 جنيه', bands: [[400000, 0.225], [1200000, 0.25], [Infinity, 0.275]] },
+      { max: Infinity, label: 'أكثر من 1,200,000 جنيه', bands: [[1200000, 0.25], [Infinity, 0.275]] }
+    ];
+
+    function computeSalaryTax(input) {
+      const cfg = TAX_CALC_YEARS[String(input.year || '2026')] || TAX_CALC_YEARS['2026'];
+      const months = 12; // الحاسبة على أساس 12 شهر شهريًا متساويًا (المادة 10 من القانون 91 لسنة 2005)
+      const gross = Math.max(0, Number(input.gross) || 0);
+      const exemptMonthly = Math.max(0, Number(input.exemptMonthly) || 0);
+      const insWageInput = Math.max(0, Number(input.insWage) || 0);
+      const extraExemptInput = Math.max(0, Number(input.extraExempt) || 0);
+
+      let insWage = 0;
+      let insCap = '';
+      if (insWageInput > 0) {
+        insWage = Math.min(cfg.insMax, Math.max(cfg.insMin, insWageInput));
+        if (insWageInput > cfg.insMax) insCap = 'max';
+        else if (insWageInput < cfg.insMin) insCap = 'min';
+      }
+
+      const annualGross = gross * months;
+      const exemptMonthlyApplied = Math.min(exemptMonthly, gross);
+      const exemptAnnual = exemptMonthlyApplied * months;
+      const annualBeforeIns = Math.max(0, annualGross - exemptAnnual);
+      const insMonthly = insWage * cfg.insEmpRate;
+      const insAnnual = insMonthly * months;
+      const otherCap = Math.min(TAX_CALC_OTHER_CAP, TAX_CALC_OTHER_RATIO * Math.max(0, annualBeforeIns - insAnnual));
+      const otherExempt = Math.min(extraExemptInput, otherCap);
+      const afterExempts = Math.max(0, annualBeforeIns - insAnnual - otherExempt);
+      const afterPersonal = Math.max(0, afterExempts - TAX_CALC_PERSONAL_EXEMPTION);
+      const netRounded = Math.floor(afterPersonal / 10) * 10;
+
+      let colIndex = TAX_CALC_COLUMNS.findIndex(function (c) { return netRounded <= c.max; });
+      if (colIndex < 0) colIndex = TAX_CALC_COLUMNS.length - 1;
+      const column = TAX_CALC_COLUMNS[colIndex];
+
+      const bands = [];
+      let lower = 0;
+      let taxAnnual = 0;
+      column.bands.forEach(function (band) {
+        const upper = band[0];
+        const rate = band[1];
+        const amount = Math.max(0, Math.min(netRounded, upper) - lower);
+        const tax = amount * rate;
+        if (amount > 0) bands.push({ from: lower, to: upper, rate: rate, amount: amount, tax: tax });
+        taxAnnual += tax;
+        lower = upper;
+      });
+
+      const taxMonthly = months > 0 ? taxAnnual / months : 0;
+      const netPayMonthly = Math.max(0, gross - insMonthly - taxMonthly);
+      const effectiveRate = annualBeforeIns > 0 ? taxAnnual / annualBeforeIns : 0;
+
+      return {
+        months: months, gross: gross, exemptMonthly: exemptMonthlyApplied, exemptAnnual: exemptAnnual,
+        insWageInput: insWageInput, insWage: insWage, insCap: insCap, insEmpRate: cfg.insEmpRate,
+        insMin: cfg.insMin, insMax: cfg.insMax, insMonthly: insMonthly, insAnnual: insAnnual,
+        annualGross: annualGross, annualBeforeIns: annualBeforeIns,
+        otherExemptInput: extraExemptInput, otherCap: otherCap, otherExempt: otherExempt,
+        afterExempts: afterExempts, personalExemption: TAX_CALC_PERSONAL_EXEMPTION, afterPersonal: afterPersonal,
+        netRounded: netRounded, colIndex: colIndex, columnLabel: column.label, bands: bands,
+        taxAnnual: taxAnnual, taxMonthly: taxMonthly, netPayMonthly: netPayMonthly, effectiveRate: effectiveRate
+      };
+    }
+
+    function taxCalcNum(n) {
+      return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function taxCalcMoney(n) {
+      return taxCalcNum(n) + ' ج.م';
+    }
+
+    function taxCalcBandLabel(band) {
+      const f = function (n) { return Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 }); };
+      if (!isFinite(band.to)) return 'ما زاد على ' + f(band.from);
+      if (band.from === 0) return 'من 1 جنيه إلى ' + f(band.to);
+      return 'أكثر من ' + f(band.from) + ' إلى ' + f(band.to);
+    }
+
+    function taxCalcRateLabel(rate) {
+      return Number(rate * 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%';
+    }
+
+    function calcSalaryTax() {
+      const el = function (id) { return document.getElementById(id); };
+      if (!el('taxcalc-gross')) return;
+      const linkEl = el('taxcalc-ins-link');
+      const insEl = el('taxcalc-inswage');
+      const flagEl = el('taxcalc-exempt-flag');
+      const boxEl = el('taxcalc-exempt-box');
+
+      const gross = Math.max(0, Number(el('taxcalc-gross').value) || 0);
+      const linked = linkEl ? linkEl.checked : true;
+      if (insEl) {
+        insEl.disabled = linked;
+        if (linked) insEl.value = gross ? String(gross) : '';
+      }
+      const hasExempt = flagEl ? flagEl.value === 'yes' : false;
+      if (boxEl) boxEl.classList.toggle('hidden', !hasExempt);
+
+      const r = computeSalaryTax({
+        year: el('taxcalc-year') ? el('taxcalc-year').value : '2026',
+        gross: gross,
+        insWage: insEl ? Number(insEl.value) || 0 : 0,
+        exemptMonthly: hasExempt && el('taxcalc-exempt') ? Number(el('taxcalc-exempt').value) || 0 : 0,
+        extraExempt: el('taxcalc-extra') ? Number(el('taxcalc-extra').value) || 0 : 0
+      });
+
+      const setText = function (id, txt) { const node = el(id); if (node) node.innerText = txt; };
+      setText('taxcalc-kpi-tax-month', taxCalcMoney(r.taxMonthly));
+      setText('taxcalc-kpi-tax-year', taxCalcMoney(r.taxAnnual));
+      setText('taxcalc-kpi-ins-month', taxCalcMoney(r.insMonthly));
+      setText('taxcalc-kpi-net-month', taxCalcMoney(r.netPayMonthly));
+
+      const limitNote = 'الحد الأدنى لأجر الاشتراك ' + taxCalcNum(r.insMin) + ' جنيه والحد الأقصى ' + taxCalcNum(r.insMax) + ' جنيه شهريًا في سنة الحساب.';
+      let limitExtra = '';
+      if (r.insCap === 'max') limitExtra = ' الأجر المدخل أعلى من الحد الأقصى، فاتحسب على الحد الأقصى.';
+      else if (r.insCap === 'min') limitExtra = ' الأجر المدخل أقل من الحد الأدنى، فاتحسب على الحد الأدنى.';
+      else if (r.insWageInput <= 0) limitExtra = ' الأجر التأميني صفر، يعني الموظف مش مؤمن عليه، فمفيش خصم تأمينات.';
+      setText('taxcalc-ins-limit-note', limitNote + limitExtra);
+
+      const rows = [];
+      const addRow = function (label, detail, value, cls) {
+        rows.push({ label: label, detail: detail || '', value: value, cls: cls || '' });
+      };
+      addRow('إجمالي الأجر الشهري الشامل', 'قبل أي خصم', r.gross);
+      addRow('إجمالي الدخل السنوي الشامل', taxCalcNum(r.gross) + ' × ' + r.months + ' شهر', r.annualGross);
+      if (r.exemptAnnual > 0) addRow('يُخصم: بدلات معفاة', taxCalcNum(r.exemptMonthly) + ' × ' + r.months + ' شهر', -r.exemptAnnual);
+      addRow('الدخل السنوي الخاضع قبل التأمينات', '', r.annualBeforeIns, 'subtotal');
+      addRow('يُخصم: حصة العامل في التأمينات', taxCalcRateLabel(r.insEmpRate) + ' على أجر تأميني ' + taxCalcNum(r.insWage) + ' × ' + r.months + ' شهر', -r.insAnnual);
+      if (r.otherExempt > 0) addRow('يُخصم: إعفاءات إضافية (م 13 بند 3 و4)', 'الحد الأقصى المسموح ' + taxCalcNum(r.otherCap), -r.otherExempt);
+      addRow('يُخصم: الإعفاء الشخصي', 'المادة 13 بند 1', -r.personalExemption);
+      addRow('صافي الدخل السنوي الخاضع للشرائح', 'بعد التقريب لأقرب عشرة جنيهات أقل', r.netRounded, 'total');
+      addRow('العمود المطبق من جدول المادة 8', '', r.columnLabel, 'text');
+      addRow('الضريبة السنوية', '', r.taxAnnual, 'total');
+      addRow('الضريبة الشهرية', r.months > 0 ? '÷ ' + r.months + ' شهر' : '', r.taxMonthly, 'total');
+
+      const body = el('taxcalc-breakdown-body');
+      if (body) {
+        body.innerHTML = rows.map(function (row) {
+          const cls = row.cls === 'total' ? 'bg-emerald-50 font-black text-emerald-950'
+            : row.cls === 'subtotal' ? 'bg-slate-50 font-extrabold text-slate-900' : '';
+          const isText = row.cls === 'text';
+          const val = isText ? row.value : taxCalcNum(row.value);
+          const cell = isText
+            ? '<td class="p-2.5 font-black text-[11px] text-slate-700">' + val + '</td>'
+            : '<td class="p-2.5 font-black text-left" dir="ltr">' + val + '</td>';
+          return '<tr class="' + cls + '">' +
+            '<td class="p-2.5 font-bold text-slate-800">' + row.label + '</td>' +
+            '<td class="p-2.5 text-slate-500 font-bold text-[11px]">' + row.detail + '</td>' +
+            cell +
+            '</tr>';
+        }).join('');
+      }
+
+      const bandsBody = el('taxcalc-bands-body');
+      if (bandsBody) {
+        bandsBody.innerHTML = r.bands.map(function (band) {
+          return '<tr>' +
+            '<td class="p-2.5 font-bold text-slate-800">' + taxCalcBandLabel(band) + '</td>' +
+            '<td class="p-2.5 font-black text-slate-900">' + taxCalcRateLabel(band.rate) + '</td>' +
+            '<td class="p-2.5 font-bold text-slate-700" dir="ltr">' + taxCalcNum(band.amount) + '</td>' +
+            '<td class="p-2.5 font-black text-emerald-900" dir="ltr">' + taxCalcNum(band.tax) + '</td>' +
+            '</tr>';
+        }).join('') || '<tr><td class="p-3 text-center text-slate-400 font-bold" colspan="4">مفيش دخل خاضع للضريبة بالأرقام المدخلة</td></tr>';
+      }
+      setText('taxcalc-bands-total', taxCalcNum(r.taxAnnual));
+      setText('taxcalc-column-badge', 'العمود: ' + r.columnLabel);
+      setText('taxcalc-column-note', 'جدول المادة 8 مقسوم 6 أعمدة، والعمود بيتحدد بصافي الدخل السنوي كله مش بالشريحة الأخيرة بس. اللي يعدي 600,000 جنيه بتسقط عنه الشريحة المعفاة كلها، واللي يعدي 1,200,000 جنيه بيبدأ من 25% من أول جنيه. نسبة الضريبة الفعلية من الدخل الخاضع: ' + Number(r.effectiveRate * 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%.');
+
+      return r;
+    }
+
+    function initTaxCalcTab() {
+      calcSalaryTax();
+    }
+
+    function resetTaxCalc() {
+      const setVal = function (id, v) { const node = document.getElementById(id); if (node) node.value = v; };
+      setVal('taxcalc-gross', '0');
+      setVal('taxcalc-inswage', '0');
+      setVal('taxcalc-exempt', '0');
+      setVal('taxcalc-extra', '0');
+      const linkEl = document.getElementById('taxcalc-ins-link');
+      if (linkEl) linkEl.checked = true;
+      const flagEl = document.getElementById('taxcalc-exempt-flag');
+      if (flagEl) flagEl.value = 'no';
+      calcSalaryTax();
     }
 
     function refreshAllViews() {
