@@ -227,7 +227,7 @@
             <div class="leading-tight">
               <div class="brand-title text-2xl font-black tracking-[0.16em]" dir="ltr">SEQUOIA</div>
               <div class="brand-sub mt-1.5 text-[11.5px] font-extrabold tracking-[0.2em] text-emerald-300 whitespace-nowrap" dir="ltr">HR PAYROLL PERSONNEL</div>
-              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v83</div>
+              <div id="app-version-badge" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black" dir="ltr">v84</div>
             </div>
           </div>
         </div>
@@ -244,6 +244,8 @@
           <button id="nav-attendance" onclick="switchTab('attendance')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الحضور والانصراف (البصمة)</span>
           </button>
           <button id="nav-leaves" onclick="switchTab('leaves')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الإجازات ونماذج الطباعة</span>
+          </button>
+          <button id="nav-carry" onclick="switchTab('carry')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الأرصدة المرحّلة للإجازات</span>
           </button>
           <div class="px-3 pt-3 pb-1 text-xs text-emerald-200/70 uppercase tracking-wider">بنود بتتحسب في الراتب</div>
           <button id="nav-deductions" onclick="switchTab('deductions')" class="seq-nav-btn w-full text-right px-4 py-3 rounded-xl text-emerald-50 flex items-center"><span>الخصومات والاستردادات</span>
@@ -1432,6 +1434,66 @@
               <div>مش محسوب هنا: إعفاءات المادة 13 التانية زي أقساط التأمين على الحياة أو التأمين الصحي الخاص أو صناديق التأمين الخاصة، بتتضاف في خانة الإعفاءات الإضافية فوق.</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB: CARRIED-OVER LEAVE BALANCE -->
+      <section id="tab-carry" class="hidden p-5 space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <h3 class="font-black text-sm text-emerald-950">الرصيد المرحّل من السنة الماضية</h3>
+            <p class="text-emerald-900 font-semibold text-[11px] leading-5">
+              اختار السنة، واكتب لكل موظف عدد الأيام اللي هتترحّل من السنة اللي فاتت، واضغط حفظ.
+              الرقم الواحد ده بيتضاف على رصيد الإجازة الاعتيادية للموظف في كل الشاشات، ورصيد السنة المسجل في ملفه ما بيتغيّرش.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+            <label for="carry-year" class="text-[11px] font-black text-emerald-950">السنة</label>
+            <input id="carry-year" type="number" min="2020" max="2100" step="1" onchange="renderLeaveCarry()" class="border border-emerald-400 bg-white rounded-xl px-3 py-2 font-extrabold text-emerald-950 text-xs shadow-sm w-24" />
+            <button onclick="saveLeaveCarryAll()" class="px-4 py-2 rounded-xl bg-[#0b5d34] hover:bg-[#0e7441] text-white font-extrabold text-xs shadow-sm">حفظ الأرصدة</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="seq-card p-4 border-r-4 border-r-[#00bf00]">
+            <div class="text-[11px] font-bold text-slate-500">موظفين ليهم رصيد مرحّل</div>
+            <div id="carry-kpi-count" class="text-lg font-black text-emerald-900 mt-1">0</div>
+          </div>
+          <div class="seq-card p-4">
+            <div class="text-[11px] font-bold text-slate-500">إجمالي الأيام المرحّلة</div>
+            <div id="carry-kpi-a" class="text-lg font-black text-slate-900 mt-1">0 يوم</div>
+          </div>
+        </div>
+
+        <div class="seq-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-black text-sm text-slate-900">التعديل الجماعي</h4>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-black text-slate-700 no-print">
+              <span>تطبيق رقم واحد على الكل:</span>
+              <input id="carry-all-a" type="number" min="0" step="1" value="0" class="w-16 border border-slate-300 rounded-lg px-2 py-1" title="الرصيد المرحّل" />
+              <span>يوم</span>
+              <button onclick="applyCarryToAll()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-extrabold">تطبيق</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-[11px] whitespace-nowrap">
+              <thead class="bg-[#0b5d34] text-white text-[10px]">
+                <tr>
+                  <th class="p-1.5">الموظف</th>
+                  <th class="p-1.5">الإدارة / القسم</th>
+                  <th class="p-1.5" title="المتبقي المسجل في ملف الموظف بدون المرحّل">رصيد السنة اعتيادي</th>
+                  <th class="p-1.5" title="الأيام المرحّلة من السنة الماضية">الرصيد المرحّل</th>
+                  <th class="p-1.5" title="رصيد السنة + المرحّل">الإجمالي اعتيادي</th>
+                </tr>
+              </thead>
+              <tbody id="carry-body" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="carry-foot" class="bg-emerald-50 font-black text-emerald-950"></tfoot>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-600 font-bold leading-5">
+            المرحّل اللي بيظهر في «بياناتي» وكشف الإجازات والقسيمة هو مرحّل السنة الحالية، ولو لسه مفيش مرحّل للسنة الحالية بيظهر مرحّل أقرب سنة جاية.
+            الرصيد المرحّل بيتضاف على الاعتيادي بس، وما بيلمسش رصيد السنة المسجل في ملف الموظف ولا طلبات الإجازة القديمة، والموظف اللي من غير مرحّل أرقامه زي ما هي.
+          </p>
         </div>
       </section>
 
@@ -3364,6 +3426,7 @@
         bonuses: 'nav-bonuses',
         payslip: 'nav-payslip',
         leaves: 'nav-leaves',
+        carry: 'nav-carry',
         loans: 'nav-loans',
         custody: 'nav-custody',
         insurance: 'nav-insurance',
@@ -3388,7 +3451,7 @@
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
         } else if (permKey === 'payslip') {
           isAllowed = Boolean(isSuperAdmin || p.salary || p.exportPayroll);
-        } else if (permKey === 'leaves') {
+        } else if (permKey === 'leaves' || permKey === 'carry') {
           isAllowed = Boolean(isSuperAdmin || p.leaves || p.approveMgr || p.approveHr);
         } else if (permKey === 'bonuses') {
           isAllowed = Boolean(isSuperAdmin || p.bonuses);
@@ -3494,7 +3557,7 @@
     const TAB_VIEW_KEY = {
       dashboard: 'dashboard', employees: 'employees', exited: 'employees',
       attendance: 'attendance', payroll: 'viewPayroll', payslip: 'viewPayroll',
-      deductions: 'viewDeductions', bonuses: 'viewBonuses', leaves: 'leaves',
+      deductions: 'viewDeductions', bonuses: 'viewBonuses', leaves: 'leaves', carry: 'leaves',
       loans: 'viewLoans', custody: 'viewCustody', insurance: 'viewInsurance',
       'health-insurance': 'viewInsurance', bank: 'viewPayroll', cash: 'viewPayroll', taxcalc: 'viewPayroll', taxrun: 'viewPayroll', users: 'users',
       requests: 'requests', myspace: 'selfService'
@@ -3696,6 +3759,7 @@
         bonuses: 'المكافآت والحوافز الشهرية',
         payslip: 'قسيمة الأجور الشهرية',
         leaves: 'إدارة الإجازات ومسار الاعتماد الثلاثي (الموظف ← المدير ← HR)',
+        carry: 'الرصيد المرحّل من السنة الماضية',
         loans: 'السُلف الشهرية والأقساط الدائمة',
         custody: 'العُهد ومهمات الوقاية الشخصية',
         insurance: 'التأمينات الاجتماعية والربط الشهري',
@@ -3709,7 +3773,7 @@
         users: 'المستخدمون والصلاحيات'
       };
       const show = () => {
-        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'taxcalc', 'taxrun', 'users'].forEach(t => {
+        ['dashboard', 'employees', 'exited', 'attendance', 'payroll', 'deductions', 'bonuses', 'payslip', 'leaves', 'carry', 'requests', 'myspace', 'loans', 'custody', 'insurance', 'health-insurance', 'bank', 'cash', 'taxcalc', 'taxrun', 'users'].forEach(t => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) {
             const isActive = t === tabId;
@@ -3731,6 +3795,7 @@
         if (tabId === 'cash') { renderCashTab(); }
         if (tabId === 'taxcalc') { initTaxCalcTab(); }
         if (tabId === 'taxrun') { renderTaxRun(); }
+        if (tabId === 'carry') { renderLeaveCarry(); }
         refreshAllViews();
       };
       if (instant) { show(); return; }
@@ -4193,8 +4258,7 @@
       const num = v => (Number(v) || 0).toLocaleString();
       tb.innerHTML = list.length ? list.map(e => {
         const ent = computeLeaveEntitlement(e);
-        const ann = e.annualBalance !== undefined ? e.annualBalance : ent.regular;
-        const cas = e.casualBalance !== undefined ? e.casualBalance : ent.casual;
+        const _lb = effLeaveBalances(e); const ann = _lb.ann; const cas = _lb.cas;
         const sh = (e.shiftStart || '08:00') + ' - ' + (e.shiftEnd || '16:30');
         const otLbl = (e.otType && e.otType !== 'hourly') ? ('ثابت ' + Number(e.otFixedVal || 150) + ' ج') : 'ساعة × 1.5';
         const dur = e.insStartDate ? calculateInsuranceDurationText(e.insStartDate) : '-';
@@ -4232,7 +4296,7 @@
           '<td class="p-2 font-mono">' + dash(e.healthCardReceive) + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.healthCardRenew) + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.bankAccount) + '</td>' +
-          '<td class="p-2 text-center">' + ann + '</td>' +
+          '<td class="p-2 text-center">' + ann + (_lb.carryAnn ? ' <span class="text-[9px] text-emerald-700 font-bold">(منها ' + _lb.carryAnn + ' مرحّل)</span>' : '') + '</td>' +
           '<td class="p-2 text-center">' + cas + '</td>' +
           '<td class="p-2 text-center">' + (e.fixedSalary ? 'نعم' : 'لا') + '</td>' +
           '<td class="p-2 font-mono">' + dash(e.endDate) + '</td>' +
@@ -4312,8 +4376,7 @@
       tbody.innerHTML = list.length
         ? list.map(e => {
             const ent = computeLeaveEntitlement(e);
-            const ann = e.annualBalance !== undefined ? e.annualBalance : ent.regular;
-            const cas = e.casualBalance !== undefined ? e.casualBalance : ent.casual;
+            const _lb = effLeaveBalances(e); const ann = _lb.ann; const cas = _lb.cas;
             const totalAllow = getEmpAllowancesTotal(e);
             const grossSalary = getEmpGrossSalary(e);
             const allowDetails = getEmpAllowancesSummary(e);
@@ -4341,7 +4404,7 @@
                 </td>
                 <td class="p-3 font-black text-emerald-900">${canSeeSalary ? grossSalary.toLocaleString() + ' ج.م' : '***'}</td>
                 <td class="p-3">${otBadge}</td>
-                <td class="p-3"><span class="font-bold text-slate-800">${ent.total} يوم</span> <span class="text-[11px] text-slate-500">(${ann} اعتيادي / ${cas} عارضة)</span>${ins10Badge}</td>
+                <td class="p-3"><span class="font-bold text-slate-800">${ann + cas} يوم</span> <span class="text-[11px] text-slate-500">(${ann} اعتيادي / ${cas} عارضة)</span>${_lb.carryAnn ? `<div class="text-[10px] font-bold text-emerald-700">منها ${_lb.carryAnn} يوم مرحّل (${_lb.carryYear})</div>` : ''}${(ann + cas) !== ent.total ? `<div class="text-[10px] text-slate-400">الشريحة ${ent.total} يوم</div>` : ''}${ins10Badge}</td>
                 <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
                   ${canEdit ? `<button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold text-[11px]">تعديل</button>
                   <button onclick="deleteEmployee(${e.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-[11px]">حذف</button>` : '-'}
@@ -6663,8 +6726,7 @@
       const emp = employees.find(e => e.id === log.empId);
       if (!emp) return;
       const ent = computeLeaveEntitlement(emp);
-      const ann = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
-      const cas = emp.casualBalance !== undefined ? emp.casualBalance : ent.casual;
+      const _lb = effLeaveBalances(emp); const ann = _lb.ann; const cas = _lb.cas;
       const type = document.getElementById('conv-leave-type').value;
       const days = Number(document.getElementById('conv-days').value) || 0;
       const target = document.getElementById('conv-target-status').value;
@@ -6704,7 +6766,8 @@
         const ent = computeLeaveEntitlement(emp);
         if (type === 'سنوية') {
           const cur = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
-          if (cur < days) { showToast(`الرصيد الاعتيادي المتاح (${cur} يوم) غير كافٍ لتحويل ${days} يوم`, '⚠️'); return; }
+          const curTotal = cur + leaveCarryFor(emp).a;
+          if (curTotal < days) { showToast(`الرصيد الاعتيادي المتاح (${curTotal} يوم) غير كافٍ لتحويل ${days} يوم`, '⚠️'); return; }
           emp.annualBalance = cur - days;
           balanceDeducted = true;
         } else if (type === 'عارضة') {
@@ -7555,8 +7618,7 @@
       const cycle = (document.getElementById('cycle-select') || {}).value || '2026-12';
       const d = buildPayslipData(emp, cycle);
       const ent = computeLeaveEntitlement(emp);
-      const ann = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
-      const cas = emp.casualBalance !== undefined ? emp.casualBalance : ent.casual;
+      const _lb = effLeaveBalances(emp); const ann = _lb.ann; const cas = _lb.cas;
       const allowTotal = d.allowTotal;
       const myLoansAll = loans.filter(l => Number(l.empId) === Number(emp.id));
       const myOpenLoans = myLoansAll.filter(l => !l.settled && Number(l.remaining ?? l.amount) > 0);
@@ -7572,7 +7634,7 @@
             '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="font-bold text-slate-600">الأساسي</div><div class="text-lg font-black text-emerald-900">' + (Number(emp.salary) || 0).toLocaleString() + ' ج.م</div></div>' +
             '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="font-bold text-slate-600">البدلات</div><div class="text-lg font-black text-emerald-900">' + allowTotal.toLocaleString() + ' ج.م</div></div>' +
             '<div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><div class="font-bold text-slate-600">صافي الدورة الحالية</div><div class="text-lg font-black text-blue-900">' + d.netSalary.toLocaleString() + ' ج.م</div></div>' +
-            '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="font-bold text-slate-600">رصيد الإجازات</div><div class="text-lg font-black text-amber-900">' + ann + ' اعتيادي / ' + cas + ' عارضة</div></div>' +
+            '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="font-bold text-slate-600">رصيد الإجازات</div><div class="text-lg font-black text-amber-900">' + ann + ' اعتيادي / ' + cas + ' عارضة</div>' + (_lb.carryAnn ? '<div class="text-[10px] font-bold text-amber-800 mt-0.5">رصيد السنة ' + _lb.baseAnn + ' + مرحّل ' + _lb.carryAnn + ' (' + _lb.carryYear + ')</div>' : '') + '</div>' +
           '</div>' +
           '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">' +
             '<div class="border border-slate-200 rounded-xl p-3"><div class="font-extrabold text-slate-800 mb-1">التأمينات</div><div class="font-bold text-slate-600">' + escapePayslipText(emp.socStatus || 'مؤمن عليه') + (emp.socNum ? ' — رقم: ' + escapePayslipText(emp.socNum) : '') + '</div><div class="font-bold text-slate-600">التأمين الصحي: ' + escapePayslipText(emp.healthStatus || 'غير مسجل') + '</div></div>' +
@@ -7833,13 +7895,17 @@
 
       const cycleLogs = attendanceLogs.filter(x => x.empId === emp.id && x.cycle === cycle);
       const ent = computeLeaveEntitlement(emp);
-      const annBal = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
-      const casBal = emp.casualBalance !== undefined ? emp.casualBalance : ent.casual;
+      const _lb = effLeaveBalances(emp);
+      const annBal = _lb.ann;
+      const casBal = _lb.cas;
+      const carryAnn = _lb.carryAnn;
+      const carryYear = _lb.carryYear;
+      const baseAnn = _lb.baseAnn;
 
       return {
         basic, allowTransport, allowHousing, allowNature, allowOther, allowTotal, gross,
         att, bonusesList, bonusesTotal, incentivesList, rewardsList, incentivesTotal, rewardsTotal, monthlyLoanDed, instLoanDed, totalLoanDed,
-        totalRemainingLoansAfter, totalEarnings, totalDeductions, netSalary, cycleLogs, annBal, casBal,
+        totalRemainingLoansAfter, totalEarnings, totalDeductions, netSalary, cycleLogs, annBal, casBal, carryAnn, carryYear, baseAnn,
         penaltiesList, penaltiesTotal, refundsList, refundsTotal
       };
     }
@@ -7927,7 +7993,7 @@
               </div>
               <div>
                 <div class="text-slate-500 font-bold mb-0.5">الرصيد المتبقي للإجازات</div>
-                <div class="font-extrabold text-slate-800">${d.annBal} اعتيادي • ${d.casBal} عارضة</div>
+                <div class="font-extrabold text-slate-800">${d.annBal} اعتيادي • ${d.casBal} عارضة</div>${d.carryAnn ? `<div class="text-[10px] font-bold text-slate-500">رصيد السنة ${d.baseAnn} + مرحّل ${d.carryAnn} (${d.carryYear})</div>` : ''}
               </div>
             </div>
 
@@ -8165,8 +8231,7 @@
       const emp = employees.find(x => x.id === empId);
       if (!emp) { hint.innerText = 'أضف موظفاً أولاً'; return; }
       const ent = computeLeaveEntitlement(emp);
-      const ann = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
-      const cas = emp.casualBalance !== undefined ? emp.casualBalance : ent.casual;
+      const _lb = effLeaveBalances(emp); const ann = _lb.ann; const cas = _lb.cas;
       hint.innerHTML = `شريحة الموظف: <strong>${ent.label}</strong> • المتاح حالياً: <strong class="text-emerald-800">${ann} اعتيادية</strong> / <strong class="text-amber-800">${cas} عارضة</strong>`;
     }
 
@@ -8214,7 +8279,7 @@
             const entNew = computeLeaveEntitlement(emp);
             if (type === 'سنوية') {
               const cur = emp.annualBalance !== undefined ? emp.annualBalance : entNew.regular;
-              if (cur < days) {
+              if (cur + leaveCarryFor(emp).a < days) {
                 if (old.balanceDeducted) {
                   const oldEmp = employees.find(x => x.id === old.empId);
                   if (oldEmp) {
@@ -8222,7 +8287,7 @@
                     else if (old.type === 'عارضة') oldEmp.casualBalance -= Number(old.days || 0);
                   }
                 }
-                showToast(`الرصيد الاعتيادي المتاح (${cur} يوم) غير كافٍ لتعديل المدة إلى ${days} يوم`, '⚠️');
+                showToast(`الرصيد الاعتيادي المتاح (${cur + leaveCarryFor(emp).a} يوم) غير كافٍ لتعديل المدة إلى ${days} يوم`, '⚠️');
                 return;
               }
               emp.annualBalance = cur - days;
@@ -8511,7 +8576,8 @@
         const ent = computeLeaveEntitlement(emp);
         if (l.type === 'سنوية') {
           const cur = emp.annualBalance !== undefined ? emp.annualBalance : ent.regular;
-          if (cur < l.days) { showToast(`الرصيد الاعتيادي المتاح (${cur} يوم) غير كافٍ`, '⚠️'); return; }
+          const curTotal = cur + leaveCarryFor(emp).a;
+          if (curTotal < l.days) { showToast(`الرصيد الاعتيادي المتاح (${curTotal} يوم) غير كافٍ`, '⚠️'); return; }
           emp.annualBalance = cur - l.days;
           l.balanceDeducted = true;
         } else if (l.type === 'عارضة') {
@@ -11779,6 +11845,140 @@
       calcSalaryTax();
     }
 
+    // --- CARRIED-OVER LEAVE BALANCE (one number per year, added to the annual balance) ---
+    function leaveCarryMap(e) {
+      return (e && e.leaveCarry && typeof e.leaveCarry === 'object' && !Array.isArray(e.leaveCarry)) ? e.leaveCarry : {};
+    }
+
+    function leaveCarryNumber(v) {
+      if (v && typeof v === 'object') return Math.max(0, Number(v.a) || 0);
+      return Math.max(0, Number(v) || 0);
+    }
+
+    function leaveCarryFor(e) {
+      const map = leaveCarryMap(e);
+      const current = new Date().getFullYear();
+      if (map[current] !== undefined) return { year: current, a: leaveCarryNumber(map[current]) };
+      const years = Object.keys(map).map(Number).filter(function (k) { return leaveCarryNumber(map[k]) > 0; });
+      const future = years.filter(function (k) { return k > current; }).sort(function (a, b) { return a - b; });
+      if (future.length) return { year: future[0], a: leaveCarryNumber(map[future[0]]) };
+      const past = years.filter(function (k) { return k < current; }).sort(function (a, b) { return b - a; });
+      if (past.length) return { year: past[0], a: leaveCarryNumber(map[past[0]]) };
+      return { year: 0, a: 0 };
+    }
+
+    function effLeaveBalances(e) {
+      const ent = computeLeaveEntitlement(e);
+      const baseAnn = (e && e.annualBalance !== undefined) ? (Number(e.annualBalance) || 0) : ent.regular;
+      const baseCas = (e && e.casualBalance !== undefined) ? (Number(e.casualBalance) || 0) : ent.casual;
+      const carry = leaveCarryFor(e);
+      return {
+        ent: ent,
+        baseAnn: baseAnn,
+        baseCas: baseCas,
+        carryAnn: carry.a,
+        carryCas: 0,
+        carryYear: carry.year,
+        ann: baseAnn + carry.a,
+        cas: baseCas
+      };
+    }
+
+    function carryScreenYear() {
+      const el = document.getElementById('carry-year');
+      const v = Number(el ? el.value : 0);
+      return v > 0 ? v : new Date().getFullYear();
+    }
+
+    function renderCarryFooter() {
+      const foot = document.getElementById('carry-foot');
+      if (!foot) return;
+      let a = 0, n = 0;
+      document.querySelectorAll('#carry-body .carry-a').forEach(function (el) {
+        const v = Number(el.value) || 0;
+        a += v;
+        if (v > 0) n++;
+      });
+      foot.innerHTML = '<tr>' +
+        '<td class="p-1.5" colspan="3">الإجمالي</td>' +
+        '<td class="p-1.5">' + a + '</td>' +
+        '<td class="p-1.5">—</td>' +
+        '</tr>';
+      const kc = document.getElementById('carry-kpi-count');
+      const ka = document.getElementById('carry-kpi-a');
+      if (kc) kc.innerText = String(n);
+      if (ka) ka.innerText = a + ' يوم';
+    }
+
+    function updateCarryRowTotals(empId) {
+      const tr = document.querySelector('#carry-body tr[data-emp="' + Number(empId) + '"]');
+      if (!tr) return;
+      const baseA = Number(tr.getAttribute('data-base-a')) || 0;
+      const a = Number((tr.querySelector('.carry-a') || {}).value) || 0;
+      const ta = tr.querySelector('.carry-a-total');
+      if (ta) ta.innerText = String(baseA + a);
+      renderCarryFooter();
+    }
+
+    function renderLeaveCarry() {
+      const body = document.getElementById('carry-body');
+      if (!body) return;
+      const yearEl = document.getElementById('carry-year');
+      if (yearEl && !Number(yearEl.value)) yearEl.value = String(new Date().getFullYear());
+      const year = carryScreenYear();
+      const list = employees
+        .filter(function (e) { return isEmployeeInUserScope(e, currentUser) && !isExitedEmployee(e); })
+        .sort(function (a, b) { return String(a.code || '').localeCompare(String(b.code || ''), 'ar', { numeric: true }); });
+      body.innerHTML = list.length ? list.map(function (e) {
+        const lb = effLeaveBalances(e);
+        const map = leaveCarryMap(e);
+        const a = leaveCarryNumber(map[year]);
+        return '<tr data-emp="' + Number(e.id) + '" data-base-a="' + lb.baseAnn + '" class="hover:bg-slate-50">' +
+          '<td class="p-1.5"><div class="font-extrabold text-slate-900 text-[11px]">' + escapePayslipText(e.name || '-') + '</div>' +
+            '<div class="text-[9px] text-slate-500 font-bold">كود: ' + escapePayslipText(e.code || '-') + '</div></td>' +
+          '<td class="p-1.5 text-slate-600 font-bold"><div style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapePayslipText((e.dept || '-') + (e.section ? ' / ' + e.section : '')) + '</div></td>' +
+          '<td class="p-1.5 font-bold text-slate-700">' + lb.baseAnn + '</td>' +
+          '<td class="p-1.5"><input type="number" min="0" step="1" value="' + a + '" oninput="updateCarryRowTotals(' + Number(e.id) + ')" class="carry-a w-20 border border-emerald-300 bg-emerald-50/40 rounded-lg px-1.5 py-1 font-bold text-emerald-900" /></td>' +
+          '<td class="p-1.5 font-black text-emerald-900 carry-a-total">' + (lb.baseAnn + a) + '</td>' +
+          '</tr>';
+      }).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold">مفيش موظفين مسجلين</td></tr>';
+      renderCarryFooter();
+    }
+
+    function applyCarryToAll() {
+      const aEl = document.getElementById('carry-all-a');
+      const a = Math.max(0, Number(aEl ? aEl.value : 0) || 0);
+      document.querySelectorAll('#carry-body tr[data-emp]').forEach(function (tr) {
+        const ia = tr.querySelector('.carry-a');
+        if (ia) ia.value = String(a);
+        const baseA = Number(tr.getAttribute('data-base-a')) || 0;
+        const ta = tr.querySelector('.carry-a-total');
+        if (ta) ta.innerText = String(baseA + a);
+      });
+      renderCarryFooter();
+      showToast('اتملا كل الصفوف بالرقم ' + a + ' — اضغط «حفظ الأرصدة» عشان يتسجل');
+    }
+
+    function saveLeaveCarryAll() {
+      if (!canEdit('leaves')) { showToast('ليس لديك صلاحية تعديل الإجازات', '🔒'); return; }
+      const year = carryScreenYear();
+      let saved = 0;
+      document.querySelectorAll('#carry-body tr[data-emp]').forEach(function (tr) {
+        const id = Number(tr.getAttribute('data-emp'));
+        const e = employees.find(function (x) { return Number(x.id) === id; });
+        if (!e) return;
+        const a = Math.max(0, Number((tr.querySelector('.carry-a') || {}).value) || 0);
+        const map = leaveCarryMap(e);
+        if (a === 0) delete map[year];
+        else { map[year] = a; saved++; }
+        e.leaveCarry = map;
+      });
+      persistAll();
+      renderLeaveCarry();
+      refreshAllViews();
+      showToast('تم حفظ الرصيد المرحّل لسنة ' + year + ' — ' + saved + ' موظف');
+    }
+
     // --- PAYROLL TAX RUN (ALL INSURED EMPLOYEES) — uses computeSalaryTax, no second formula ---
     function taxRunIs5(e) {
       const v = e ? e.is5Percent : false;
@@ -11990,6 +12190,7 @@
       renderRequestsTab();
       renderMySpaceTab();
       renderTaxRun();
+      if (document.getElementById('tab-carry') && !document.getElementById('tab-carry').classList.contains('hidden')) renderLeaveCarry();
       applyNavPermissions();
       applyReadOnlyBanners();
     }
